@@ -1,0 +1,97 @@
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+def screen_plot(dataframe,metric='Delta Lifetime',title=None):
+
+    colormap = plt.cm.get_cmap('tab20')
+    c = {'darkblue': colormap(0),'lightblue': colormap(1),'darkred': colormap(6),'lightred':colormap(7)}
+    screendf = dataframe
+    platesize = screendf[(screendf.Plate == 1)].shape[0]
+    #metric = 'Delta Lifetime'
+    if metric == 'Delta Lifetime':
+        measure = 'Lifetime'
+        fpmeasure = 'Lifetime FP'
+    elif metric == 'Delta SpectralR':
+        measure = 'SpectralR'
+        fpmeasure = 'Spectral FP'
+    elif metric == 'Delta Moment':
+        measure = 'Moment'
+        fpmeasure = 'Lifetime FP'
+
+     
+    styling = {0: {'s': 9, 'facecolor': c['lightblue'],'alpha': .5},
+               1: {'s': 9, 'facecolor': c['darkblue'], 'alpha': .5},
+               2: {'s': 9, 'facecolor': c['lightred'], 'alpha': .5, 'edgecolors': 'gray'},
+               3: {'s': 18, 'facecolor': c['darkred'], 'alpha': 1, 'edgecolors': 'gray'},
+               4: {'s': 36, 'facecolor': 'black', 'marker': 'x', 'alpha': .5}}
+
+    fig, ax = plt.subplots(1,1,figsize=(8,6))
+
+    for plate in screendf.Plate.drop_duplicates().values:
+        indexsort = screendf[(screendf.Plate == plate) & (screendf.Compound == 'DMSO')].index.append(screendf[(screendf.Plate == plate) & (screendf.Compound != 'DMSO')].index)
+        platedf = screendf.iloc[indexsort].set_index(pd.RangeIndex((plate-1)*platesize,plate*platesize))
+        
+        filters = [platedf.Compound != 'DMSO',
+                   platedf.Compound == 'DMSO',
+                   platedf['4SD '+measure] == 1,
+                   platedf['5SD '+measure] == 1,
+                   (platedf[fpmeasure] == 1) & (platedf['4SD '+measure] == 1)]
+        
+        for idx,filtr in enumerate(filters):
+            x = platedf[filtr][metric].index
+            y = platedf[filtr][metric].values
+            ax.scatter(x,y,**styling[idx])
+
+    ax.tick_params(axis='both', which='major', labelsize=14)
+    ax.set_ylim(-.2,.2)
+    ax.set_ylabel('$\Delta$ '+measure+' (ns)',fontsize=20,fontname='Arial')
+    #ax.set_ylabel('$\Delta$Moment (ns)',fontsize=20,fontname='Arial')
+    ax.legend(['Compounds','DMSO','4SD Hits','5SD Hits','Interfering Compounds'],loc='upper center', bbox_to_anchor=(0.5, -0.1),ncol=3,fontsize=14)
+    if title is not None:
+        ax.set_title(title,fontsize=20, fontname = 'Arial')
+    return fig,ax
+
+
+def histo_plot(dataset,threshold = .0025, determine = False):
+    
+    def gaussian(x,mu,sig,amp):
+        return (amp/(np.sqrt(2*np.pi*sig**2)))*np.e**((-(x - mu)**2)/(2*sig**2))
+    
+
+    fig = plt.figure()
+    counts,edges = np.histogram(dataset,bins = 'auto')
+    centers = edges[:-1]+(edges[1:]-edges[0:-1])/2
+
+    line = np.linspace(0,np.max(counts))
+    plt.scatter(centers,counts,marker ='.',color = 'r')
+    
+    if all(centers>0):
+
+        cutoff = np.abs((centers-threshold)).argmin()
+        fit,__ = optimize.curve_fit(gaussian,centers,counts,p0 = [np.median(dataset),robust.mad(dataset),np.max(counts)])
+        if determine:
+            threshold = fit[0]+3.5*np.abs(fit[1])
+
+            cutoff = np.abs((centers-threshold)).argmin()
+        plt.plot(centers,gaussian(centers,*fit))
+        plt.plot([centers[cutoff]]*len(line),line)
+        plt.xlim(0,threshold*1.5)
+        
+    else:
+        cutoff2 = np.abs((centers-threshold)).argmin()
+        cutoff1 = np.abs((centers+threshold)).argmin()
+        fit,__ = optimize.curve_fit(gaussian,centers,counts,p0 = [np.median(dataset),robust.mad(dataset),np.max(counts)])
+        if determine:
+            threshold = fit[0]+3.5*np.abs(fit[1])
+            cutoff2 = np.abs((centers-threshold)).argmin()
+            cutoff1 = np.abs((centers+threshold)).argmin()
+            
+        plt.plot(centers,gaussian(centers,*fit))
+        plt.plot([centers[cutoff1]]*len(line),line,marker='|',color='orange')
+        plt.plot([centers[cutoff2]]*len(line),line,marker='|',color='orange')
+        plt.xlim(-threshold*1.5,threshold*1.5)
+
+
+   
+    return threshold, fig
