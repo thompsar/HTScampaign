@@ -1,21 +1,47 @@
 import numpy as np
+from scipy.optimize import curve_fit
+from statsmodels import robust
 
-def cutoff_point(data,retpos=False):
-    cutoffcurve = np.sort(np.abs(data))
-    nPoints = len(cutoffcurve)
-    allCoord = np.array([range(nPoints), cutoffcurve]).T #xy coords for the curve of interest
+def cutoff_point(data,kind = 'gaussian',limit = 3.5):
+    """
+    Compute cutoff point for data
+    kind: gaussian or elbow, gaussian sets threshold at limit*SD,
+    elbow determines point of maximum curvature
+    limit: number of sds for threshold
+    """
+    #Values missing data should not be checked (i.e. if there was FLTPR but not SUPR data)
+    if all(np.isnan(data)):
+        return np.nan
+    
+    def gaussian(x,mu,sig,amp):
+        return (amp/(np.sqrt(2*np.pi*sig**2)))*np.e**((-(x - mu)**2)/(2*sig**2))
+    
+    if kind is 'gaussian':
+        counts,edges = np.histogram(data,bins = 'auto')
+        centers = edges[:-1]+(edges[1:]-edges[0:-1])/2
+        fit,__ = curve_fit(gaussian,centers,counts,p0 = [np.median(data),robust.mad(data),np.max(counts)])
+        cutoff = fit[0]+limit*np.abs(fit[1])
+            
+        
+    elif kind is 'elbow':
+        cutoffcurve = np.sort(np.abs(data))
+        nPoints = len(cutoffcurve)
+        allCoord = np.array([range(nPoints), cutoffcurve]).T #xy coords for the curve of interest
 
-    firstPoint = allCoord[0] #0,0 point
-    lineVec = allCoord[-1] - allCoord[0] #vector from 0,0 to the end of the curve
-    lineVecNorm = lineVec / np.sqrt(np.sum(lineVec**2)) # normalized vector
-    vecFromFirst = allCoord - firstPoint
-    scalarProduct = np.sum(vecFromFirst *np.broadcast_to(lineVecNorm,[nPoints,2]), axis=1)
-    vecFromFirstParallel = np.outer(scalarProduct, lineVecNorm)
-    vecToLine = vecFromFirst - vecFromFirstParallel
-    distToLine = np.sqrt(np.sum(vecToLine ** 2, axis=1))
-    idxOfBestPoint = np.argmax(distToLine)
-    if retpos:
-        return idxOfBestPoint
-    cutoff = cutoffcurve[idxOfBestPoint]
+        firstPoint = allCoord[0] #0,0 point
+        lineVec = allCoord[-1] - allCoord[0] #vector from 0,0 to the end of the curve
+        lineVecNorm = lineVec / np.sqrt(np.sum(lineVec**2)) # normalized vector
+        vecFromFirst = allCoord - firstPoint
+        scalarProduct = np.sum(vecFromFirst *np.broadcast_to(lineVecNorm,[nPoints,2]), axis=1)
+        vecFromFirstParallel = np.outer(scalarProduct, lineVecNorm)
+        vecToLine = vecFromFirst - vecFromFirstParallel
+        distToLine = np.sqrt(np.sum(vecToLine ** 2, axis=1))
+        idxOfBestPoint = np.argmax(distToLine)
+        
+        cutoff = cutoffcurve[idxOfBestPoint]
+        
+    else: 
+        raise ValueError('Unkown value for kind of cutoffpoint')
+    
     return cutoff
 

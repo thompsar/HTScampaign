@@ -61,7 +61,7 @@ def process_plate(filesubset,dmso_wells):
                 platedata[str(num)+'SD '+metric] = (platedata['Delta '+metric].abs()>num*robust.mad(platedata['Delta '+metric]))*1
 
     platedata['SI'] = spectralData.si
-    platedata['Lifetime FP'] = (platedata['Ch1/Ch2 ratio%'].abs()>cutoff_point(platedata['Ch1/Ch2 ratio%'].values))*1
+    platedata['Lifetime FP'] = (platedata['Ch1/Ch2 ratio%'].abs()>=cutoff_point(platedata['Ch1/Ch2 ratio%'].values))*1
     platedata['Spectral FP'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values))*1
     
     return platedata
