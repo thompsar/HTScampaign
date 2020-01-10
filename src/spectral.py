@@ -14,6 +14,9 @@ class spectral(mvmfile):
                 2: 1536 well: First and last 4 columns
                 3: 1536 well: First 2, middle 4, last 2 columns
             si_filter: percent of control wells (top and bottom extrema) to exclude from si calculation
+            
+        Known issues:
+        - SI is not correct if there are multiple constructs on the same plate. This can be fixed at a minimum using plate_format as list
         """
         
         ##process spectral MVMfile using MVMFile class
