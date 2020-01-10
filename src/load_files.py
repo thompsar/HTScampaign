@@ -2,12 +2,13 @@ import os
 import glob
 import pandas as pd
 import numpy as np
+import re
 
 def file_names(paths):
         return [os.path.basename(file) for file in paths]
     
 def file_parts(file):
-    return os.path.splitext(file)[0].split('_')
+    return re.split('_|-',os.path.splitext(file)[0])
     
 def file_parse(files,constructloc,plateloc,keepdigits):
     parsed_files = [['_'.join([file_parts(file)[i] for i in constructloc]), ##Construct name
