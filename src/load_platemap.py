@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+import glob
 
 def load_platemap():
     """
@@ -8,22 +9,21 @@ def load_platemap():
     Where plate is numeric and starts at 1
     returns platemap as pandas dataframe and indicies of DMSO wells
     """
-    platemapdir = os.path.join('data','raw','platemap')
+    platemapdir = os.path.join('data','raw','platemap','*')
                               
     try:
-        mapfile = os.listdir(platemapdir)[0]
+        mapfile = glob.glob(platemapdir)[0]
     except:
         raise ValueError('Platemap not found, please save a platemap .csv or .xlsx in appropriate directory')
 
-    fullpath = os.path.join(platemapdir,mapfile)
-    filetype = os.path.splitext(fullpath)[-1]
+    filetype = os.path.splitext(mapfile)[-1]
 
     
     ##Bring in plate map
     if filetype == '.csv':
-        mastermap = pd.read_csv(fullpath, header = 0)
+        mastermap = pd.read_csv(mapfile, header = 0)
     elif (filetype == '.xlsx') | (filetype == '.xls'):
-        mastermap = pd.read_excel(fullpath,header = 0)
+        mastermap = pd.read_excel(mapfile,header = 0)
     else:
         raise ValueError('Unknonw platemap filetype, use either .csv or .xlsx')
 
