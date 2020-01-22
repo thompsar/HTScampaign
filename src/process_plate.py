@@ -32,7 +32,7 @@ def process_plate(filesubset,dmso_wells):
         lifetimeData.ratio = np.nan
     try:
         spectralfile = os.path.join('data','raw','spectral',filesubset.Spectral.values[0])
-        spectralData = spectral(spectralfile, si_filter = 0.25).fit(basis = basis)
+        spectralData = spectral(spectralfile, plate_format = list(dmso_wells), si_filter = 0.25).fit(basis = basis)
     except:
         spectralData = Dummy()
         spectralData.ratio = np.nan
