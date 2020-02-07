@@ -7,7 +7,8 @@ def load_platemap():
     Loads a platemap of either .csv or excel type
     Expects 4 columns with headers Plate, Col, Row, Compound
     Where plate is numeric and starts at 1
-    returns platemap as pandas dataframe and indicies of DMSO wells
+    returns platemap as pandas dataframe and indicies of DMSO wells.
+    Blank entries in CSV are assumed to be DMSO wells.
     """
     platemapdir = os.path.join('data','raw','platemap','*')
                               

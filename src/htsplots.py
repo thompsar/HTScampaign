@@ -95,3 +95,58 @@ def histo_plot(dataset,threshold = .0025, determine = False):
 
    
     return threshold, fig
+
+
+def ranges(nums):
+    nums = sorted(set(nums))
+    gaps = [[s, e] for s, e in zip(nums, nums[1:]) if s+1 < e]
+    edges = iter(nums[:1] + sum(gaps, []) + nums[-1:])
+    return list(zip(edges, edges))
+
+def plate_plot(dataframe,metric,label,fitresults = None, zoverride=None):
+    
+    compounds = dataframe.Compound.drop_duplicates().values
+    platesize = dataframe.shape[0]
+    
+    if platesize == 384:
+        plateformat = [16,24]
+    elif platesize == 1536:
+        plateformat = [32,48]
+        
+    data = dataframe[metric].values.reshape(plateformat)
+    
+    
+    #fig, ax = plt.subplots(figsize=[plateformat[1]/2,plateformat[0]/2
+    if zoverride is not None:
+        zrange = zoverride 
+    else:
+        zrange = [np.median(data)-3*np.std(data) , np.median(data)+3*np.std(data)]
+    
+    myfigsize = [2*5.81,2*5.81*2/3]
+    fig, ax = plt.subplots(figsize=myfigsize)
+    im = ax.imshow(data,interpolation='None',aspect='auto',vmin = zrange[0] , vmax = zrange[1] )
+    
+    # Minor ticks
+    ax.set_xticks(np.arange(-.5, plateformat[1], 1), minor=True);
+    ax.set_yticks(np.arange(-.5, plateformat[0], 1), minor=True);
+    ax.tick_params(axis='both',which='minor', length=0)
+
+    # Gridlines based on minor ticks
+    ax.grid(which='minor', color='k', linestyle='-', linewidth=.5)
+
+    ax.set_yticklabels([int(tick) for tick in ax.get_yticks()],fontsize = 12,fontweight='bold')
+    ax.set_xticklabels([int(tick) for tick in ax.get_xticks()],fontsize = 12,fontweight='bold')
+    
+
+    # Now adding the colorbar
+    cbar = fig.colorbar(im,pad=0)
+    
+    for l in cbar.ax.yaxis.get_ticklabels():
+        l.set_weight("bold")
+        l.set_fontsize(16)
+    
+   
+    cbar.ax.set_ylabel(label,rotation = -90, va = 'bottom', size = 20, weight = 'bold')
+    
+    
+    return fig,ax,zrange
