@@ -122,3 +122,7 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+#Other
+Screen_Analysis-Diversetbackup.ipynb
+Development.ipynb
