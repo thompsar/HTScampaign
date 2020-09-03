@@ -2,7 +2,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-def screen_plot(dataframe,metric='Delta Lifetime',title=None):
+def screen_plot(dataframe,metric='Delta Lifetime',title=None,sort=True):
 
     colormap = plt.cm.get_cmap('tab20')
     c = {'darkblue': colormap(0),'lightblue': colormap(1),'darkred': colormap(6),'lightred':colormap(7)}
@@ -29,8 +29,11 @@ def screen_plot(dataframe,metric='Delta Lifetime',title=None):
     fig, ax = plt.subplots(1,1,figsize=(8,6))
 
     for plate in screendf.Plate.drop_duplicates().values:
-        indexsort = screendf[(screendf.Plate == plate) & (screendf.Compound == 'DMSO')].index.append(screendf[(screendf.Plate == plate) & (screendf.Compound != 'DMSO')].index)
-        platedf = screendf.iloc[indexsort].set_index(pd.RangeIndex((plate-1)*platesize,plate*platesize))
+        if sort:
+            indexsort = screendf[(screendf.Plate == plate) & (screendf.Compound == 'DMSO')].index.append(screendf[(screendf.Plate == plate) & (screendf.Compound != 'DMSO')].index)
+            platedf = screendf.iloc[indexsort].set_index(pd.RangeIndex((plate-1)*platesize,plate*platesize))
+        else:
+            platedf = screendf
         
         filters = [platedf.Compound != 'DMSO',
                    platedf.Compound == 'DMSO',
