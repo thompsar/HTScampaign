@@ -1,0 +1,4609 @@
+Plate,Col,Row,Compound
+1,1,A,DMSO
+1,2,A,DMSO
+1,3,A,DMSO
+1,4,A,DMSO
+1,5,A,Axitinib
+1,6,A,Chlorprothixene
+1,7,A,Tizanidine HCl
+1,8,A,Procaterol HCl
+1,9,A,Gefitinib (ZD1839)
+1,10,A,Vidarabine 
+1,11,A,Tipifarnib 
+1,12,A,Almotriptan Malate
+1,13,A,Sorafenib Tosylate
+1,14,A,Ranolazine 
+1,15,A,Daclatasvir (BMS-790052)
+1,16,A,Pantoprazole 
+1,17,A,Crizotinib (PF-02341066)
+1,18,A,Fenoprofen Calcium
+1,19,A,Betamethasone 
+1,20,A,Probucol
+1,21,A,Docetaxel
+1,22,A,Butoconazole nitrate
+1,23,A,Natamycin 
+1,24,A,Atropine sulfate monohydrate
+1,25,A,Anastrozole
+1,26,A,Curcumin
+1,27,A,Pomalidomide
+1,28,A,Dichlorphenamide (Diclofenamide)
+1,29,A,Cladribine
+1,30,A,Diphenhydramine HCl 
+1,31,A,Olmesartan Medoxomil
+1,32,A,Eltrombopag Olamine
+1,33,A,Methotrexate
+1,34,A,Felodipine 
+1,35,A,Silodosin
+1,36,A,Arbutin
+1,37,A,Letrozole
+1,38,A,Tropisetron HCl
+1,39,A,Naproxen Sodium
+1,40,A,Chlorogenic Acid
+1,41,A,Entecavir Hydrate
+1,42,A,Fluvastatin Sodium
+1,43,A,Amphotericin B 
+1,44,A,Emodin
+1,45,A,DMSO
+1,46,A,DMSO
+1,47,A,DMSO
+1,48,A,DMSO
+1,1,B,DMSO
+1,2,B,DMSO
+1,3,B,DMSO
+1,4,B,DMSO
+1,5,B,Imatinib (STI571)
+1,6,B,Levothyroxine sodium
+1,7,B,Bleomycin sulfate
+1,8,B,Triamterene
+1,9,B,Mycophenolic acid
+1,10,B,Cinnamaldehyde
+1,11,B,Chlorhexidine?2HCl
+1,12,B,Halobetasol Propionate
+1,13,B,Phenoxybenzamine HCl
+1,14,B,Echinacoside
+1,15,B,Atovaquone
+1,16,B,Esmolol HCl
+1,17,B,Scopolamine HBr
+1,18,B,Imperatorin
+1,19,B,Pyridoxine HCl 
+1,20,B,Dicloxacillin Sodium
+1,21,B,Naphazoline HCl 
+1,22,B,Panaxatriol
+1,23,B,Biotin (Vitamin B7)
+1,24,B,Timolol Maleate
+1,25,B,Isoconazole nitrate 
+1,26,B,Harmine
+1,27,B,Entacapone
+1,28,B,Cyclizine 2HCl
+1,29,B,Tiotropium Bromide hydrate
+1,30,B,Isopsoralen
+1,31,B,Tylosin tartrate
+1,32,B,Chlorzoxazone
+1,33,B,Rosiglitazone 
+1,34,B,Hederacoside C
+1,35,B,Brinzolamide
+1,36,B,Chlorpropamide
+1,37,B,Phenylephrine HCl
+1,38,B,Nonivamide
+1,39,B,Ropinirole HCl
+1,40,B,Trometamol
+1,41,B,Thiamphenicol
+1,42,B,(+)-Borneol
+1,43,B,Iopromide
+1,44,B,Domiphen Bromide
+1,45,B,DMSO
+1,46,B,DMSO
+1,47,B,DMSO
+1,48,B,DMSO
+1,1,C,DMSO
+1,2,C,DMSO
+1,3,C,DMSO
+1,4,C,DMSO
+1,5,C,"Vemurafenib (PLX4032, RG7204)"
+1,6,C,Phenindione
+1,7,C,Ketorolac
+1,8,C,Hyodeoxycholic acid (HDCA)
+1,9,C,Benazepril HCl
+1,10,C,Methoxsalen
+1,11,C,Enalaprilat Dihydrate
+1,12,C,Nalidixic acid 
+1,13,C,"Tegafur (FT-207, NSC 148958)"
+1,14,C,Nefiracetam
+1,15,C,Aminoglutethimide
+1,16,C,Paeonol
+1,17,C,Edaravone
+1,18,C,Mometasone furoate
+1,19,C,Ipratropium Bromide
+1,20,C,Sclareol
+1,21,C,Fluvoxamine maleate
+1,22,C,Pyrimethamine
+1,23,C,Hydrocortisone 
+1,24,C,Troxerutin
+1,25,C,Loratadine
+1,26,C,Nelarabine
+1,27,C,Deferasirox 
+1,28,C,D-Mannitol
+1,29,C,Ruxolitinib (INCB018424)
+1,30,C,Aspartame
+1,31,C,Azathioprine
+1,32,C,Sorbitol
+1,33,C,Omeprazole 
+1,34,C,Doxifluridine
+1,35,C,Meloxicam
+1,36,C,Rotundine
+1,37,C,Tenofovir Disoproxil Fumarate
+1,38,C,Tolnaftate
+1,39,C,Nevirapine 
+1,40,C,Amfebutamone (Bupropion) HCl
+1,41,C,Clopidogrel
+1,42,C,Ozagrel HCl
+1,43,C,Pitavastatin Calcium 
+1,44,C,Pramipexole
+1,45,C,DMSO
+1,46,C,DMSO
+1,47,C,DMSO
+1,48,C,DMSO
+1,1,D,DMSO
+1,2,D,DMSO
+1,3,D,DMSO
+1,4,D,DMSO
+1,5,D,Clindamycin palmitate HCl
+1,6,D,Lobeline hydrochloride
+1,7,D,Rosmarinic acid
+1,8,D,Bemegride
+1,9,D,Buflomedil HCl
+1,10,D,Nordihydroguaiaretic acid (NDGA)
+1,11,D,Medroxyprogesterone
+1,12,D,Chromocarb
+1,13,D,Clinofibrate
+1,14,D,(+)-α-Lipoic acid
+1,15,D,Sulfamonomethoxine
+1,16,D,Azaperone
+1,17,D,Canagliflozin
+1,18,D,Acebutolol HCl
+1,19,D,Promestriene
+1,20,D,Oxybuprocaine HCl
+1,21,D,Dabrafenib (GSK2118436)
+1,22,D,Sodium Picosulfate
+1,23,D,Quinestrol
+1,24,D,Cetrimonium Bromide (CTAB)
+1,25,D,Alogliptin（SYK-322）benzoate
+1,26,D,EMPTY
+1,27,D,4-Biphenylacetic acid
+1,28,D,Mechlorethamine HCl
+1,29,D,Icotinib
+1,30,D,Nafcillin Sodium
+1,31,D,Phenethyl alcohol
+1,32,D,Efaproxiral Sodium
+1,33,D,Amoxicillin
+1,34,D,Valganciclovir HCl
+1,35,D,Lifitegrast
+1,36,D,Rotigotine
+1,37,D,Fenoprofen calcium hydrate
+1,38,D,Erythromycin Ethylsuccinate
+1,39,D,Selexipag
+1,40,D,Chloroprocaine HCl
+1,41,D,Cinepazide maleate
+1,42,D,Griseofulvin
+1,43,D,Umeclidinium bromide
+1,44,D,Promethazine HCl
+1,45,D,DMSO
+1,46,D,DMSO
+1,47,D,DMSO
+1,48,D,DMSO
+1,1,E,DMSO
+1,2,E,DMSO
+1,3,E,DMSO
+1,4,E,DMSO
+1,5,E,Roxadustat (FG-4592)
+1,6,E,Oxytetracycline (Terramycin)
+1,7,E,Topiramate
+1,8,E,Duloxetine HCl
+1,9,E,Imatinib Mesylate (STI571)
+1,10,E,Verteporfin 
+1,11,E,Atazanavir Sulfate
+1,12,E,Ambrisentan
+1,13,E,Sunitinib Malate
+1,14,E,Ranitidine Hydrochloride
+1,15,E,Iloperidone
+1,16,E,Flunixin Meglumin
+1,17,E,Vismodegib (GDC-0449)
+1,18,E,Erdosteine
+1,19,E,Mycophenolate Mofetil
+1,20,E,Arbidol HCl
+1,21,E,Paclitaxel
+1,22,E,Azithromycin
+1,23,E,Telaprevir (VX-950)
+1,24,E,Roflumilast 
+1,25,E,Aprepitant
+1,26,E,Daidzein
+1,27,E,Tazarotene 
+1,28,E,Ixazomib (MLN2238)
+1,29,E,Decitabine
+1,30,E,Dapoxetine HCl 
+1,31,E,Cefdinir 
+1,32,E,Esomeprazole sodium
+1,33,E,Bendamustine HCl
+1,34,E,Deflazacort 
+1,35,E,Riluzole
+1,36,E,Artemether
+1,37,E,Temozolomide
+1,38,E,Nicotinamide (Vitamin B3)
+1,39,E,Nitazoxanide
+1,40,E,Cinchonidine
+1,41,E,Nepafenac
+1,42,E,Tioconazole
+1,43,E,Ibuprofen 
+1,44,E,Enoxolone
+1,45,E,DMSO
+1,46,E,DMSO
+1,47,E,DMSO
+1,48,E,DMSO
+1,1,F,DMSO
+1,2,F,DMSO
+1,3,F,DMSO
+1,4,F,DMSO
+1,5,F,Lincomycin HCl 
+1,6,F,Sodium benzoate
+1,7,F,Clofarabine
+1,8,F,Sulfacetamide Sodium
+1,9,F,Nateglinide
+1,10,F,Tanshinone IIA sulfonate (sodium)
+1,11,F,Piracetam
+1,12,F,Fenspiride HCl
+1,13,F,Propafenone HCl
+1,14,F,Notoginsenoside R1
+1,15,F,Etravirine (TMC125)
+1,16,F,Voglibose
+1,17,F,Sotalol HCl
+1,18,F,Scutellarin
+1,19,F,Vitamin C
+1,20,F,Desvenlafaxine Succinate
+1,21,F,Epinephrine bitartrate 
+1,22,F,D-Galactose
+1,23,F,Sulfamerazine
+1,24,F,Tolazoline HCl
+1,25,F,Econazole nitrate 
+1,26,F,Guaiacol
+1,27,F,Estradiol valerate
+1,28,F,Dinitolmide 
+1,29,F,Trospium chloride 
+1,30,F,Bornyl acetate
+1,31,F,Benztropine mesylate
+1,32,F,Bezafibrate
+1,33,F,Terbinafine HCl 
+1,34,F,Lathyrol
+1,35,F,Carbenicillin disodium
+1,36,F,Cyromazine
+1,37,F,Prednisolone Acetate 
+1,38,F,Valproic acid
+1,39,F,Ticarcillin sodium
+1,40,F,Uracil
+1,41,F,Clobetasol propionate
+1,42,F,Vanillyl Butyl Ether
+1,43,F,Fexofenadine HCl
+1,44,F,Salicylanilide
+1,45,F,DMSO
+1,46,F,DMSO
+1,47,F,DMSO
+1,48,F,DMSO
+1,1,G,DMSO
+1,2,G,DMSO
+1,3,G,DMSO
+1,4,G,DMSO
+1,5,G,Acarbose
+1,6,G,Triamcinolone
+1,7,G,Adenosine
+1,8,G,Kaempferol
+1,9,G,Budesonide
+1,10,G,Miconazole Nitrate
+1,11,G,Dofetilide 
+1,12,G,Naringin
+1,13,G,Ifosfamide
+1,14,G,Nicorandil
+1,15,G,Aminophylline
+1,16,G,(-)-Parthenolide
+1,17,G,Etodolac
+1,18,G,Propylthiouracil
+1,19,G,Sulfanilamide
+1,20,G,Silibinin
+1,21,G,Gatifloxacin
+1,22,G,Sulindac
+1,23,G,Desonide
+1,24,G,Ursolic Acid
+1,25,G,Losartan Potassium (DuP 753)
+1,26,G,Ketotifen Fumarate 
+1,27,G,Piroxicam 
+1,28,G,Gastrodin
+1,29,G,Isotretinoin
+1,30,G,Candesartan Cilexetil
+1,31,G,Indomethacin 
+1,32,G,Salidroside
+1,33,G,Ondansetron HCl
+1,34,G,Pioglitazone HCl
+1,35,G,Mesna 
+1,36,G,Synephrine HCl
+1,37,G,Tenofovir 
+1,38,G,Terazosin HCl Dihydrate
+1,39,G,NEXIUM (esomeprazole magnesium)
+1,40,G,Benserazide HCl
+1,41,G,Ranolazine 2HCl
+1,42,G,Argatroban
+1,43,G,Rifapentine 
+1,44,G,Domperidone 
+1,45,G,DMSO
+1,46,G,DMSO
+1,47,G,DMSO
+1,48,G,DMSO
+1,1,H,DMSO
+1,2,H,DMSO
+1,3,H,DMSO
+1,4,H,DMSO
+1,5,H,L-Thyroxine
+1,6,H,(+)-Catechin hydrate
+1,7,H,Dehydrocostus Lactone
+1,8,H,Tolperisone HCl
+1,9,H,Fluocinonide 
+1,10,H,Methyl 4-hydroxybenzoate
+1,11,H,EMPTY
+1,12,H,Chlorocresol
+1,13,H,Ciprofibrate
+1,14,H,Pergolide Mesylate
+1,15,H,Kitasamycin
+1,16,H,Benzbromarone
+1,17,H,Alectinib (CH5424802)
+1,18,H,Ampiroxicam
+1,19,H,Fludrocortisone acetate
+1,20,H,Oxaprozin
+1,21,H,MPEP
+1,22,H,Tolcapone
+1,23,H,Cefonicid sodium
+1,24,H,Deoxycorticosterone acetate
+1,25,H,Camostat Mesilate
+1,26,H,Diphemanil Methylsulfate
+1,27,H,Ethidium bromide
+1,28,H,Epinastine HCl
+1,29,H,Carbazochrome sodium sulfonate (AC-17)
+1,30,H,Tetrahydrozoline HCl
+1,31,H,4-Methylbenzylidene camphor
+1,32,H,Etofibrate
+1,33,H,Aspirin
+1,34,H,Nabumetone
+1,35,H,Flibanserin
+1,36,H,Bambuterol HCl
+1,37,H,Linagliptin
+1,38,H,Levobupivacaine HCl
+1,39,H,Vilanterol Trifenate
+1,40,H,Ospemifene
+1,41,H,Otilonium Bromide
+1,42,H,Decamethonium Bromide
+1,43,H,Travoprost
+1,44,H,Procainamide HCl
+1,45,H,DMSO
+1,46,H,DMSO
+1,47,H,DMSO
+1,48,H,DMSO
+1,1,I,DMSO
+1,2,I,DMSO
+1,3,I,DMSO
+1,4,I,DMSO
+1,5,I,Nintedanib (BIBF 1120)
+1,6,I,Thioguanine
+1,7,I,Tranilast
+1,8,I,Trimebutine
+1,9,I,Lapatinib (GW-572016) Ditosylate
+1,10,I,Teniposide 
+1,11,I,VX-745
+1,12,I,Bexarotene
+1,13,I,"Temsirolimus (CCI-779, NSC 683864)"
+1,14,I,Acipimox
+1,15,I,HMN-214
+1,16,I,Imidapril HCl
+1,17,I,Belinostat (PXD101)
+1,18,I,Betaxolol HCl
+1,19,I,Dyphylline
+1,20,I,Dextrose
+1,21,I,Capecitabine
+1,22,I,Albendazole Oxide
+1,23,I,Saxagliptin
+1,24,I,"Sonidegib (Erismodegib, NVP-LDE225)"
+1,25,I,Bicalutamide
+1,26,I,Bifonazole
+1,27,I,Fasudil (HA-1077) HCl
+1,28,I,Ixazomib Citrate (MLN9708)
+1,29,I,Dutasteride
+1,30,I,Valaciclovir HCl
+1,31,I,Clotrimazole
+1,32,I,Fesoterodine Fumarate
+1,33,I,Epirubicin HCl
+1,34,I,Nizatidine
+1,35,I,Sulfameter 
+1,36,I,Artesunate
+1,37,I,Tamoxifen
+1,38,I,Vitamin B12
+1,39,I,Triamcinolone Acetonide
+1,40,I,Cinchonine(LA40221)
+1,41,I,Rufinamide
+1,42,I,Tropicamide
+1,43,I,Amprenavir 
+1,44,I,Formononetin
+1,45,I,DMSO
+1,46,I,DMSO
+1,47,I,DMSO
+1,48,I,DMSO
+1,1,J,DMSO
+1,2,J,DMSO
+1,3,J,DMSO
+1,4,J,DMSO
+1,5,J,Loperamide HCl
+1,6,J,Quinidine sulfate
+1,7,J,Dacarbazine
+1,8,J,Spiramycin
+1,9,J,Nitrendipine
+1,10,J,Palmatine
+1,11,J,Vanillin 
+1,12,J,Ifenprodil Tartrate
+1,13,J,Pyrantel Pamoate 
+1,14,J,Carvacrol
+1,15,J,Ulipristal
+1,16,J,Eprosartan Mesylate
+1,17,J,Spectinomycin 2HCl
+1,18,J,Ginsenoside Re
+1,19,J,Sulfathiazole
+1,20,J,Desvenlafaxine
+1,21,J,L-Adrenaline
+1,22,J,Glucosamine sulfate
+1,23,J,Sulfamethazine
+1,24,J,Sodium Phenylbutyrate
+1,25,J,Miconazole 
+1,26,J,Indigo
+1,27,J,Articaine HCl
+1,28,J,Pentoxyverine Citrate
+1,29,J,Tolterodine tartrate
+1,30,J,Sophoridine
+1,31,J,Altrenogest
+1,32,J,Penicillin G Sodium
+1,33,J,Cortisone acetate 
+1,34,J,Ginsenoside Rg1
+1,35,J,Eletriptan HBr 
+1,36,J,Teriflunomide
+1,37,J,Tetracaine HCl 
+1,38,J,L-Cycloserine
+1,39,J,Azlocillin sodium salt
+1,40,J,Climbazole
+1,41,J,Brompheniramine hydrogen maleate
+1,42,J,Nifuratel
+1,43,J,Moclobemide (Ro 111163)
+1,44,J,Sasapyrine
+1,45,J,DMSO
+1,46,J,DMSO
+1,47,J,DMSO
+1,48,J,DMSO
+1,1,K,DMSO
+1,2,K,DMSO
+1,3,K,DMSO
+1,4,K,DMSO
+1,5,K,Adapalene
+1,6,K,Nystatin (Fungicidin)
+1,7,K,Zolmitriptan
+1,8,K,Kinetin
+1,9,K,Bumetanide
+1,10,K,Sulfamethizole 
+1,11,K,Isradipine
+1,12,K,Neohesperidin Dihydrochalcone (Nhdc)
+1,13,K,Megestrol Acetate
+1,14,K,Tamoxifen Citrate
+1,15,K,Lubiprostone 
+1,16,K,Piperine
+1,17,K,Etomidate
+1,18,K,Capsaicin(Vanilloid)
+1,19,K,Betamethasone Dipropionate
+1,20,K,Silymarin
+1,21,K,Genistein
+1,22,K,Pramipexole 2HCl Monohydrate
+1,23,K,Didanosine
+1,24,K,Yohimbine HCl
+1,25,K,Amonafide
+1,26,K,Urapidil HCl
+1,27,K,Gemcitabine 
+1,28,K,Hematoxylin
+1,29,K,Lopinavir
+1,30,K,Phentolamine Mesylate
+1,31,K,Terbinafine 
+1,32,K,Palmatine chloride
+1,33,K,Oxcarbazepine
+1,34,K,Captopril
+1,35,K,Methocarbamol 
+1,36,K,Guanosine
+1,37,K,Tigecycline
+1,38,K,Bromhexine HCl
+1,39,K,Nicotinic Acid
+1,40,K,Bupivacaine HCl 
+1,41,K,Repaglinide
+1,42,K,"Prulifloxacin (NM441, AF 3013)"
+1,43,K,Suprofen 
+1,44,K,Estriol
+1,45,K,DMSO
+1,46,K,DMSO
+1,47,K,DMSO
+1,48,K,DMSO
+1,1,L,DMSO
+1,2,L,DMSO
+1,3,L,DMSO
+1,4,L,DMSO
+1,5,L,Gliclazide 
+1,6,L,Protocatechuic acid
+1,7,L,Asiaticoside
+1,8,L,Florfenicol
+1,9,L,Inulin
+1,10,L,L(+)-Arabinose
+1,11,L,Cefpirome sulfate
+1,12,L,Benzocaine
+1,13,L,Dolutegravir (GSK1349572)
+1,14,L,Cabozantinib malate (XL184)
+1,15,L,Thimerosal
+1,16,L,Piperacillin Sodium
+1,17,L,MK-2048
+1,18,L,Desloratadine
+1,19,L,Afloqualone
+1,20,L,Pilocarpine HCl
+1,21,L,Alpelisib (BYL719)
+1,22,L,Probenecid 
+1,23,L,Sulfaphenazole
+1,24,L,Serotonin HCl
+1,25,L,Prucalopride
+1,26,L,Vitamin D2
+1,27,L,Pargyline hydrochloride
+1,28,L,Quinacrine 2HCl
+1,29,L,Clevudine 
+1,30,L,Toltrazuril
+1,31,L,Chlorobutanol
+1,32,L,Nicaraven
+1,33,L,Niflumic acid
+1,34,L,Sertraline HCl
+1,35,L,Testosterone Enanthate
+1,36,L,Carteolol HCl
+1,37,L,Vildagliptin (LAF-237)
+1,38,L,Ronidazole
+1,39,L,Grazoprevir
+1,40,L,Anidulafungin (LY303366)
+1,41,L,Bosentan Hydrate
+1,42,L,Sodium Nitrite
+1,43,L,Calcipotriene
+1,44,L,Meclofenamate Sodium
+1,45,L,DMSO
+1,46,L,DMSO
+1,47,L,DMSO
+1,48,L,DMSO
+1,1,M,DMSO
+1,2,M,DMSO
+1,3,M,DMSO
+1,4,M,DMSO
+1,5,M,Afatinib (BIBW2992)
+1,6,M,Thiotepa
+1,7,M,Venlafaxine HCl
+1,8,M,Ivabradine HCl
+1,9,M,Lenalidomide (CC-5013)
+1,10,M,Tetrabenazine (Xenazine)
+1,11,M,Moxifloxacin HCl
+1,12,M,Temocapril HCl 
+1,13,M,"Vorinostat (SAHA, MK0683)"
+1,14,M,Aciclovir
+1,15,M,Naratriptan HCl
+1,16,M,Lapatinib
+1,17,M,"Rucaparib (AG-014699,PF-01367338) phosphate"
+1,18,M,Proparacaine HCl
+1,19,M,Aztreonam
+1,20,M,Xylose
+1,21,M,Lenvatinib (E7080)
+1,22,M,Chloroxine
+1,23,M,Febuxostat
+1,24,M,Dabigatran Etexilate
+1,25,M,Fulvestrant
+1,26,M,Pefloxacin Mesylate
+1,27,M,Sulfasalazine
+1,28,M,Aliskiren Hemifumarate
+1,29,M,Melatonin
+1,30,M,Ganciclovir
+1,31,M,Rizatriptan Benzoate 
+1,32,M,4-Methylumbelliferone (4-MU)
+1,33,M,Etoposide
+1,34,M,Carbidopa
+1,35,M,Prilocaine
+1,36,M,Baicalein
+1,37,M,Vincristine sulfate
+1,38,M,Diclofenac Sodium
+1,39,M,Orlistat 
+1,40,M,Colchicine
+1,41,M,Posaconazole
+1,42,M,Pregnenolone
+1,43,M,Albendazole
+1,44,M,Ferulic Acid
+1,45,M,DMSO
+1,46,M,DMSO
+1,47,M,DMSO
+1,48,M,DMSO
+1,1,N,DMSO
+1,2,N,DMSO
+1,3,N,DMSO
+1,4,N,DMSO
+1,5,N,Manidipine
+1,6,N,4-Hydroxybenzoic acid
+1,7,N,"Dexrazoxane HCl (ICRF-187, ADR-529)"
+1,8,N,Vitamin A Acetate
+1,9,N,Novobiocin Sodium 
+1,10,N,5-Hydroxymethylfurfural
+1,11,N,Chlorthalidone
+1,12,N,Pramoxine HCl
+1,13,N,Quinine HCl Dihydrate
+1,14,N,Succinic acid
+1,15,N,Indacaterol Maleate
+1,16,N,Diminazene Aceturate
+1,17,N,Sulfadoxine
+1,18,N,Harmine hydrochloride
+1,19,N,Oxybutynin chloride
+1,20,N,Triclabendazole
+1,21,N,Phenytoin Sodium
+1,22,N,Camphor
+1,23,N,Sodium salicylate
+1,24,N,Troxipide
+1,25,N,Secnidazole 
+1,26,N,Scopoletin
+1,27,N,Gliquidone
+1,28,N,Azithromycin Dihydrate
+1,29,N,Sulbactam sodium 
+1,30,N,Hydroxy Camptothecine
+1,31,N,Ampicillin sodium
+1,32,N,Benzoic Acid
+1,33,N,Clomifene citrate 
+1,34,N,Ginsenoside Rb1
+1,35,N,Flumequine
+1,36,N,Coumarin
+1,37,N,Tetracycline HCl
+1,38,N,Mesterolone
+1,39,N,Reboxetine mesylate
+1,40,N,Mezlocillin Sodium
+1,41,N,Dimethyl Fumarate
+1,42,N,Flavone
+1,43,N,Triptolide (PG490)
+1,44,N,Cyclandelate
+1,45,N,DMSO
+1,46,N,DMSO
+1,47,N,DMSO
+1,48,N,DMSO
+1,1,O,DMSO
+1,2,O,DMSO
+1,3,O,DMSO
+1,4,O,DMSO
+1,5,O,Altretamine
+1,6,O,Isoniazid
+1,7,O,Telbivudine
+1,8,O,L-(+)-Rhamnose Monohydrate
+1,9,O,Carmofur
+1,10,O,Sulbactam 
+1,11,O,Estrone
+1,12,O,Neohesperidin
+1,13,O,Mercaptopurine (6-MP)
+1,14,O,Meglumine
+1,15,O,Amorolfine HCl
+1,16,O,Puerarin
+1,17,O,Felbamate
+1,18,O,Fluticasone propionate 
+1,19,O,Meprednisone
+1,20,O,Sinomenine
+1,21,O,Glimepiride
+1,22,O,Suplatast Tosylate
+1,23,O,Divalproex Sodium
+1,24,O,5-hydroxytryptophan (5-HTP)
+1,25,O,Acitretin
+1,26,O,Diclazuril
+1,27,O,Glipizide 
+1,28,O,Indirubin
+1,29,O,Meropenem
+1,30,O,Nimesulide
+1,31,O,Levonorgestrel 
+1,32,O,Sodium Danshensu
+1,33,O,Pirarubicin
+1,34,O,Oxytetracycline Dihydrate
+1,35,O,Prednisolone 
+1,36,O,Inosine
+1,37,O,Trilostane
+1,38,O,Lovastatin
+1,39,O,Nimodipine
+1,40,O,Bethanechol chloride
+1,41,O,Rolipram
+1,42,O,Rosiglitazone HCl
+1,43,O,Pyrazinamide
+1,44,O,Famciclovir 
+1,45,O,DMSO
+1,46,O,DMSO
+1,47,O,DMSO
+1,48,O,DMSO
+1,1,P,DMSO
+1,2,P,DMSO
+1,3,P,DMSO
+1,4,P,DMSO
+1,5,P,Acemetacin
+1,6,P,(-)-Borneol
+1,7,P,Acetylspiramycin (ASPM)
+1,8,P,Verapamil HCl
+1,9,P,Lonidamine
+1,10,P,L-Tryptophan
+1,11,P,Cefamandole nafate
+1,12,P,Montelukast Sodium
+1,13,P,Trametinib (GSK1120212)
+1,14,P,Sitagliptin phosphate monohydrate
+1,15,P,Mafenide Acetate
+1,16,P,Mevastatin
+1,17,P,Laquinimod
+1,18,P,Hyoscyamine
+1,19,P,Flupenthixol dihydrochloride
+1,20,P,Phenazopyridine HCl
+1,21,P,Clindamycin
+1,22,P,Procaine HCl
+1,23,P,Levamlodipine
+1,24,P,Tranylcypromine (2-PCPA) HCl
+1,25,P,Acesulfame Potassium
+1,26,P,Doxapram HCl
+1,27,P,N-Ethylmaleimide (NEM)
+1,28,P,Buspirone HCl
+1,29,P,Rivaroxaban
+1,30,P,Pheniramine Maleate
+1,31,P,Sarpogrelate hydrochloride
+1,32,P,Brimonidine Tartrate
+1,33,P,Ciclopirox ethanolamine
+1,34,P,Spironolactone
+1,35,P,Leuprolide Acetate
+1,36,P,Demeclocycline HCl
+1,37,P,Daunorubicin HCl
+1,38,P,cholecalciferol (Vitamin D3)
+1,39,P,Iron sucrose
+1,40,P,Chloroambucil
+1,41,P,Rupatadine Fumarate
+1,42,P,Zinc Pyrithione
+1,43,P,Benznidazole
+1,44,P,Salmeterol Xinafoate
+1,45,P,DMSO
+1,46,P,DMSO
+1,47,P,DMSO
+1,48,P,DMSO
+1,1,Q,DMSO
+1,2,Q,DMSO
+1,3,Q,DMSO
+1,4,Q,DMSO
+1,5,Q,Bortezomib (PS-341)
+1,6,Q,Toremifene Citrate
+1,7,Q,Voriconazole
+1,8,Q,Rivastigmine Tartrate
+1,9,Q,Panobinostat (LBH589)
+1,10,Q,Rifaximin 
+1,11,Q,Calcitriol
+1,12,Q,Gabexate Mesylate
+1,13,Q,Entinostat (MS-275)
+1,14,Q,Nifedipine
+1,15,Q,Ponatinib (AP24534)
+1,16,Q,Cisatracurium Besylate
+1,17,Q,"Cabozantinib (XL184, BMS-907351)"
+1,18,Q,Pranlukast
+1,19,Q,Alprostadil
+1,20,Q,Mestranol
+1,21,Q,Valproic acid sodium salt (Sodium valproate)
+1,22,Q,Lomustine 
+1,23,Q,Dapagliflozin
+1,24,Q,Tebipenem Pivoxil
+1,25,Q,Raltitrexed
+1,26,Q,Metoprolol Tartrate
+1,27,Q,Candesartan 
+1,28,Q,Formestane
+1,29,Q,Bisoprolol fumarate
+1,30,Q,Roxatidine Acetate HCl
+1,31,Q,Pyridostigmine Bromide 
+1,32,Q,Esculin
+1,33,Q,Raloxifene HCl
+1,34,Q,Valsartan
+1,35,Q,Darunavir Ethanolate
+1,36,Q,Baicalin
+1,37,Q,Agomelatine
+1,38,Q,Avobenzone
+1,39,Q,Allopurinol 
+1,40,Q,Cytisine
+1,41,Q,Prasugrel
+1,42,Q,Sulfamethoxazole
+1,43,Q,Chlorothiazide
+1,44,Q,Glycyrrhizin (Glycyrrhizic Acid)
+1,45,Q,DMSO
+1,46,Q,DMSO
+1,47,Q,DMSO
+1,48,Q,DMSO
+1,1,R,DMSO
+1,2,R,DMSO
+1,3,R,DMSO
+1,4,R,DMSO
+1,5,R,Manidipine 2HCl
+1,6,R,Betaine
+1,7,R,Epinephrine HCl
+1,8,R,Lomerizine 2HCl
+1,9,R,Olanzapine
+1,10,R,Tyrosol
+1,11,R,Dexmedetomidine
+1,12,R,Difluprednate
+1,13,R,Racecadotril 
+1,14,R,Palmitic acid
+1,15,R,2-Thiouracil
+1,16,R,Closantel Sodium
+1,17,R,Tenoxicam
+1,18,R,Quercitrin
+1,19,R,Doxepin HCl 
+1,20,R,Histamine 2HCl
+1,21,R,Phenytoin
+1,22,R,Tetrahydropalmatine hydrochloride
+1,23,R,Methylthiouracil
+1,24,R,Levodropropizine
+1,25,R,Acetanilide
+1,26,R,Protopine
+1,27,R,Butenafine HCl
+1,28,R,Ampicillin Trihydrate
+1,29,R,Azelastine HCl
+1,30,R,Hederagenin
+1,31,R,Anagrelide HCl
+1,32,R,Benzethonium Chloride
+1,33,R,Cloxacillin Sodium
+1,34,R,(-)-Epicatechin gallate
+1,35,R,Amitriptyline HCl 
+1,36,R,Choline Chloride
+1,37,R,Xylometazoline HCl
+1,38,R,Spermine
+1,39,R,Triflusal
+1,40,R,Nicardipine HCl
+1,41,R,Miglitol
+1,42,R,Histamine
+1,43,R,Borneol
+1,44,R,Betamipron
+1,45,R,DMSO
+1,46,R,DMSO
+1,47,R,DMSO
+1,48,R,DMSO
+1,1,S,DMSO
+1,2,S,DMSO
+1,3,S,DMSO
+1,4,S,DMSO
+1,5,S,Amisulpride
+1,6,S,Levofloxacin
+1,7,S,Monobenzone
+1,8,S,Lappaconitine
+1,9,S,Cetirizine DiHCl
+1,10,S,Tolfenamic Acid
+1,11,S,Flucytosine
+1,12,S,Oleanolic Acid
+1,13,S,Streptozotocin (STZ)
+1,14,S,Aripiprazole
+1,15,S,Chloramphenicol
+1,16,S,Quercetin Dihydrate
+1,17,S,Fluconazole
+1,18,S,Lacidipine 
+1,19,S,Betamethasone Valerate
+1,20,S,Synephrine
+1,21,S,Ivermectin
+1,22,S,Mirtazapine
+1,23,S,Emtricitabine 
+1,24,S,Aloin
+1,25,S,Daptomycin
+1,26,S,Uridine
+1,27,S,Glyburide (Glibenclamide)
+1,28,S,L-carnitine 
+1,29,S,Mianserin HCl
+1,30,S,Dyclonine HCl
+1,31,S,Gemfibrozil 
+1,32,S,Paeoniflorin
+1,33,S,Pizotifen Malate
+1,34,S,Cytidine
+1,35,S,Telmisartan 
+1,36,S,Tolbutamide
+1,37,S,Vecuronium Bromide
+1,38,S,Tiopronin 
+1,39,S,Nisoldipine 
+1,40,S,Chlorpromazine HCl
+1,41,S,Sildenafil Citrate
+1,42,S,Atorvastatin Calcium 
+1,43,S,Quetiapine Fumarate
+1,44,S,Fenbendazole 
+1,45,S,DMSO
+1,46,S,DMSO
+1,47,S,DMSO
+1,48,S,DMSO
+1,1,T,DMSO
+1,2,T,DMSO
+1,3,T,DMSO
+1,4,T,DMSO
+1,5,T,Tioxolone
+1,6,T,Zinc Undecylenate
+1,7,T,Pazufloxacin mesylate
+1,8,T,Furaltadone HCl
+1,9,T,Clorsulon
+1,10,T,D-(+)-Trehalose dihydrate
+1,11,T,Tacrine hydrochloride hydrate
+1,12,T,Dirithromycin
+1,13,T,Ibrutinib (PCI-32765)
+1,14,T,Lithocholic acid
+1,15,T,Amlexanox
+1,16,T,Erythritol
+1,17,T,"Tofacitinib (CP-690550,Tasocitinib)"
+1,18,T,Ouabain
+1,19,T,Ilaprazole
+1,20,T,Primaquine Diphosphate
+1,21,T,Epiandrosterone
+1,22,T,Homatropine Methylbromide
+1,23,T,Umbelliferone
+1,24,T,Prucalopride Succinate
+1,25,T,Cobicistat (GS-9350)
+1,26,T,Dibucaine HCl
+1,27,T,Glucosamine hydrochloride
+1,28,T,Alizapride HCl
+1,29,T,Prostaglandin E2 (PGE2)
+1,30,T,Estradiol Cypionate
+1,31,T,Ethopabate
+1,32,T,Diacerein
+1,33,T,Rimonabant
+1,34,T,Retapamulin
+1,35,T,Topiroxostat
+1,36,T,Meclofenoxate (Centrophenoxine) HCl
+1,37,T,Pravastatin sodium
+1,38,T,Escitalopram Oxalate
+1,39,T,Metaxalone
+1,40,T,Metoclopramide HCl
+1,41,T,Azelnidipine
+1,42,T,Propranolol HCl
+1,43,T,Cholic acid
+1,44,T,Mupirocin
+1,45,T,DMSO
+1,46,T,DMSO
+1,47,T,DMSO
+1,48,T,DMSO
+1,1,U,DMSO
+1,2,U,DMSO
+1,3,U,DMSO
+1,4,U,DMSO
+1,5,U,Bosutinib (SKI-606)
+1,6,U,Ethionamide
+1,7,U,Zileuton
+1,8,U,Dexmedetomidine HCl 
+1,9,U,Nilotinib (AMN-107)
+1,10,U,Simvastatin 
+1,11,U,Doxercalciferol
+1,12,U,Rasagiline Mesylate
+1,13,U,Enzastaurin (LY317615)
+1,14,U,Amiloride HCl 
+1,15,U,Fludarabine
+1,16,U,Dronedarone HCl
+1,17,U,Everolimus (RAD001)
+1,18,U,Oxfendazole
+1,19,U,Lactulose 
+1,20,U,Naftopidil 
+1,21,U,Regorafenib (BAY 73-4506)
+1,22,U,Chenodeoxycholic Acid
+1,23,U,Nebivolol HCl
+1,24,U,Bazedoxifene Acetate
+1,25,U,Thalidomide
+1,26,U,Dienestrol 
+1,27,U,Apixaban
+1,28,U,Irinotecan HCl Trihydrate
+1,29,U,Tivozanib (AV-951)
+1,30,U,Protionamide
+1,31,U,Methimazole 
+1,32,U,Amygdalin
+1,33,U,Fludarabine Phosphate
+1,34,U,Dipyridamole
+1,35,U,Prednisone 
+1,36,U,Bergenin
+1,37,U,Leflunomide
+1,38,U,Amlodipine 
+1,39,U,Allopurinol Sodium 
+1,40,U,Daidzin
+1,41,U,Ramelteon
+1,42,U,Sulfisoxazole
+1,43,U,Ursodiol
+1,44,U,Gramine
+1,45,U,DMSO
+1,46,U,DMSO
+1,47,U,DMSO
+1,48,U,DMSO
+1,1,V,DMSO
+1,2,V,DMSO
+1,3,V,DMSO
+1,4,V,DMSO
+1,5,V,Milrinone
+1,6,V,Methyl salicylate
+1,7,V,Diclofenac Potassium
+1,8,V,Levobetaxolol HCl
+1,9,V,Olopatadine HCl 
+1,10,V,Ligustrazine hydrochloride
+1,11,V,EMPTY
+1,12,V,Droperidol
+1,13,V,Ribavirin 
+1,14,V,Trigonelline Hydrochloride
+1,15,V,Moguisteine
+1,16,V,Closantel
+1,17,V,Vardenafil HCl Trihydrate
+1,18,V,Loganin
+1,19,V,Ornidazole
+1,20,V,Pefloxacin Mesylate Dihydrate
+1,21,V,Ciclopirox 
+1,22,V,Allantoin
+1,23,V,EMPTY
+1,24,V,Clorprenaline HCl
+1,25,V,Clomipramine HCl 
+1,26,V,Pyrogallol
+1,27,V,Mepivacaine HCl
+1,28,V,Amfenac Sodium Monohydrate
+1,29,V,5-Aminolevulinic acid HCl
+1,30,V,Astragaloside IV
+1,31,V,Antipyrine
+1,32,V,Doxycycline Hyclate
+1,33,V,Amoxicillin Sodium
+1,34,V,Forsythin
+1,35,V,Adrenalone HCl
+1,36,V,Cetylpyridinium Chloride
+1,37,V,Phenacetin
+1,38,V,Maltitol
+1,39,V,Trifluoperazine 2HCl
+1,40,V,Nifuroxazide
+1,41,V,Pioglitazone 
+1,42,V,Veratric acid
+1,43,V,Fangchinoline
+1,44,V,Chlorquinaldol
+1,45,V,DMSO
+1,46,V,DMSO
+1,47,V,DMSO
+1,48,V,DMSO
+1,1,W,DMSO
+1,2,W,DMSO
+1,3,W,DMSO
+1,4,W,DMSO
+1,5,W,Aniracetam
+1,6,W,Enalapril Maleate
+1,7,W,Tretinoin
+1,8,W,Luteolin
+1,9,W,Cilnidipine
+1,10,W,Pranoprofen
+1,11,W,Trichlormethiazide
+1,12,W,Orotic acid (6-Carboxyuracil)
+1,13,W,Costunolide
+1,14,W,Methscopolamine
+1,15,W,Flurbiprofen 
+1,16,W,Rotenone (Barbasco)
+1,17,W,Flumazenil
+1,18,W,"Elvitegravir (GS-9137, JTK-303)"
+1,19,W,Praziquantel
+1,20,W,Tanshinone I
+1,21,W,Lansoprazole
+1,22,W,Benidipine HCl
+1,23,W,Progesterone
+1,24,W,Ammonium Glycyrrhizinate
+1,25,W,Doripenem Hydrate
+1,26,W,Flunarizine 2HCl
+1,27,W,Fomepizole 
+1,28,W,Naringin Dihydrochalcone
+1,29,W,Mosapride Citrate
+1,30,W,Cyproterone Acetate
+1,31,W,Indapamide 
+1,32,W,Geniposide
+1,33,W,Resveratrol
+1,34,W,Orphenadrine Citrate 
+1,35,W,Thiabendazole
+1,36,W,Levosimendan
+1,37,W,Bimatoprost
+1,38,W,Balofloxacin
+1,39,W,Octocrylene
+1,40,W,Clindamycin HCl 
+1,41,W,Sumatriptan Succinate
+1,42,W,Famotidine 
+1,43,W,Rifampin
+1,44,W,Fluocinolone Acetonide
+1,45,W,DMSO
+1,46,W,DMSO
+1,47,W,DMSO
+1,48,W,DMSO
+1,1,X,DMSO
+1,2,X,DMSO
+1,3,X,DMSO
+1,4,X,DMSO
+1,5,X,Dehydroepiandrosterone (DHEA)
+1,6,X,Pyridoxine
+1,7,X,Diammonium Glycyrrhizinate
+1,8,X,Isosorbide
+1,9,X,Arecoline HBr
+1,10,X,Guaiazulene
+1,11,X,Methoxyphenamine Hydrochloride
+1,12,X,Sucralose
+1,13,X,Nilvadipine
+1,14,X,Ethambutol 2HCl
+1,15,X,Tauroursodeoxycholic Acid (TUDCA)
+1,16,X,Mexiletine HCl
+1,17,X,Istradefylline
+1,18,X,Allylthiourea
+1,19,X,Thymopentin
+1,20,X,Cepharanthine
+1,21,X,Apalutamide?(ARN-509)
+1,22,X,Homatropine Bromide
+1,23,X,Cinnamic acid
+1,24,X,Bromfenac Sodium
+1,25,X,S-Ruxolitinib (INCB018424)
+1,26,X,Methazolamide
+1,27,X,Mafenide hydrochloride
+1,28,X,Luliconazole
+1,29,X,Paroxetine HCl
+1,30,X,Bisacodyl
+1,31,X,Sulfachloropyridazine
+1,32,X,Flufenamic acid
+1,33,X,Cabazitaxel 
+1,34,X,Methyclothiazide
+1,35,X,Isavuconazole
+1,36,X,Tasimelteon
+1,37,X,Bepotastine Besilate
+1,38,X,Guanabenz Acetate
+1,39,X,Tipiracil hydrochloride
+1,40,X,Digoxin  
+1,41,X,Alverine Citrate
+1,42,X,Mequinol
+1,43,X,Oxiglutatione
+1,44,X,Dicoumarol
+1,45,X,DMSO
+1,46,X,DMSO
+1,47,X,DMSO
+1,48,X,DMSO
+1,1,Y,DMSO
+1,2,Y,DMSO
+1,3,Y,DMSO
+1,4,Y,DMSO
+1,5,Y,Dasatinib
+1,6,Y,Trifluridine 
+1,7,Y,Ziprasidone HCl
+1,8,Y,Betaxolol
+1,9,Y,Pazopanib HCl (GW786034 HCl)
+1,10,Y,Ramipril 
+1,11,Y,Alfacalcidol
+1,12,Y,Naltrexone HCl
+1,13,Y,"Olaparib (AZD2281, Ku-0059436)"
+1,14,Y,Amlodipine Besylate
+1,15,Y,Pralatrexate 
+1,16,Y,Conivaptan HCl
+1,17,Y,Malotilate
+1,18,Y,Carvedilol
+1,19,Y,Tadalafil
+1,20,Y,S- (+)-Rolipram
+1,21,Y,Danoprevir (ITMN-191)
+1,22,Y,Cimetidine
+1,23,Y,Pimobendan
+1,24,Y,Rosuvastatin Calcium
+1,25,Y,Exemestane
+1,26,Y,Diethylstilbestrol
+1,27,Y,Reserpine
+1,28,Y,Apatinib?mesylate
+1,29,Y,Doxorubicin (Adriamycin) HCl
+1,30,Y,Idoxuridine
+1,31,Y,Metolazone 
+1,32,Y,Andrographolide
+1,33,Y,Topotecan HCl
+1,34,Y,Hydroxyurea
+1,35,Y,Acetylcysteine
+1,36,Y,Berberine chloride
+1,37,Y,Enzalutamide (MDV3100)
+1,38,Y,Metronidazole 
+1,39,Y,Zafirlukast 
+1,40,Y,Dihydroartemisinin (DHA)
+1,41,Y,Cinacalcet HCl
+1,42,Y,Crystal Violet
+1,43,Y,Nitrofural
+1,44,Y,Hesperidin
+1,45,Y,DMSO
+1,46,Y,DMSO
+1,47,Y,DMSO
+1,48,Y,DMSO
+1,1,Z,DMSO
+1,2,Z,DMSO
+1,3,Z,DMSO
+1,4,Z,DMSO
+1,5,Z,Mitoxantrone 2HCl
+1,6,Z,Sinomenine hydrochloride
+1,7,Z,Diclofenac Diethylamine
+1,8,Z,Loxapine Succinate
+1,9,Z,Ozagrel
+1,10,Z,cis-Anethole
+1,11,Z,Tazobactam
+1,12,Z,Halcinonide
+1,13,Z,Rosiglitazone maleate
+1,14,Z,Stevioside
+1,15,Z,Nadifloxacin 
+1,16,Z,Clofazimine
+1,17,Z,Xylazine HCl
+1,18,Z,Isoquercitrin
+1,19,Z,Dexamethasone Acetate
+1,20,Z,Sulconazole Nitrate
+1,21,Z,Dopamine HCl 
+1,22,Z,Lawsone
+1,23,Z,Milnacipran HCl
+1,24,Z,Carprofen
+1,25,Z,Phenformin HCl
+1,26,Z,L-Rhamnose monohydrate
+1,27,Z,Ethynodiol diacetate
+1,28,Z,Penfluridol
+1,29,Z,Daphnetin
+1,30,Z,Catalpol
+1,31,Z,Atomoxetine HCl
+1,32,Z,Doxofylline
+1,33,Z,Isoprenaline HCl
+1,34,Z,Swertiamarin
+1,35,Z,Azatadine dimaleate
+1,36,Z,1-Hexadecanol
+1,37,Z,Zidovudine 
+1,38,Z,Tannic acid
+1,39,Z,Catharanthine
+1,40,Z,Penciclovir
+1,41,Z,Tolvaptan
+1,42,Z,Vindoline
+1,43,Z,Berbamine (dihydrochloride)
+1,44,Z,Broxyquinoline
+1,45,Z,DMSO
+1,46,Z,DMSO
+1,47,Z,DMSO
+1,48,Z,DMSO
+1,1,AA,DMSO
+1,2,AA,DMSO
+1,3,AA,DMSO
+1,4,AA,DMSO
+1,5,AA,Artemisinin
+1,6,AA,Menadione
+1,7,AA,Phenylbutazone 
+1,8,AA,Magnolol
+1,9,AA,Cilostazol
+1,10,AA,Rimantadine 
+1,11,AA,Loteprednol etabonate
+1,12,AA,Osthole
+1,13,AA,Dexamethasone (DHAP)
+1,14,AA,Amiodarone HCl
+1,15,AA,Disulfiram 
+1,16,AA,Rutin
+1,17,AA,Fluoxetine HCl
+1,18,AA,Maraviroc
+1,19,AA,Busulfan 
+1,20,AA,Tanshinone IIA
+1,21,AA,Levetiracetam
+1,22,AA,Formoterol Hemifumarate
+1,23,AA,Lamivudine
+1,24,AA,Butylscopolamine Bromide
+1,25,AA,Gestodene
+1,26,AA,Fenticonazole Nitrate
+1,27,AA,Adefovir Dipivoxil 
+1,28,AA,Polydatin
+1,29,AA,Nafamostat Mesylate
+1,30,AA,Memantine HCl
+1,31,AA,Mitotane 
+1,32,AA,Ipriflavone (Osteofix)
+1,33,AA,Rocuronium Bromide
+1,34,AA,Gimeracil
+1,35,AA,Guaifenesin 
+1,36,AA,Equol
+1,37,AA,Linezolid
+1,38,AA,Lafutidine
+1,39,AA,Oxybutynin 
+1,40,AA,Clonidine HCl 
+1,41,AA,Tamsulosin
+1,42,AA,Moexipril HCl
+1,43,AA,Cefditoren Pivoxil
+1,44,AA,Gallamine Triethiodide 
+1,45,AA,DMSO
+1,46,AA,DMSO
+1,47,AA,DMSO
+1,48,AA,DMSO
+1,1,AB,DMSO
+1,2,AB,DMSO
+1,3,AB,DMSO
+1,4,AB,DMSO
+1,5,AB,Idebenone
+1,6,AB,Batyl alcohol
+1,7,AB,Ceftibuten dihydrate
+1,8,AB,Cysteamine HCl
+1,9,AB,Noradrenaline bitartrate monohydrate
+1,10,AB,Thioctic acid
+1,11,AB,Osalmid
+1,12,AB,Valnemulin HCl
+1,13,AB,"Dacomitinib (PF299804, PF299)"
+1,14,AB,Pentamidine isethionate
+1,15,AB,Cefepime Dihydrochloride Monohydrate
+1,16,AB,Fidaxomicin
+1,17,AB,Torcetrapib
+1,18,AB,Sennoside B
+1,19,AB,Carmustine
+1,20,AB,Bergapten
+1,21,AB,"Baricitinib (LY3009104, INCB028050)"
+1,22,AB,Hydroxyzine 2HCl
+1,23,AB,Vitamin E Acetate
+1,24,AB,Flopropione
+1,25,AB,Lumiracoxib
+1,26,AB,Norethindrone
+1,27,AB,Nortriptyline hydrochloride
+1,28,AB,Vilazodone HCl
+1,29,AB,Zaltoprofen
+1,30,AB,Carbimazole
+1,31,AB,Carbasalate Calcium
+1,32,AB,Vinorelbine Tartrate
+1,33,AB,Bufexamac
+1,34,AB,Ropivacaine HCl
+1,35,AB,Ramosetron Hydrochloride
+1,36,AB,Nelfinavir Mesylate
+1,37,AB,Fosaprepitant dimeglumine salt
+1,38,AB,Tinidazole
+1,39,AB,Avibactam sodium
+1,40,AB,Labetalol HCl
+1,41,AB,Azilsartan Medoxomil
+1,42,AB,Mefenamic Acid
+1,43,AB,Balsalazide disodium
+1,44,AB,(R)-(+)-Atenolol HCl
+1,45,AB,DMSO
+1,46,AB,DMSO
+1,47,AB,DMSO
+1,48,AB,DMSO
+1,1,AC,DMSO
+1,2,AC,DMSO
+1,3,AC,DMSO
+1,4,AC,DMSO
+1,5,AC,"Ridaforolimus (Deforolimus, MK-8669)"
+1,6,AC,Azacitidine 
+1,7,AC,Zonisamide
+1,8,AC,Detomidine HCl
+1,9,AC,Rapamycin (Sirolimus)
+1,10,AC,Fenofibrate 
+1,11,AC,Safinamide Mesylate
+1,12,AC,Levosulpiride
+1,13,AC,Masitinib (AB1010)
+1,14,AC,Chlorpheniramine Maleate
+1,15,AC,Cefaclor 
+1,16,AC,Ibutilide Fumarate
+1,17,AC,Ivacaftor (VX-770)
+1,18,AC,Atracurium Besylate
+1,19,AC,Cyclosporine 
+1,20,AC,Bazedoxifene HCl
+1,21,AC,Ritonavir
+1,22,AC,Clemastine Fumarate
+1,23,AC,VX-809 (Lumacaftor)
+1,24,AC,Telotristat Etiprate (LX 1606 Hippurate)
+1,25,AC,Finasteride
+1,26,AC,Diltiazem HCl 
+1,27,AC,Furosemide 
+1,28,AC,"Idelalisib (CAL-101, GS-1101)"
+1,29,AC,"Fluorouracil (5-Fluoracil, 5-FU)"
+1,30,AC,Sparfloxacin
+1,31,AC,Cefoperazone 
+1,32,AC,Apigenin
+1,33,AC,2-Methoxyestradiol (2-MeOE2)
+1,34,AC,Potassium Iodide
+1,35,AC,Ethinyl Estradiol
+1,36,AC,Caffeic Acid
+1,37,AC,Dienogest
+1,38,AC,Flutamide
+1,39,AC,Erythromycin
+1,40,AC,DL-Carnitine HCl
+1,41,AC,Celecoxib
+1,42,AC,Haloperidol 
+1,43,AC,Ketoprofen 
+1,44,AC,Honokiol
+1,45,AC,DMSO
+1,46,AC,DMSO
+1,47,AC,DMSO
+1,48,AC,DMSO
+1,1,AD,DMSO
+1,2,AD,DMSO
+1,3,AD,DMSO
+1,4,AD,DMSO
+1,5,AD,Moroxydine HCl
+1,6,AD,Eucalyptol
+1,7,AD,Naloxone HCl
+1,8,AD,Flumethasone
+1,9,AD,Pancuronium dibromide
+1,10,AD,Ginkgolide C
+1,11,AD,Beclomethasone dipropionate
+1,12,AD,Dexlansoprazole
+1,13,AD,Roxithromycin
+1,14,AD,Dehydroandrographolide
+1,15,AD,Pidotimod
+1,16,AD,Estradiol Benzoate
+1,17,AD,Maprotiline HCl
+1,18,AD,Madecassoside
+1,19,AD,Trimethoprim
+1,20,AD,Tilmicosin
+1,21,AD,Ritodrine HCl 
+1,22,AD,Galanthamine
+1,23,AD,Darifenacin HBr
+1,24,AD,Dropropizine
+1,25,AD,Ceftiofur HCl
+1,26,AD,Arteether
+1,27,AD,Sertaconazole nitrate
+1,28,AD,Ethamsylate
+1,29,AD,Clarithromycin 
+1,30,AD,α-Hederin
+1,31,AD,Betahistine 2HCl
+1,32,AD,Benzydamine HCl
+1,33,AD,Medroxyprogesterone acetate
+1,34,AD,Liquiritin
+1,35,AD,"(+,-)-Octopamine HCl"
+1,36,AD,Sulfaguanidine
+1,37,AD,Quinapril HCl 
+1,38,AD,Gamma-Oryzanol
+1,39,AD,Meptazinol HCl
+1,40,AD,Tiratricol
+1,41,AD,Pramiracetam
+1,42,AD,Fusidine
+1,43,AD,(+)-Fangchinoline
+1,44,AD,Ethacridine lactate monohydrate
+1,45,AD,DMSO
+1,46,AD,DMSO
+1,47,AD,DMSO
+1,48,AD,DMSO
+1,1,AE,DMSO
+1,2,AE,DMSO
+1,3,AE,DMSO
+1,4,AE,DMSO
+1,5,AE,Asenapine maleate
+1,6,AE,Metformin HCl 
+1,7,AE,Ezetimibe
+1,8,AE,Morin Hydrate
+1,9,AE,Floxuridine
+1,10,AE,Primidone 
+1,11,AE,EMPTY
+1,12,AE,Oxymatrine
+1,13,AE,Doxazosin Mesylate
+1,14,AE,Adenine HCl
+1,15,AE,Mesalamine
+1,16,AE,Salicin
+1,17,AE,Flupirtine maleate
+1,18,AE,Raltegravir (MK-0518)
+1,19,AE,Carbamazepine 
+1,20,AE,Taxifolin (Dihydroquercetin)
+1,21,AE,Lidocaine
+1,22,AE,Chlormezanone 
+1,23,AE,Estradiol
+1,24,AE,Diosmetin
+1,25,AE,Drospirenone
+1,26,AE,Rebamipide
+1,27,AE,Zalcitabine 
+1,28,AE,Quercetin
+1,29,AE,Naftopidil DiHCl
+1,30,AE,Cyproheptadine HCl 
+1,31,AE,Methylprednisolone
+1,32,AE,(S)-10-Hydroxycamptothecin
+1,33,AE,Stavudine (d4T)
+1,34,AE,Cyclophosphamide Monohydrate
+1,35,AE,Rifabutin 
+1,36,AE,Amantadine HCl
+1,37,AE,Alfuzosin HCl 
+1,38,AE,Moxonidine
+1,39,AE,Enoxacin 
+1,40,AE,Clozapine 
+1,41,AE,Tianeptine sodium
+1,42,AE,Clevidipine Butyrate
+1,43,AE,Sulfadiazine
+1,44,AE,Hexestrol
+1,45,AE,DMSO
+1,46,AE,DMSO
+1,47,AE,DMSO
+1,48,AE,DMSO
+1,1,AF,DMSO
+1,2,AF,DMSO
+1,3,AF,DMSO
+1,4,AF,DMSO
+1,5,AF,Mifepristone
+1,6,AF,Caryophyllene oxide
+1,7,AF,Tyramine
+1,8,AF,Clofibric Acid
+1,9,AF,Fostamatinib (R788)
+1,10,AF,Oxaceprol
+1,11,AF,Amitraz
+1,12,AF,Liothyronine Sodium
+1,13,AF,Niraparib (MK-4827)
+1,14,AF,Mirabegron
+1,15,AF,Piribedil
+1,16,AF,Fluorometholone Acetate
+1,17,AF,"Sofosbuvir (PSI-7977, GS-7977)"
+1,18,AF,Avanafil
+1,19,AF,Cefsulodin sodium
+1,20,AF,Doxylamine Succinate
+1,21,AF,Carfilzomib (PR-171)
+1,22,AF,Aclidinium Bromide
+1,23,AF,Methacholine chloride
+1,24,AF,Sulfamethoxypyridazine
+1,25,AF,Pirfenidone
+1,26,AF,Olsalazine Sodium
+1,27,AF,Benactyzine hydrochloride
+1,28,AF,Tamibarotene
+1,29,AF,Pazopanib
+1,30,AF,Valdecoxib
+1,31,AF,Moxidectin
+1,32,AF,Oxiracetam
+1,33,AF,Lamotrigine
+1,34,AF,Sodium Nitroprusside Dihydrate
+1,35,AF,Velpatasvir
+1,36,AF,Cyclobenzaprine HCl
+1,37,AF,Rofecoxib 
+1,38,AF,Guanidine HCl
+1,39,AF,Boceprevir
+1,40,AF,Diphenidol HCl
+1,41,AF,Medetomidine HCl
+1,42,AF,Ticagrelor
+1,43,AF,Lumefantrine
+1,44,AF,Anisindione 
+1,45,AF,DMSO
+1,46,AF,DMSO
+1,47,AF,DMSO
+1,48,AF,DMSO
+2,1,A,DMSO
+2,2,A,DMSO
+2,3,A,DMSO
+2,4,A,DMSO
+2,5,A,Anisotropine Methylbromide 
+2,6,A,Pimecrolimus
+2,7,A,Parecoxib
+2,8,A,Nitisinone
+2,9,A,Isoetharine Mesylate
+2,10,A,Ioversol
+2,11,A,Rebeprazole sodium
+2,12,A,Nerolidol
+2,13,A,EMPTY
+2,14,A,Efinaconazole
+2,15,A,Gluconolactone
+2,16,A,Butoconazole
+2,17,A,Thiostrepton
+2,18,A,Phenazine methosulfate
+2,19,A,Rivastigmine
+2,20,A,Ethoxyquin
+2,21,A,Suxibuzone
+2,22,A,Thiocolchicoside
+2,23,A,Vitamin K1
+2,24,A,Betrixaban maleate
+2,25,A,Pyrilamine Maleate
+2,26,A,Daclatasvir Digydrochloride
+2,27,A,Evans Blue
+2,28,A,Dasabuvir(ABT-333)
+2,29,A,Clofoctol
+2,30,A,Rosuvastatin
+2,31,A,Perphenazine
+2,32,A,Sultamicillin
+2,33,A,Trimipramine Maleate
+2,34,A,Ceforanide
+2,35,A,Sulfacetamide sodium salt hydrate
+2,36,A,Carbaryl
+2,37,A,Aceglutamide
+2,38,A,Febantel
+2,39,A,Harmaline
+2,40,A,Hyperoside
+2,41,A,Ethylparaben
+2,42,A,Lanolin
+2,43,A,Daminozide
+2,44,A,Dantrolene sodium
+2,45,A,DMSO
+2,46,A,DMSO
+2,47,A,DMSO
+2,48,A,DMSO
+2,1,B,DMSO
+2,2,B,DMSO
+2,3,B,DMSO
+2,4,B,DMSO
+2,5,B,Iguratimod
+2,6,B,Valbenazine tosylate
+2,7,B,Pentadecanoic acid
+2,8,B,EMPTY
+2,9,B,Diphenylpyraline hydrochloride
+2,10,B,Farrerol
+2,11,B,Rutin hydrate
+2,12,B,EMPTY
+2,13,B,Drofenine Hydrochloride
+2,14,B,Quillaic acid
+2,15,B,N-Acetyl-L-tyrosine
+2,16,B,EMPTY
+2,17,B,Methyl linolenate
+2,18,B,Isorhamnetin
+2,19,B,"Duvelisib (IPI-145, INK1197)"
+2,20,B,EMPTY
+2,21,B,Phthalylsulfathiazole
+2,22,B,Dracohodin perochlorate
+2,23,B,BAF312 (Siponimod)
+2,24,B,EMPTY
+2,25,B,Pravastatin
+2,26,B,Clofibrate
+2,27,B,Triapine
+2,28,B,EMPTY
+2,29,B,Oxantel Pamoate
+2,30,B,levalbuterol tartrate
+2,31,B,Niraparib (MK-4827) tosylate
+2,32,B,EMPTY
+2,33,B,Stearic acid
+2,34,B,Benzamidine HCl
+2,35,B,Monomethyl auristatin E (MMAE)
+2,36,B,EMPTY
+2,37,B,Deferoxamine mesylate
+2,38,B,Khellin
+2,39,B,Afatinib (BIBW2992) Dimaleate
+2,40,B,EMPTY
+2,41,B,Citric acid
+2,42,B,Butenafine
+2,43,B,CP21R7 (CP21)
+2,44,B,EMPTY
+2,45,B,DMSO
+2,46,B,DMSO
+2,47,B,DMSO
+2,48,B,DMSO
+2,1,C,DMSO
+2,2,C,DMSO
+2,3,C,DMSO
+2,4,C,DMSO
+2,5,C,Salicylic acid
+2,6,C,Phytol
+2,7,C,Diastase
+2,8,C,Fluorometholone
+2,9,C,Azelaic acid
+2,10,C,Raffinose
+2,11,C,Ibudilast
+2,12,C,Iopanoic acid
+2,13,C,Diatrizoic acid
+2,14,C,Ropivacaine Mesilate
+2,15,C,Faropenem Sodium
+2,16,C,Trimebutine maleate
+2,17,C,Sulfabenzamide
+2,18,C,4-Aminosalicylic acid
+2,19,C,Iproniazid
+2,20,C,Erythromycin estolate
+2,21,C,Succinylsulfathiazole
+2,22,C,Boldenone
+2,23,C,Sulfamethoxazole sodium
+2,24,C,"1, 10-Phenanthroline monohydrate"
+2,25,C,Cefixime
+2,26,C,lenvatinib Mesylate
+2,27,C,Cefathiamidine
+2,28,C,Pamabrom
+2,29,C,Diflunisal
+2,30,C,Cisapride
+2,31,C,Cytosine
+2,32,C,Xylazine
+2,33,C,Alcaftadine
+2,34,C,Canrenone
+2,35,C,Maltol
+2,36,C,Olmesartan
+2,37,C,Sodium sulfadiazine
+2,38,C,Estropipate
+2,39,C,Iminostilbene
+2,40,C,(1R)-(-)-Menthyl acetate
+2,41,C,Ciclesonide
+2,42,C,Tosufloxacin p-Toluenesulfonate Hydrate
+2,43,C,Tiamulin fumarate
+2,44,C,Bedaquiline
+2,45,C,DMSO
+2,46,C,DMSO
+2,47,C,DMSO
+2,48,C,DMSO
+2,1,D,DMSO
+2,2,D,DMSO
+2,3,D,DMSO
+2,4,D,DMSO
+2,5,D,Proflavine
+2,6,D,Octisalate
+2,7,D,"Cobimetinib (GDC-0973, RG7420)"
+2,8,D,EMPTY
+2,9,D,Dronedarone
+2,10,D,Mequitazine
+2,11,D,Riociguat (BAY 63-2521)
+2,12,D,EMPTY
+2,13,D,Citronellyl acetate
+2,14,D,Ibuprofen piconol
+2,15,D,Melphalan
+2,16,D,EMPTY
+2,17,D,Cortisone
+2,18,D,Nifurtimox
+2,19,D,Tirofiban Hydrochloride
+2,20,D,EMPTY
+2,21,D,Bictegravir
+2,22,D,Tinoridine hydrochloride
+2,23,D,Sanguinarine
+2,24,D,EMPTY
+2,25,D,Ataluren (PTC124)
+2,26,D,Lasmiditan succinate
+2,27,D,Aristolochic acid A
+2,28,D,EMPTY
+2,29,D,Dibutyl sebacate
+2,30,D,Hydrocortisone butyrate
+2,31,D,Topotecan
+2,32,D,EMPTY
+2,33,D,Doxycycline monohydrate
+2,34,D,Etofenamate
+2,35,D,Oxalic acid
+2,36,D,EMPTY
+2,37,D,p-Toluenesulfonic acid monohydrate
+2,38,D,EMPTY
+2,39,D,Yangonin
+2,40,D,EMPTY
+2,41,D,Phthalic acid
+2,42,D,EMPTY
+2,43,D,Isocarboxazid
+2,44,D,EMPTY
+2,45,D,DMSO
+2,46,D,DMSO
+2,47,D,DMSO
+2,48,D,DMSO
+2,1,E,DMSO
+2,2,E,DMSO
+2,3,E,DMSO
+2,4,E,DMSO
+2,5,E,Auranofin
+2,6,E,Cefotiam hydrochloride
+2,7,E,Eslicarbazepine Acetate
+2,8,E,Dolasetron
+2,9,E,Meclocycline Sulfosalicylate 
+2,10,E,Crisaborole (AN2728)
+2,11,E,Sivelestat sodium tetrahydrate
+2,12,E,Cefpodoxime proxetil
+2,13,E,Oxethazaine
+2,14,E,Mebeverine Hydrochloride
+2,15,E,Povidone iodine
+2,16,E,Diflorasone
+2,17,E,Tacrine HCl
+2,18,E,Valethamate Bromide
+2,19,E,Deoxycholic acid
+2,20,E,Ajmaline
+2,21,E,Carbenoxolone Sodium
+2,22,E,Granisetron
+2,23,E,Etretinate
+2,24,E,Mepivacaine
+2,25,E,Fosfomycin Tromethamine
+2,26,E,Trelagliptin succinate
+2,27,E,Isatin
+2,28,E,Ombitasvir (ABT-267)
+2,29,E,Digoxigenin
+2,30,E,Donepezil
+2,31,E,Retigabine
+2,32,E,Ertugliflozin
+2,33,E,Mefloquine HCl
+2,34,E,Vitamin K2
+2,35,E,Cisapride hydrate
+2,36,E,Promazine hydrochloride
+2,37,E,Acetylleucine
+2,38,E,Rafoxanide
+2,39,E,Menadiol Diacetate
+2,40,E,Saikosaponin D
+2,41,E,Fenbufen
+2,42,E,Tylosin
+2,43,E,Thymidine
+2,44,E,Cloperastine hydrochloride
+2,45,E,DMSO
+2,46,E,DMSO
+2,47,E,DMSO
+2,48,E,DMSO
+2,1,F,DMSO
+2,2,F,DMSO
+2,3,F,DMSO
+2,4,F,DMSO
+2,5,F,Hydroxyzine pamoate
+2,6,F,Madecassic acid
+2,7,F,Sodium dehydroacetate
+2,8,F,EMPTY
+2,9,F,Ertapenem sodium
+2,10,F,Vincristine
+2,11,F,Glycolic acid
+2,12,F,EMPTY
+2,13,F,Moxisylyte hydrochloride
+2,14,F,AKBA
+2,15,F,5-Methoxytryptamine
+2,16,F,EMPTY
+2,17,F,Isoproterenol sulfate dihydrate
+2,18,F,Eriodictyol
+2,19,F,Tezacaftor?(VX-661)
+2,20,F,EMPTY
+2,21,F,Alvimopan dihydrate
+2,22,F,Peimine
+2,23,F,Edoxaban
+2,24,F,EMPTY
+2,25,F,lurasidone
+2,26,F,"Seratrodast(AA-2414, ABT-001)"
+2,27,F,(S)-crizotinib
+2,28,F,EMPTY
+2,29,F,Dichlorophene
+2,30,F,Antazoline HCl
+2,31,F,Lomitapide Mesylate
+2,32,F,EMPTY
+2,33,F,Midodrine hydrochloride
+2,34,F,Ethacrynate Sodium
+2,35,F,Gilteritinib (ASP2215)
+2,36,F,EMPTY
+2,37,F,Morantel tartrate
+2,38,F,Cyclopentolate Hydrochloride
+2,39,F,Cyclo (-RGDfK)
+2,40,F,EMPTY
+2,41,F,Methyl Oleate
+2,42,F,Amodiaquine
+2,43,F,Larotrectinib (LOXO-101) sulfate
+2,44,F,EMPTY
+2,45,F,DMSO
+2,46,F,DMSO
+2,47,F,DMSO
+2,48,F,DMSO
+2,1,G,DMSO
+2,2,G,DMSO
+2,3,G,DMSO
+2,4,G,DMSO
+2,5,G,Triclosan
+2,6,G,Aleuritic Acid
+2,7,G,Maltose
+2,8,G,Cefoperazone sodium
+2,9,G,Bithionol
+2,10,G,Thymol
+2,11,G,Acotiamide hydrochloride
+2,12,G,Betahistine mesylate
+2,13,G,Diethylcarbamazine citrate
+2,14,G,Diaveridine
+2,15,G,Dalbavancin
+2,16,G,Dehydroepiandrosterone acetate
+2,17,G,Terpin hydrate
+2,18,G,Piroctone Olamine
+2,19,G,TriacetonaMine
+2,20,G,Cinchocaine
+2,21,G,Docusate Sodium
+2,22,G,Erythromycin thiocyanate
+2,23,G,Cefodizime Sodium
+2,24,G,D-Ribose
+2,25,G,Lercanidipine hydrochloride
+2,26,G,Lapatinib ditosylate monohydrate
+2,27,G,Calcium Dobesilate
+2,28,G,(-)-Sparteine Sulfate
+2,29,G,Mebendazole
+2,30,G,Dasatinib hydrochloride
+2,31,G,Elagolix Sodium
+2,32,G,Triflupromazine hydrochloride
+2,33,G,Ethosuximide
+2,34,G,Tedizolid
+2,35,G,Nonanoic acid
+2,36,G,Cytarabine hydrochloride
+2,37,G,Cyproheptadine hydrochloride
+2,38,G,Ceftezole
+2,39,G,Fimasartan
+2,40,G,p-Cymene
+2,41,G,Cefmenoxime hydrochloride
+2,42,G,Carglumic Acid
+2,43,G,Valpromide
+2,44,G,Ammonium lactate
+2,45,G,DMSO
+2,46,G,DMSO
+2,47,G,DMSO
+2,48,G,DMSO
+2,1,H,DMSO
+2,2,H,DMSO
+2,3,H,DMSO
+2,4,H,DMSO
+2,5,H,Esmolol
+2,6,H,Tulobuterol hydrochloride
+2,7,H,"Venetoclax (ABT-199, GDC-0199)"
+2,8,H,EMPTY
+2,9,H,Rasagiline
+2,10,H,Talniflumate
+2,11,H,Sivelestat (ONO-5046)
+2,12,H,EMPTY
+2,13,H,Cabergoline
+2,14,H,Apronal
+2,15,H,"Olmutinib (HM61713, BI 1482694)"
+2,16,H,EMPTY
+2,17,H,Trans-Tranilast
+2,18,H,Permethrin
+2,19,H,Sodium dichloroacetate (DCA)
+2,20,H,EMPTY
+2,21,H,Celiprolol hydrochloride
+2,22,H,Pinaverium bromide
+2,23,H,Wedelolactone
+2,24,H,EMPTY
+2,25,H,Imidazole
+2,26,H,Doravirine (MK-1439)
+2,27,H,Melamine
+2,28,H,EMPTY
+2,29,H,Lactose
+2,30,H,(±)-Equol
+2,31,H,Scopolamine
+2,32,H,EMPTY
+2,33,H,Diclofenac acid
+2,34,H,Omadacycline tosylate
+2,35,H,ADP
+2,36,H,EMPTY
+2,37,H,4-Nitrophenol
+2,38,H,EMPTY
+2,39,H,Uridine 5'-monophosphate
+2,40,H,EMPTY
+2,41,H,o-Toluic acid
+2,42,H,EMPTY
+2,43,H,Demecarium Bromide
+2,44,H,EMPTY
+2,45,H,DMSO
+2,46,H,DMSO
+2,47,H,DMSO
+2,48,H,DMSO
+2,1,I,DMSO
+2,2,I,DMSO
+2,3,I,DMSO
+2,4,I,DMSO
+2,5,I,Benzthiazide
+2,6,I,Teprenone
+2,7,I,Hydroquinidine
+2,8,I,Meisoindigo
+2,9,I,Medrysone
+2,10,I,Simeprevir
+2,11,I,Lidocaine hydrochloride
+2,12,I,Cefmetazole sodium
+2,13,I,Oxprenolol HCl
+2,14,I,4-Aminopyridine
+2,15,I,Terazosin HCl
+2,16,I,Bendazac
+2,17,I,Pimozide
+2,18,I,Actarit
+2,19,I,Escin
+2,20,I,Methyl Aminolevulinate Hydrochloride
+2,21,I,EMPTY
+2,22,I,Rifamycin sodium salt
+2,23,I,2-Deoxy-D-glucose
+2,24,I,Cyclofenil
+2,25,I,Bendroflumethiazide
+2,26,I,Ganciclovir sodium
+2,27,I,Acetylcholine iodide
+2,28,I,Paritaprevir (ABT-450)
+2,29,I,Diperodon HCl
+2,30,I,Argatroban Monohydrate
+2,31,I,Retigabine 2HCl
+2,32,I,Diflucortolone valerate
+2,33,I,Eltrombopag 
+2,34,I,Lentinan
+2,35,I,Corticosterone
+2,36,I,Metoprolol
+2,37,I,Ademetionine disulfate tosylate
+2,38,I,SulfadiMethoxine sodium
+2,39,I,Benzyl isothiocyanate
+2,40,I,Curculigoside
+2,41,I,Fenofibric acid
+2,42,I,Ademetionine
+2,43,I,Ceftizoxime
+2,44,I,Clidinium Bromide
+2,45,I,DMSO
+2,46,I,DMSO
+2,47,I,DMSO
+2,48,I,DMSO
+2,1,J,DMSO
+2,2,J,DMSO
+2,3,J,DMSO
+2,4,J,DMSO
+2,5,J,Sodium Hyaluronate
+2,6,J,Hydroflumethiazide 
+2,7,J,Pyrrolidine
+2,8,J,EMPTY
+2,9,J,Omeprazole Sodium
+2,10,J,Anisodamine Hydrobromide
+2,11,J,(−)-β-Pinene
+2,12,J,EMPTY
+2,13,J,Fruquintinib
+2,14,J,Cimifugin
+2,15,J,m-Cresol
+2,16,J,EMPTY
+2,17,J,Desoximetasone
+2,18,J,Harpagoside
+2,19,J,Cilengitide?trifluoroacetate
+2,20,J,EMPTY
+2,21,J,Fenipentol
+2,22,J,Fargesin
+2,23,J,Osimertinib (AZD9291)
+2,24,J,EMPTY
+2,25,J,atorvastatin
+2,26,J,Phenprocoumon
+2,27,J,Trelagliptin
+2,28,J,EMPTY
+2,29,J,Triiodothyronine
+2,30,J,Clopamide
+2,31,J,Lomitapide
+2,32,J,EMPTY
+2,33,J,Midodrine
+2,34,J,Frovatriptan Succinate
+2,35,J,Sunitinib
+2,36,J,EMPTY
+2,37,J,Chlorpromazine
+2,38,J,(-)-Fenchone
+2,39,J,Cyclo(RGDyK)
+2,40,J,EMPTY
+2,41,J,D-Mannose
+2,42,J,Cefoxitin
+2,43,J,Favipiravir (T-705)
+2,44,J,EMPTY
+2,45,J,DMSO
+2,46,J,DMSO
+2,47,J,DMSO
+2,48,J,DMSO
+2,1,K,DMSO
+2,2,K,DMSO
+2,3,K,DMSO
+2,4,K,DMSO
+2,5,K,Trihexyphenidyl hydrochloride
+2,6,K,Casanthranol
+2,7,K,Piperonyl butoxide
+2,8,K,Fluorescein
+2,9,K,Bronopol
+2,10,K,Doxycycline
+2,11,K,Mosapride
+2,12,K,Amodiaquine hydrochloride
+2,13,K,Diiodohydroxyquinoline
+2,14,K,Sulbutiamine
+2,15,K,Levocetirizine Dihydrochloride
+2,16,K,4-Aminophenol
+2,17,K,Tyloxapol
+2,18,K,Imidocarb dipropionate
+2,19,K,Indole-3-carboxylic acid
+2,20,K,Moxifloxacin
+2,21,K,Amodiaquine dihydrochloride dihydrate
+2,22,K,Minoxidil sulphate
+2,23,K,Pyridoxal 5-phosphate monohydrate
+2,24,K,Sulfacetamide
+2,25,K,Benzyl benzoate
+2,26,K,Ruxolitinib Phosphate
+2,27,K,Lynestrenol
+2,28,K,D-Pantothenate Sodium
+2,29,K,Dapson
+2,30,K,Nicardipine
+2,31,K,Sulfogaiacol
+2,32,K,Dapagliflozin propanediol monohydrate
+2,33,K,(+/-)-Sulfinpyrazone
+2,34,K,Fendiline hydrochloride
+2,35,K,Fumaric acid
+2,36,K,Cinnamyl acetate
+2,37,K,Teneligliptin hydrobromide
+2,38,K,sulfaisodimidine
+2,39,K,Sulfalene(SMPZ)
+2,40,K,Sodium cholate
+2,41,K,Dantrolene sodium hemiheptahydrate
+2,42,K,6-Methoxy-2-naphthoic acid
+2,43,K,Methylcobalamin
+2,44,K,Benzalkonium chloride
+2,45,K,DMSO
+2,46,K,DMSO
+2,47,K,DMSO
+2,48,K,DMSO
+2,1,L,DMSO
+2,2,L,DMSO
+2,3,L,DMSO
+2,4,L,DMSO
+2,5,L,Trimetazidine
+2,6,L,Hexetidine
+2,7,L,Macitentan
+2,8,L,EMPTY
+2,9,L,Alprenolol hydrochloride
+2,10,L,Halazone
+2,11,L,Halofuginone
+2,12,L,EMPTY
+2,13,L,Cinitapride Hydrogen Tartrate
+2,14,L,Delavirdine (mesylate)
+2,15,L,Erdafitinib (JNJ-42756493)
+2,16,L,EMPTY
+2,17,L,"Estradiol dipropionate(17-Beta-Estradiol-3,17-Dipropionate)"
+2,18,L,Amezinium (methylsulfate)
+2,19,L,Ipragliflozin (ASP1941)
+2,20,L,EMPTY
+2,21,L,Olanexidine Hydrochloride semihydrate
+2,22,L,Eicosapentaenoic Acid
+2,23,L,Berberine
+2,24,L,EMPTY
+2,25,L,Bisphenol A
+2,26,L,Fosamprenavir calcium salt
+2,27,L,Dipotassium glycyrrhizinate
+2,28,L,EMPTY
+2,29,L,(+)-(S)-Carvone
+2,30,L,Cyclothiazide
+2,31,L,Carboprost
+2,32,L,EMPTY
+2,33,L,2-Methylhexanoic acid
+2,34,L,Letermovir(AIC246)
+2,35,L,Neryl acetate
+2,36,L,EMPTY
+2,37,L,Dimethylamine hydrochloride
+2,38,L,EMPTY
+2,39,L,Undecanoic acid
+2,40,L,EMPTY
+2,41,L,Sodium lauryl sulfate
+2,42,L,EMPTY
+2,43,L,Methysergide Maleate
+2,44,L,EMPTY
+2,45,L,DMSO
+2,46,L,DMSO
+2,47,L,DMSO
+2,48,L,DMSO
+2,1,M,DMSO
+2,2,M,DMSO
+2,3,M,DMSO
+2,4,M,DMSO
+2,5,M,Bromocriptine Mesylate
+2,6,M,Delamanid
+2,7,M,Glycopyrrolate
+2,8,M,Gamithromycin
+2,9,M,Mesoridazine Besylate
+2,10,M,Isoprinosine
+2,11,M,Procaine
+2,12,M,Cefminox Sodium
+2,13,M,Pentoxifylline
+2,14,M,Etofylline
+2,15,M,Protirelin
+2,16,M,Pikamilone
+2,17,M,Carbachol
+2,18,M,Tiamulin
+2,19,M,Oxybenzone
+2,20,M,Dibutyl phthalate
+2,21,M,Dicyclomine HCl
+2,22,M,Milbemycin Oxime
+2,23,M,Eugenol
+2,24,M,Phenolphthalein
+2,25,M,Bentiromide 
+2,26,M,Pramipexole dihydrochloride
+2,27,M,(+)-Catechin
+2,28,M,Propylparaben
+2,29,M,Oxeladin Citrate
+2,30,M,Acotiamide
+2,31,M,Salvianolic acid B
+2,32,M,Enoxaparin sodium
+2,33,M,6-Mercaptopurine (6-MP) Monohydrate
+2,34,M,Carbazochrome
+2,35,M,Betulin
+2,36,M,Quinacrine Dihydrochloride Dihydrate
+2,37,M,(+)-Camphor
+2,38,M,EMPTY
+2,39,M,N-Acetylneuraminic acid
+2,40,M,Aucubin
+2,41,M,Furazolidone
+2,42,M,alpha-Arbutin
+2,43,M,Cefuroxime axetil
+2,44,M,Molindone hydrochloride
+2,45,M,DMSO
+2,46,M,DMSO
+2,47,M,DMSO
+2,48,M,DMSO
+2,1,N,DMSO
+2,2,N,DMSO
+2,3,N,DMSO
+2,4,N,DMSO
+2,5,N,Dexrazoxane
+2,6,N,Danazol
+2,7,N,L-Lactic acid
+2,8,N,EMPTY
+2,9,N,Emedastine
+2,10,N,Bepridil hydrochloride
+2,11,N,Sodium Thiocyanate
+2,12,N,EMPTY
+2,13,N,Isoxsuprine hydrochloride
+2,14,N,Boldine
+2,15,N,Nonadecanoic acid
+2,16,N,EMPTY
+2,17,N,Tropic acid
+2,18,N,Ruscogenin
+2,19,N,Ceritinib (LDK378)
+2,20,N,EMPTY
+2,21,N,Carvedilol Phosphate
+2,22,N,Casticin
+2,23,N,Rilpivirine
+2,24,N,EMPTY
+2,25,N,Abemaciclib
+2,26,N,Abiraterone Acetate
+2,27,N,Lorlatinib?(PF-6463922)
+2,28,N,EMPTY
+2,29,N,Tetryzoline
+2,30,N,Josamycin
+2,31,N,"Peficitinib (ASP015K, JNJ-54781532)"
+2,32,N,EMPTY
+2,33,N,Benzathine penicilline
+2,34,N,Cariprazine HCl
+2,35,N,Dasatinib Monohydrate
+2,36,N,EMPTY
+2,37,N,Dihydroergotamine Mesylate 
+2,38,N,Cefazolin
+2,39,N,Eliglustat
+2,40,N,EMPTY
+2,41,N,Sodium Dehydrocholate
+2,42,N,Baloxavir marboxil
+2,43,N,Ripasudil (K-115) hydrochloride dihydrate
+2,44,N,EMPTY
+2,45,N,DMSO
+2,46,N,DMSO
+2,47,N,DMSO
+2,48,N,DMSO
+2,1,O,DMSO
+2,2,O,DMSO
+2,3,O,DMSO
+2,4,O,DMSO
+2,5,O,Trimetazidine dihydrochloride
+2,6,O,D(-)-Arabinose
+2,7,O,Tolmetin
+2,8,O,Disopyramide
+2,9,O,Carzenide
+2,10,O,7-Methoxycoumarin
+2,11,O,Laurocapram
+2,12,O,Hydrocortisone acetate
+2,13,O,DL-Panthenol
+2,14,O,Nilotinib hydrochloride
+2,15,O,Flucloxacillin sodium
+2,16,O,Penicillin G Procaine
+2,17,O,Resorcinol
+2,18,O,Abacavir
+2,19,O,Squalene
+2,20,O,Tizanidine
+2,21,O,Dithranol
+2,22,O,Isosorbide dinitrate
+2,23,O,Cefazedone
+2,24,O,Hydroxylammonium chloride
+2,25,O,Benzyl alcohol
+2,26,O,Raltegravir potassium
+2,27,O,Taurolidine
+2,28,O,Tetrahydropalmatine
+2,29,O,Dextromethorphan hydrobromide hydrate
+2,30,O,Benproperine phosphate
+2,31,O,Propiverine hydrochloride
+2,32,O,Trimethadione
+2,33,O,Chlorotrianisene
+2,34,O,Dapiprazole Hydrochloride
+2,35,O,Usnic acid
+2,36,O,Citronellal
+2,37,O,Prasugrel Hydrochloride
+2,38,O,Diazolidinyl urea
+2,39,O,Efonidipine
+2,40,O,Diphenylamine Hydrochloride
+2,41,O,Atipamezole hydrochloride
+2,42,O,Bromisoval
+2,43,O,Tavaborole (AN-2690)
+2,44,O,Amsacrine hydrochloride
+2,45,O,DMSO
+2,46,O,DMSO
+2,47,O,DMSO
+2,48,O,DMSO
+2,1,P,DMSO
+2,2,P,DMSO
+2,3,P,DMSO
+2,4,P,DMSO
+2,5,P,Prazosin
+2,6,P,Zucapsaicin
+2,7,P,Vorapaxar
+2,8,P,EMPTY
+2,9,P,Allopregnanolone
+2,10,P,Riboflavin Tetrabutyrate
+2,11,P,Mitomycin C
+2,12,P,EMPTY
+2,13,P,Vilazodone
+2,14,P,Bicyclol
+2,15,P,Troglitazone (CS-045)
+2,16,P,EMPTY
+2,17,P,Scopolamine HBr trihydrate
+2,18,P,Tafamidis
+2,19,P,Anlotinib (AL3818) dihydrochloride
+2,20,P,EMPTY
+2,21,P,Olodaterol hydrochloride
+2,22,P,Octodrine (2-Amino-6-methylheptan)
+2,23,P,Harringtonine
+2,24,P,EMPTY
+2,25,P,Sodium L-lactate
+2,26,P,Ozenoxacin
+2,27,P,Sinensetin 
+2,28,P,EMPTY
+2,29,P,Saccharin sodium salt hydrate
+2,30,P,Fursultiamine
+2,31,P,Orcinol
+2,32,P,EMPTY
+2,33,P,(±)-α-Tocopherol
+2,34,P,Fadrozole
+2,35,P,"5,7-Dihydroxy-4-methylcoumarin"
+2,36,P,EMPTY
+2,37,P,o-Cresol
+2,38,P,EMPTY
+2,39,P,Phensuximide
+2,40,P,EMPTY
+2,41,P,Methyl cinnamate
+2,42,P,EMPTY
+2,43,P,Methenamine Hippurate
+2,44,P,EMPTY
+2,45,P,DMSO
+2,46,P,DMSO
+2,47,P,DMSO
+2,48,P,DMSO
+2,1,Q,DMSO
+2,2,Q,DMSO
+2,3,Q,DMSO
+2,4,Q,DMSO
+2,5,Q,Carbadox
+2,6,Q,Brivudine
+2,7,Q,Tiagabine hydrochloride
+2,8,Q,Ceftezole sodium
+2,9,Q,Metaproterenol Sulfate
+2,10,Q,Oxyclozanide
+2,11,Q,Benzocaine hydrochloride
+2,12,Q,Cefpiramide sodium
+2,13,Q,Piromidic Acid
+2,14,Q,Dihydralazine sulphate
+2,15,Q,Loxoprofen
+2,16,Q,Alogliptin
+2,17,Q,Cinoxacin
+2,18,Q,Difloxacin hydrochloride
+2,19,Q,Guanfacine Hydrochloride
+2,20,Q,Dimethyl phthalate
+2,21,Q,Mepenzolate Bromide
+2,22,Q,Dinoprost tromethamine
+2,23,Q,Oleic Acid
+2,24,Q,Chlorhexidine
+2,25,Q,Bephenium Hydroxynaphthoate
+2,26,Q,Losartan
+2,27,Q,(-)Epicatechin
+2,28,Q,Sultamicillin Tosylate
+2,29,Q,Pasiniazid
+2,30,Q,Xipamide
+2,31,Q,Trapidil
+2,32,Q,Metyrapone
+2,33,Q,Vinblastine sulfate
+2,34,Q,Azamethiphos
+2,35,Q,Dihydrotestosterone(DHT)
+2,36,Q,Berberine Sulfate
+2,37,Q,Cefotaxime sodium
+2,38,Q,Pralidoxime Iodide
+2,39,Q,Drostanolone Propionate
+2,40,Q,Saikosaponin A
+2,41,Q,Iopamidol
+2,42,Q,Propyl gallate
+2,43,Q,L-Cysteine HCl
+2,44,Q,Prilocaine hydrochloride
+2,45,Q,DMSO
+2,46,Q,DMSO
+2,47,Q,DMSO
+2,48,Q,DMSO
+2,1,R,DMSO
+2,2,R,DMSO
+2,3,R,DMSO
+2,4,R,DMSO
+2,5,R,Elbasvir
+2,6,R,(−)-Norepinephrine
+2,7,R,Terephthalic acid
+2,8,R,EMPTY
+2,9,R,Tiaprofenic acid
+2,10,R,Indinavir Sulfate
+2,11,R,Tetraethylammonium bromide
+2,12,R,EMPTY
+2,13,R,Chloropyramine hydrochloride
+2,14,R,Irisflorentin
+2,15,R,D-Glucuronic acid
+2,16,R,EMPTY
+2,17,R,Mexenone
+2,18,R,Vitexin
+2,19,R,Zotarolimus(ABT-578)
+2,20,R,EMPTY
+2,21,R,Raceanisodamine
+2,22,R,Gelsemine
+2,23,R,Sorafenib
+2,24,R,EMPTY
+2,25,R,Acetohexamide
+2,26,R,Evodiamine
+2,27,R,Erythromycin Cyclocarbonate
+2,28,R,EMPTY
+2,29,R,Delapril Hydrochloride
+2,30,R,Dimenhydrinate
+2,31,R,Obeticholic Acid
+2,32,R,EMPTY
+2,33,R,Diclofenac Epolamine
+2,34,R,Xylometazoline
+2,35,R,Combretastatin A4
+2,36,R,EMPTY
+2,37,R,Baricitinib phosphate
+2,38,R,Benazepril
+2,39,R,Tenofovir Alafenamide (GS-7340)
+2,40,R,EMPTY
+2,41,R,Alfuzosin
+2,42,R,Glucosamine
+2,43,R,Vonoprazan Fumarate (TAK-438)
+2,44,R,EMPTY
+2,45,R,DMSO
+2,46,R,DMSO
+2,47,R,DMSO
+2,48,R,DMSO
+2,1,S,DMSO
+2,2,S,DMSO
+2,3,S,DMSO
+2,4,S,DMSO
+2,5,S,Urethane
+2,6,S,Citral
+2,7,S,Cefoxitin sodium
+2,8,S,Lomefloxacin
+2,9,S,Citiolone
+2,10,S,Benzyl cinnamate
+2,11,S,Potassium acetate
+2,12,S,Ilaprazole sodium
+2,13,S,Fluphenazine dihydrochloride
+2,14,S,Benzylpenicillin potassium
+2,15,S,Tafluprost
+2,16,S,Salmeterol
+2,17,S,Hydroquinone
+2,18,S,Arformoterol Tartrate
+2,19,S,Cefetamet pivoxil hydrochloride
+2,20,S,Tropisetron
+2,21,S,Nitroxoline
+2,22,S,Fenretinide
+2,23,S,Cephapirin Benzathine
+2,24,S,Ethyl gallate
+2,25,S,Clioquinol
+2,26,S,Entecavir
+2,27,S,Menbutone
+2,28,S,Midecamycin
+2,29,S,Fenoldopam mesylate
+2,30,S,Doxapram
+2,31,S,Proxyphylline
+2,32,S,Tocofersolan
+2,33,S,Diazoxide
+2,34,S,Lactitol monohydrate
+2,35,S,Linalool
+2,36,S,Camphene
+2,37,S,Desogestrel
+2,38,S,Nimustine Hydrochloride
+2,39,S,Azathramycin
+2,40,S,(+)-Longifolene
+2,41,S,Atipamezole
+2,42,S,Propyphenazone (4-Isopropylantipyrine)
+2,43,S,Avermectin B1(Abamectin)
+2,44,S,Cefotiam Hexetil Hydrochloride
+2,45,S,DMSO
+2,46,S,DMSO
+2,47,S,DMSO
+2,48,S,DMSO
+2,1,T,DMSO
+2,2,T,DMSO
+2,3,T,DMSO
+2,4,T,DMSO
+2,5,T,Raloxifene
+2,6,T,Clemizole
+2,7,T,CB-5083
+2,8,T,EMPTY
+2,9,T,Relugolix
+2,10,T,Chlorphenesin
+2,11,T,Pimavanserin 
+2,12,T,EMPTY
+2,13,T,Lercanidipine
+2,14,T,Docosahexaenoic Acid
+2,15,T,TAS-102
+2,16,T,EMPTY
+2,17,T,L-Carnitine hydrochloride
+2,18,T,Fosfluconazole
+2,19,T,Malic acid
+2,20,T,EMPTY
+2,21,T,Pitolisant hydrochloride
+2,22,T,Fipexide hydrochloride
+2,23,T,Pulegone
+2,24,T,EMPTY
+2,25,T,Isonicotinic acid
+2,26,T,Apraclonidine HCI
+2,27,T,Isofraxidin
+2,28,T,EMPTY
+2,29,T,Phenylglyoxylic acid
+2,30,T,Avatrombopag
+2,31,T,Octyl gallate
+2,32,T,EMPTY
+2,33,T,Terpinen-4-ol
+2,34,T,EMPTY
+2,35,T,Thymine
+2,36,T,EMPTY
+2,37,T,Butylated hydroxytoluene
+2,38,T,EMPTY
+2,39,T,Ergoloid Mesylates
+2,40,T,EMPTY
+2,41,T,Triethyl citrate
+2,42,T,EMPTY
+2,43,T,Thiothixene
+2,44,T,EMPTY
+2,45,T,DMSO
+2,46,T,DMSO
+2,47,T,DMSO
+2,48,T,DMSO
+2,1,U,DMSO
+2,2,U,DMSO
+2,3,U,DMSO
+2,4,U,DMSO
+2,5,U,Clorgyline HCl
+2,6,U,Indometacin Sodium
+2,7,U,Atazanavir
+2,8,U,Sulbenicillin Sodium
+2,9,U,Metaraminol Bitartrate
+2,10,U,Indobufen
+2,11,U,Etonogestrel
+2,12,U,Ceftiofur
+2,13,U,Procyclidine HCl 
+2,14,U,Mephenesin
+2,15,U,Sildenafil Mesylate
+2,16,U,Fipronil
+2,17,U,Glafenine HCl
+2,18,U,Bevantolol hydrochloride
+2,19,U,D panthenol
+2,20,U,Formate
+2,21,U,Aceclidine HCl
+2,22,U,Revaprazan Hydrochloride
+2,23,U,Latanoprost
+2,24,U,Nefazodone hydrochloride
+2,25,U,Brucine sulfate salt hydrate
+2,26,U,Dabrafenib Mesylate
+2,27,U,Benzenesulfonamide
+2,28,U,Squalane
+2,29,U,Picrotoxinin
+2,30,U,Regorafenib Monohydrate
+2,31,U,Psoralen
+2,32,U,Parecoxib Sodium
+2,33,U,Acetazolamide
+2,34,U,p-Anisaldehyde
+2,35,U,p-Coumaric Acid
+2,36,U,Triprolidine Hydrochloride
+2,37,U,Chloroxylenol
+2,38,U,Stachyose
+2,39,U,Trenbolone acetate
+2,40,U,Pivmecillinam hydrochloride
+2,41,U,Methylene Blue
+2,42,U,Hydroquinine
+2,43,U,Diatrizoate sodium
+2,44,U,Tribenzagan Hydrochloride
+2,45,U,DMSO
+2,46,U,DMSO
+2,47,U,DMSO
+2,48,U,DMSO
+2,1,V,DMSO
+2,2,V,DMSO
+2,3,V,DMSO
+2,4,V,DMSO
+2,5,V,Indigo carmine
+2,6,V,Brimonidine
+2,7,V,N-Acetylglucosamine
+2,8,V,EMPTY
+2,9,V,Ranitidine
+2,10,V,Sapropterin Dihydrochloride
+2,11,V,Chlorhexidine diacetate
+2,12,V,EMPTY
+2,13,V,Mivacurium chloride
+2,14,V,Dihydrocapsaicin
+2,15,V,L-(+)-Arabinose
+2,16,V,EMPTY
+2,17,V,Levomilnacipran Hydrochloride
+2,18,V,Pneumocandin B0
+2,19,V,Marimastat (BB-2516)
+2,20,V,EMPTY
+2,21,V,Norgestrel
+2,22,V,Triptonide
+2,23,V,Ascomycin (FK520)
+2,24,V,EMPTY
+2,25,V,Acrivastine
+2,26,V,Tetrandrine
+2,27,V,Darolutamide (ODM-201)
+2,28,V,EMPTY
+2,29,V,Fosfosal
+2,30,V,Succimer
+2,31,V,Ruboxistaurin (LY333531 HCl)
+2,32,V,EMPTY
+2,33,V,Nebivolol
+2,34,V,Trifluoperazine
+2,35,V,Fumagillin
+2,36,V,EMPTY
+2,37,V,Methyl Stearate
+2,38,V,Bendamustine
+2,39,V,Dibutyryl-cAMP (Bucladesine)
+2,40,V,EMPTY
+2,41,V,Aliskiren
+2,42,V,2-Aminoethanethiol
+2,43,V,Vortioxetine (Lu AA21004) HBr
+2,44,V,EMPTY
+2,45,V,DMSO
+2,46,V,DMSO
+2,47,V,DMSO
+2,48,V,DMSO
+2,1,W,DMSO
+2,2,W,DMSO
+2,3,W,DMSO
+2,4,W,DMSO
+2,5,W,Xylitol
+2,6,W,Pyrithioxin
+2,7,W,Propantheline bromide
+2,8,W,Econazole
+2,9,W,Cloxiquine
+2,10,W,Kojic acid
+2,11,W,Cefcapene Pivoxil Hydrochloride
+2,12,W,Ropivacaine
+2,13,W,Halothane
+2,14,W,Ciprofloxacin hydrochloride hydrate
+2,15,W,Gadopentetate Dimeglumine
+2,16,W,Acetophenone
+2,17,W,Triacetin
+2,18,W,Iodixanol
+2,19,W,Nicarbazin
+2,20,W,Olprinone
+2,21,W,Chlormadinone acetate
+2,22,W,Nintedanib Ethanesulfonate Salt
+2,23,W,Robenidine Hydrochoride
+2,24,W,Amenamevir
+2,25,W,Acetohydroxamic acid
+2,26,W,Selamectin
+2,27,W,Nikethamide
+2,28,W,Ethacrynic Acid
+2,29,W,Itopride hydrochloride
+2,30,W,Revefenacin
+2,31,W,Lithium carbonate
+2,32,W,Anisole
+2,33,W,Prochlorperazine dimaleate salt 
+2,34,W,Adenosine 5'-monophosphate monohydrate
+2,35,W,Glycocholic acid
+2,36,W,Vitamin A
+2,37,W,Brexpiprazole
+2,38,W,Lincomycin Hydrochloride Monohydrate
+2,39,W,Anamorelin
+2,40,W,Hippuric acid
+2,41,W,Etoricoxib
+2,42,W,Pyridoxal phosphate
+2,43,W,Tofacitinib (CP-690550) Citrate
+2,44,W,Cefozopran hydrochloride
+2,45,W,DMSO
+2,46,W,DMSO
+2,47,W,DMSO
+2,48,W,DMSO
+2,1,X,DMSO
+2,2,X,DMSO
+2,3,X,DMSO
+2,4,X,DMSO
+2,5,X,Doxazosin
+2,6,X,Nimorazole
+2,7,X,Acalabrutinib (ACP-196)
+2,8,X,EMPTY
+2,9,X,Choline Fenofibrate
+2,10,X,Chromium picolinate
+2,11,X,Oclacitinib?maleate
+2,12,X,EMPTY
+2,13,X,Metoclopramide
+2,14,X,Clebopride (malate)
+2,15,X,Tofogliflozin(CSG 452)
+2,16,X,EMPTY
+2,17,X,Edrophonium chloride
+2,18,X,Trandolapril
+2,19,X,L-Fucose
+2,20,X,EMPTY
+2,21,X,Proguanil
+2,22,X,Fosphenytoin (disodium)
+2,23,X,Berbamine
+2,24,X,EMPTY
+2,25,X,p-Cresol
+2,26,X,clobetasone butyrate
+2,27,X,Securinine
+2,28,X,EMPTY
+2,29,X,(S)-(−)-Limonene
+2,30,X,Brequinar
+2,31,X,1-Indanone
+2,32,X,EMPTY
+2,33,X,Maltotriose
+2,34,X,EMPTY
+2,35,X,Methyl palmitate
+2,36,X,EMPTY
+2,37,X,Levulinic acid
+2,38,X,EMPTY
+2,39,X,Mecamylamine Hydrochloride
+2,40,X,EMPTY
+2,41,X,4-Methyl-2-pentanone
+2,42,X,EMPTY
+2,43,X,Haloperidol Decanoate
+2,44,X,EMPTY
+2,45,X,DMSO
+2,46,X,DMSO
+2,47,X,DMSO
+2,48,X,DMSO
+2,1,Y,DMSO
+2,2,Y,DMSO
+2,3,Y,DMSO
+2,4,Y,DMSO
+2,5,Y,Disopyramide Phosphate 
+2,6,Y,Disodium Phosphate
+2,7,Y,Fusidate Sodium
+2,8,Y,Metroprolol succinate
+2,9,Y,Methoxamine HCl
+2,10,Y,Tilorone dihydrochloride
+2,11,Y,Hydroxyprogesterone caproate
+2,12,Y,Safinamide
+2,13,Y,Ractopamine HCl
+2,14,Y,Terconazole
+2,15,Y,Efavirenz
+2,16,Y,Ethyl Oleate
+2,17,Y,Phthalylsulfacetamide
+2,18,Y,Benorylate
+2,19,Y,CarbinoxaMine Maleate
+2,20,Y,Imidafenacin
+2,21,Y,Imipramine HCl
+2,22,Y,Pixantrone Maleate
+2,23,Y,Esculetin
+2,24,Y,Chlorprothixene hydrochloride
+2,25,Y,Camylofin Chlorhydrate
+2,26,Y,Mupirocin calcium
+2,27,Y,Lauric Acid
+2,28,Y,Isoprene
+2,29,Y,Pindolol
+2,30,Y,Osimertinib mesylate
+2,31,Y,Ondansetron Hydrochloride Dihydrate
+2,32,Y,"1,4-Cineole"
+2,33,Y,4-Aminoantipyrine
+2,34,Y,Tianeptine
+2,35,Y,Melibiose
+2,36,Y,Sofalcone
+2,37,Y,EMPTY
+2,38,Y,lutein
+2,39,Y,Methandrostenolone
+2,40,Y,Rolapitant
+2,41,Y,Nitrofurantoin
+2,42,Y,Doramectin
+2,43,Y,Atenolol
+2,44,Y,Rimantadine Hydrochloride
+2,45,Y,DMSO
+2,46,Y,DMSO
+2,47,Y,DMSO
+2,48,Y,DMSO
+2,1,Z,DMSO
+2,2,Z,DMSO
+2,3,Z,DMSO
+2,4,Z,DMSO
+2,5,Z,Indacaterol
+2,6,Z,Tiapride Hydrochloride 
+2,7,Z,"1,2-Propanediol"
+2,8,Z,EMPTY
+2,9,Z,Minaprine dihydrochloride
+2,10,Z,Glucagon HCl
+2,11,Z,Octanoic acid
+2,12,Z,EMPTY
+2,13,Z,Dolasetron Mesylate
+2,14,Z,Magnolin
+2,15,Z,Androsterone
+2,16,Z,EMPTY
+2,17,Z,Isopropamide Iodide
+2,18,Z,Dehydroandrographolide Succinate
+2,19,Z,abemaciclib (LY2835219)
+2,20,Z,EMPTY
+2,21,Z,Ambroxol
+2,22,Z,Bacitracin Zinc
+2,23,Z,Puromycin 2HCl
+2,24,Z,EMPTY
+2,25,Z,Ceftizoxime sodium
+2,26,Z,Ethisterone
+2,27,Z,Ledipasvir (GS5885)
+2,28,Z,EMPTY
+2,29,Z,Alimemazine Tartrate
+2,30,Z,Cefotaxime
+2,31,Z,Picropodophyllin (PPP)
+2,32,Z,EMPTY
+2,33,Z,Palonosetron
+2,34,Z,Trazodone
+2,35,Z,Erlotinib
+2,36,Z,EMPTY
+2,37,Z,Isoeugenol
+2,38,Z,Bepotastine
+2,39,Z,Oleuropein
+2,40,Z,EMPTY
+2,41,Z,Fenoterol hydrobromide
+2,42,Z,Chloramine-T
+2,43,Z,Empagliflozin (BI 10773)
+2,44,Z,EMPTY
+2,45,Z,DMSO
+2,46,Z,DMSO
+2,47,Z,DMSO
+2,48,Z,DMSO
+2,1,AA,DMSO
+2,2,AA,DMSO
+2,3,AA,DMSO
+2,4,AA,DMSO
+2,5,AA,8-Hydroxyquinoline
+2,6,AA,Citropten
+2,7,AA,Aceclofenac
+2,8,AA,Atropine sulfate
+2,9,AA,Danthron
+2,10,AA,Fructose
+2,11,AA,Rabeprazole
+2,12,AA,2’-deoxyuridine
+2,13,AA,Hexylresorcinol
+2,14,AA,Enoxacin Sesquihydrate
+2,15,AA,Ecabet sodium
+2,16,AA,Geraniol
+2,17,AA,Butamben
+2,18,AA,Phenylpiracetam
+2,19,AA,Propacetamol hydrochloride
+2,20,AA,Landiolol hydrochloride
+2,21,AA,Cephalothin
+2,22,AA,Solifenacin
+2,23,AA,Eperisone hydrochloride
+2,24,AA,Kasugamycin hydrochloride
+2,25,AA,Gallic acid
+2,26,AA,Apatinib
+2,27,AA,Perospirone hydrochloride
+2,28,AA,2-Hydroxybenzyl alcohol
+2,29,AA,Cefuroxime sodium
+2,30,AA,Ufenamate
+2,31,AA,Asunaprevir
+2,32,AA,Tilmicosin phosphate
+2,33,AA,Hexachlorophene
+2,34,AA,Ramatroban
+2,35,AA,Lactobionic acid
+2,36,AA,α-Terpineol
+2,37,AA,Lesinurad
+2,38,AA,Vidarabine monohydrate
+2,39,AA,Sorbic acid
+2,40,AA,Betahistine
+2,41,AA,Sulisobenzone
+2,42,AA,Octinoxate
+2,43,AA,Fingolimod (FTY720) HCl
+2,44,AA,Ceftriaxone Sodium
+2,45,AA,DMSO
+2,46,AA,DMSO
+2,47,AA,DMSO
+2,48,AA,DMSO
+2,1,AB,DMSO
+2,2,AB,DMSO
+2,3,AB,DMSO
+2,4,AB,DMSO
+2,5,AB,Montelukast
+2,6,AB,Cevimeline
+2,7,AB,Resiquimod
+2,8,AB,EMPTY
+2,9,AB,pyrvinium
+2,10,AB,Triclocarban
+2,11,AB,Enasidenib (AG-221)
+2,12,AB,EMPTY
+2,13,AB,Metronidazole Benzoate
+2,14,AB,Glycyrrhetinic acid
+2,15,AB,Omarigliptin (MK-3102)
+2,16,AB,EMPTY
+2,17,AB,Canagliflozin hemihydrate
+2,18,AB,Thonzylamine
+2,19,AB,(R)-(-)-Mandelic acid
+2,20,AB,EMPTY
+2,21,AB,Alvimopan
+2,22,AB,uridine triacetate
+2,23,AB,Sparteine
+2,24,AB,EMPTY
+2,25,AB,p-Benzoquinone
+2,26,AB,Methylprednisolone hemisuccinate
+2,27,AB,3-n-Butylphathlide
+2,28,AB,EMPTY
+2,29,AB,β-Caryophyllene
+2,30,AB,Belotecan (CKD-602) hydrochloride
+2,31,AB,D-(+)-Raffinose pentahydrate
+2,32,AB,EMPTY
+2,33,AB,Brucine sulfate heptahydrate
+2,34,AB,EMPTY
+2,35,AB,Ligustilide
+2,36,AB,EMPTY
+2,37,AB,Ethanolamine hydrochloride
+2,38,AB,EMPTY
+2,39,AB,Ethotoin
+2,40,AB,EMPTY
+2,41,AB,Methyl nicotinate
+2,42,AB,EMPTY
+2,43,AB,Penbutolol Sulfate
+2,44,AB,EMPTY
+2,45,AB,DMSO
+2,46,AB,DMSO
+2,47,AB,DMSO
+2,48,AB,DMSO
+2,1,AC,DMSO
+2,2,AC,DMSO
+2,3,AC,DMSO
+2,4,AC,DMSO
+2,5,AC,Ethoxzolamide
+2,6,AC,Octenidine Dihydrochloride
+2,7,AC,Molsidomine
+2,8,AC,Vanillic acid
+2,9,AC,Meticrane
+2,10,AC,Nadolol
+2,11,AC,Tiagabine
+2,12,AC,Regadenoson
+2,13,AC,Terfenadine
+2,14,AC,Melitracen hydrochloride
+2,15,AC,Vitamin E
+2,16,AC,Lactitol
+2,17,AC,Pinacidil 
+2,18,AC,Clonixin
+2,19,AC,Saxagliptin hydrate
+2,20,AC,Betrixaban
+2,21,AC,Proadifen HCl
+2,22,AC,Metadoxine
+2,23,AC,(-)-Menthol
+2,24,AC,Tegaserod Maleate
+2,25,AC,Cephapirin Sodium
+2,26,AC,Duloxetine
+2,27,AC,Cinnarizine
+2,28,AC,Chloramphenicol sodium succinate
+2,29,AC,Misoprostol
+2,30,AC,Sitagliptin
+2,31,AC,Citalopram HBr
+2,32,AC,Clindamycin alcoholate
+2,33,AC,4-Aminobenzoic acid
+2,34,AC,Geranyl acetate
+2,35,AC,L-5-Hydroxytryptophan
+2,36,AC,Sanguinarine chloride
+2,37,AC,2-Aminoheptane
+2,38,AC,Proanthocyanidins
+2,39,AC,Nicergoline
+2,40,AC,Gefarnate
+2,41,AC,Pantoprazole sodium
+2,42,AC,Olivetol
+2,43,AC,Saccharin
+2,44,AC,Desipramine Hydrochloride
+2,45,AC,DMSO
+2,46,AC,DMSO
+2,47,AC,DMSO
+2,48,AC,DMSO
+2,1,AD,DMSO
+2,2,AD,DMSO
+2,3,AD,DMSO
+2,4,AD,DMSO
+2,5,AD,Venlafaxine
+2,6,AD,Protriptyline hydrochloride
+2,7,AD,Ammonium formate
+2,8,AD,EMPTY
+2,9,AD,Orphenadrine Hydrochloride
+2,10,AD,Homoharringtonine
+2,11,AD,Catechol
+2,12,AD,EMPTY
+2,13,AD,(-)-Verbenone
+2,14,AD,Morin
+2,15,AD,"Binimetinib (MEK162, ARRY-162, ARRY-438162)"
+2,16,AD,EMPTY
+2,17,AD,Ketorolac tromethamine salt
+2,18,AD,Homoorientin
+2,19,AD,Glasdegib (PF-04449913)
+2,20,AD,EMPTY
+2,21,AD,EMPTY
+2,22,AD,Acetylcholine Chloride
+2,23,AD,Ribociclib (LEE011)
+2,24,AD,EMPTY
+2,25,AD,Glecaprevir
+2,26,AD,Niclosamide
+2,27,AD,Abscisic Acid (Dormin）
+2,28,AD,EMPTY
+2,29,AD,Sebacic acid
+2,30,AD,Anethole trithione
+2,31,AD,Sacubitril/valsartan (LCZ696)
+2,32,AD,EMPTY
+2,33,AD,Quetiapine
+2,34,AD,DL-Menthol
+2,35,AD,Docetaxel Trihydrate
+2,36,AD,EMPTY
+2,37,AD,Methyl linoleate
+2,38,AD,Bromhexine
+2,39,AD,Y-39983 HCl
+2,40,AD,EMPTY
+2,41,AD,Fenoterol
+2,42,AD,Salicylamide
+2,43,AD,Apremilast (CC-10004)
+2,44,AD,EMPTY
+2,45,AD,DMSO
+2,46,AD,DMSO
+2,47,AD,DMSO
+2,48,AD,DMSO
+2,1,AE,DMSO
+2,2,AE,DMSO
+2,3,AE,DMSO
+2,4,AE,DMSO
+2,5,AE,Aminoguanidine hydrochloride
+2,6,AE,Protoporphyrin IX
+2,7,AE,Nilutamide
+2,8,AE,Salbutamol
+2,9,AE,Dehydrocholic acid
+2,10,AE,Naproxen
+2,11,AE,Meropenem Trihydrate
+2,12,AE,Vortioxetine
+2,13,AE,Piperazine
+2,14,AE,Sulfamethazine Sodium Salt
+2,15,AE,Bedaquiline fumarate
+2,16,AE,Doripenem
+2,17,AE,Butylparaben
+2,18,AE,Adrafinil
+2,19,AE,Xanthinol Nicotinate
+2,20,AE,Dimetridazole
+2,21,AE,Cefazolin Sodium
+2,22,AE,Paroxetine mesylate
+2,23,AE,Neticonazole Hydrochloride
+2,24,AE,Lanatoside C
+2,25,AE,Levofloxacin hydrate
+2,26,AE,Darunavir
+2,27,AE,Bifendate
+2,28,AE,Thioridazine hydrochloride
+2,29,AE,Methylbenactyzine Bromide
+2,30,AE,Stiripentol
+2,31,AE,cis-Aconitic acid
+2,32,AE,Arabic gum
+2,33,AE,Isosorbide Mononitrate
+2,34,AE,Tiletamine Hydrochloride
+2,35,AE,Buparvaquone
+2,36,AE,(1S)-(-)-α-Pinene
+2,37,AE,Tedizolid Phosphate
+2,38,AE,Amoxicillin trihydrate
+2,39,AE,Latamoxef sodium
+2,40,AE,Cilastatin
+2,41,AE,Sulpiride
+2,42,AE,Sodium gualenate
+2,43,AE,Tacrolimus (FK506)
+2,44,AE,Emedastine Difumarate
+2,45,AE,DMSO
+2,46,AE,DMSO
+2,47,AE,DMSO
+2,48,AE,DMSO
+2,1,AF,DMSO
+2,2,AF,DMSO
+2,3,AF,DMSO
+2,4,AF,DMSO
+2,5,AF,Vancomycin
+2,6,AF,Udenafil
+2,7,AF,Radotinib
+2,8,AF,EMPTY
+2,9,AF,Linoleic acid
+2,10,AF,Carazolol
+2,11,AF,Ivosidenib (AG-120)
+2,12,AF,EMPTY
+2,13,AF,EMPTY
+2,14,AF,Flurbiprofen Axetil
+2,15,AF,Tucidinostat (Chidamide)
+2,16,AF,EMPTY
+2,17,AF,Anagliptin
+2,18,AF,Fluralaner
+2,19,AF,2'-Deoxyguanosine monohydrate
+2,20,AF,EMPTY
+2,21,AF,Fingolimod
+2,22,AF,fluticasone furoate
+2,23,AF,Ammonium Glycyrrhizate
+2,24,AF,EMPTY
+2,25,AF,2-Naphthol
+2,26,AF,norethisterone enanthate
+2,27,AF,Germacrone
+2,28,AF,EMPTY
+2,29,AF,"2,4-dichlorobenzyl alcohol"
+2,30,AF,Besifovir
+2,31,AF,2'-Deoxyadenosine monohydrate
+2,32,AF,EMPTY
+2,33,AF,Amylmetacresol
+2,34,AF,EMPTY
+2,35,AF,Rhynchophylline
+2,36,AF,EMPTY
+2,37,AF,Furfural
+2,38,AF,EMPTY
+2,39,AF,Benzonatate
+2,40,AF,EMPTY
+2,41,AF,Tartaric acid
+2,42,AF,EMPTY
+2,43,AF,Oxtriphylline
+2,44,AF,EMPTY
+2,45,AF,DMSO
+2,46,AF,DMSO
+2,47,AF,DMSO
+2,48,AF,DMSO
+3,1,A,DMSO
+3,2,A,DMSO
+3,3,A,DMSO
+3,4,A,DMSO
+3,5,A,Perifosine (KRX-0401)
+3,6,A,Erlotinib HCl (OSI-744)
+3,7,A,"UTP, Trisodium Salt"
+3,8,A,EMPTY
+3,9,A,Galanthamine HBr
+3,10,A,Irbesartan
+3,11,A,DL-Arginine
+3,12,A,EMPTY
+3,13,A,Cephalexin
+3,14,A,Beta Carotene
+3,15,A,L-aspartic Acid
+3,16,A,EMPTY
+3,17,A,Gadodiamide Hydrate
+3,18,A,Vinpocetine
+3,19,A,pentetate calcium trisodium hydrate
+3,20,A,EMPTY
+3,21,A,Procarbazine HCl
+3,22,A,Itraconazole
+3,23,A,Sodium phytate hydrate
+3,24,A,EMPTY
+3,25,A,Gabapentin 
+3,26,A,Sodium Aescinate
+3,27,A,Gadoversetamide
+3,28,A,EMPTY
+3,29,A,Methacycline HCl
+3,30,A,Ebastine
+3,31,A,Gonadorelin Acetate
+3,32,A,EMPTY
+3,33,A,Zanamivir
+3,34,A,Alectinib hydrochloride
+3,35,A,Angiotensin II human Acetate
+3,36,A,EMPTY
+3,37,A,(R)-baclofen
+3,38,A,Zofenopril calcium
+3,39,A,Ferrous Bisglycinate
+3,40,A,EMPTY
+3,41,A,Thiamine HCl (Vitamin B1)
+3,42,A,EMPTY
+3,43,A,H2O
+3,44,A,EMPTY
+3,45,A,DMSO
+3,46,A,DMSO
+3,47,A,DMSO
+3,48,A,DMSO
+3,1,B,DMSO
+3,2,B,EMPTY
+3,3,B,DMSO
+3,4,B,EMPTY
+3,5,B,Oxaliplatin
+3,6,B,EMPTY
+3,7,B,EMPTY
+3,8,B,EMPTY
+3,9,B,Calcium gluconate
+3,10,B,EMPTY
+3,11,B,EMPTY
+3,12,B,EMPTY
+3,13,B,EMPTY
+3,14,B,EMPTY
+3,15,B,EMPTY
+3,16,B,EMPTY
+3,17,B,EMPTY
+3,18,B,EMPTY
+3,19,B,EMPTY
+3,20,B,EMPTY
+3,21,B,EMPTY
+3,22,B,EMPTY
+3,23,B,EMPTY
+3,24,B,EMPTY
+3,25,B,EMPTY
+3,26,B,EMPTY
+3,27,B,EMPTY
+3,28,B,EMPTY
+3,29,B,EMPTY
+3,30,B,EMPTY
+3,31,B,EMPTY
+3,32,B,EMPTY
+3,33,B,EMPTY
+3,34,B,EMPTY
+3,35,B,EMPTY
+3,36,B,EMPTY
+3,37,B,EMPTY
+3,38,B,EMPTY
+3,39,B,EMPTY
+3,40,B,EMPTY
+3,41,B,EMPTY
+3,42,B,EMPTY
+3,43,B,H2O
+3,44,B,EMPTY
+3,45,B,DMSO
+3,46,B,EMPTY
+3,47,B,DMSO
+3,48,B,EMPTY
+3,1,C,DMSO
+3,2,C,DMSO
+3,3,C,DMSO
+3,4,C,DMSO
+3,5,C,Cangrelor Tetrasodium
+3,6,C,EMPTY
+3,7,C,EMPTY
+3,8,C,EMPTY
+3,9,C,DL-Glutamine
+3,10,C,EMPTY
+3,11,C,EMPTY
+3,12,C,EMPTY
+3,13,C,Netilmicin Sulfate
+3,14,C,EMPTY
+3,15,C,EMPTY
+3,16,C,EMPTY
+3,17,C,Amprolium HCl
+3,18,C,EMPTY
+3,19,C,EMPTY
+3,20,C,EMPTY
+3,21,C,Capreomycin Sulfate
+3,22,C,EMPTY
+3,23,C,EMPTY
+3,24,C,EMPTY
+3,25,C,Ceftazidime Pentahydrate
+3,26,C,EMPTY
+3,27,C,EMPTY
+3,28,C,EMPTY
+3,29,C,Pralidoxime chloride
+3,30,C,EMPTY
+3,31,C,EMPTY
+3,32,C,EMPTY
+3,33,C,D-(+)-Cellobiose
+3,34,C,EMPTY
+3,35,C,EMPTY
+3,36,C,EMPTY
+3,37,C,Manganese chloride
+3,38,C,EMPTY
+3,39,C,EMPTY
+3,40,C,EMPTY
+3,41,C,Methotrexate disodium
+3,42,C,EMPTY
+3,43,C,H2O
+3,44,C,EMPTY
+3,45,C,DMSO
+3,46,C,DMSO
+3,47,C,DMSO
+3,48,C,DMSO
+3,1,D,DMSO
+3,2,D,EMPTY
+3,3,D,DMSO
+3,4,D,EMPTY
+3,5,D,EMPTY
+3,6,D,EMPTY
+3,7,D,EMPTY
+3,8,D,EMPTY
+3,9,D,EMPTY
+3,10,D,EMPTY
+3,11,D,EMPTY
+3,12,D,EMPTY
+3,13,D,EMPTY
+3,14,D,EMPTY
+3,15,D,EMPTY
+3,16,D,EMPTY
+3,17,D,EMPTY
+3,18,D,EMPTY
+3,19,D,EMPTY
+3,20,D,EMPTY
+3,21,D,EMPTY
+3,22,D,EMPTY
+3,23,D,EMPTY
+3,24,D,EMPTY
+3,25,D,EMPTY
+3,26,D,EMPTY
+3,27,D,EMPTY
+3,28,D,EMPTY
+3,29,D,EMPTY
+3,30,D,EMPTY
+3,31,D,EMPTY
+3,32,D,EMPTY
+3,33,D,EMPTY
+3,34,D,EMPTY
+3,35,D,EMPTY
+3,36,D,EMPTY
+3,37,D,EMPTY
+3,38,D,EMPTY
+3,39,D,EMPTY
+3,40,D,EMPTY
+3,41,D,EMPTY
+3,42,D,EMPTY
+3,43,D,H2O
+3,44,D,EMPTY
+3,45,D,DMSO
+3,46,D,EMPTY
+3,47,D,DMSO
+3,48,D,EMPTY
+3,1,E,DMSO
+3,2,E,DMSO
+3,3,E,DMSO
+3,4,E,DMSO
+3,5,E,Palbociclib (PD-0332991) HCl
+3,6,E,Vandetanib (ZD6474)
+3,7,E,Loxoprofen Sodium
+3,8,E,EMPTY
+3,9,E,Granisetron HCl
+3,10,E,Norfloxacin
+3,11,E,L-Asparagine
+3,12,E,EMPTY
+3,13,E,Perindopril Erbumine
+3,14,E,Flubendazole
+3,15,E,L-methionine
+3,16,E,EMPTY
+3,17,E,Nedaplatin 
+3,18,E,Neratinib (HKI-272)
+3,19,E,L-Hydroxyproline
+3,20,E,EMPTY
+3,21,E,D-Cycloserine
+3,22,E,7-Aminocephalosporanic acid
+3,23,E,Aprotinin
+3,24,E,EMPTY
+3,25,E,Kanamycin sulfate
+3,26,E,Sodium Houttuyfonate
+3,27,E,Bivalirudin Trifluoroacetate
+3,28,E,EMPTY
+3,29,E,Lomefloxacin HCl 
+3,30,E,Folic acid
+3,31,E,Oxytocin (Syntocinon)
+3,32,E,EMPTY
+3,33,E,Plerixafor 8HCl (AMD3100 8HCl)
+3,34,E,Amantadine
+3,35,E,Carperitide Acetate
+3,36,E,EMPTY
+3,37,E,Caspofungin Acetate
+3,38,E,Ofloxacin
+3,39,E,Sugammadex (sodium)
+3,40,E,EMPTY
+3,41,E,Citicoline sodium
+3,42,E,EMPTY
+3,43,E,H2O
+3,44,E,EMPTY
+3,45,E,DMSO
+3,46,E,DMSO
+3,47,E,DMSO
+3,48,E,DMSO
+3,1,F,DMSO
+3,2,F,EMPTY
+3,3,F,DMSO
+3,4,F,EMPTY
+3,5,F,Heparin sodium
+3,6,F,EMPTY
+3,7,F,EMPTY
+3,8,F,EMPTY
+3,9,F,Deferiprone
+3,10,F,EMPTY
+3,11,F,EMPTY
+3,12,F,EMPTY
+3,13,F,EMPTY
+3,14,F,EMPTY
+3,15,F,EMPTY
+3,16,F,EMPTY
+3,17,F,EMPTY
+3,18,F,EMPTY
+3,19,F,EMPTY
+3,20,F,EMPTY
+3,21,F,EMPTY
+3,22,F,EMPTY
+3,23,F,EMPTY
+3,24,F,EMPTY
+3,25,F,EMPTY
+3,26,F,EMPTY
+3,27,F,EMPTY
+3,28,F,EMPTY
+3,29,F,EMPTY
+3,30,F,EMPTY
+3,31,F,EMPTY
+3,32,F,EMPTY
+3,33,F,EMPTY
+3,34,F,EMPTY
+3,35,F,EMPTY
+3,36,F,EMPTY
+3,37,F,EMPTY
+3,38,F,EMPTY
+3,39,F,EMPTY
+3,40,F,EMPTY
+3,41,F,EMPTY
+3,42,F,EMPTY
+3,43,F,H2O
+3,44,F,EMPTY
+3,45,F,DMSO
+3,46,F,EMPTY
+3,47,F,DMSO
+3,48,F,EMPTY
+3,1,G,DMSO
+3,2,G,DMSO
+3,3,G,DMSO
+3,4,G,DMSO
+3,5,G,Acamprosate Calcium
+3,6,G,EMPTY
+3,7,G,EMPTY
+3,8,G,EMPTY
+3,9,G,L-SelenoMethionine
+3,10,G,EMPTY
+3,11,G,EMPTY
+3,12,G,EMPTY
+3,13,G,Bismuth Subcitrate Potassium
+3,14,G,EMPTY
+3,15,G,EMPTY
+3,16,G,EMPTY
+3,17,G,Bacitracin
+3,18,G,EMPTY
+3,19,G,EMPTY
+3,20,G,EMPTY
+3,21,G,Proflavine Hemisulfate
+3,22,G,EMPTY
+3,23,G,EMPTY
+3,24,G,EMPTY
+3,25,G,Guanethidine Sulfate
+3,26,G,EMPTY
+3,27,G,EMPTY
+3,28,G,EMPTY
+3,29,G,Eflornithine hydrochloride hydrate
+3,30,G,EMPTY
+3,31,G,EMPTY
+3,32,G,EMPTY
+3,33,G,L-Glutamic acid monosodium salt
+3,34,G,EMPTY
+3,35,G,EMPTY
+3,36,G,EMPTY
+3,37,G,Sodium carbonate
+3,38,G,EMPTY
+3,39,G,EMPTY
+3,40,G,EMPTY
+3,41,G,Homotaurine
+3,42,G,EMPTY
+3,43,G,H2O
+3,44,G,EMPTY
+3,45,G,DMSO
+3,46,G,DMSO
+3,47,G,DMSO
+3,48,G,DMSO
+3,1,H,DMSO
+3,2,H,EMPTY
+3,3,H,DMSO
+3,4,H,EMPTY
+3,5,H,EMPTY
+3,6,H,EMPTY
+3,7,H,EMPTY
+3,8,H,EMPTY
+3,9,H,EMPTY
+3,10,H,EMPTY
+3,11,H,EMPTY
+3,12,H,EMPTY
+3,13,H,EMPTY
+3,14,H,EMPTY
+3,15,H,EMPTY
+3,16,H,EMPTY
+3,17,H,EMPTY
+3,18,H,EMPTY
+3,19,H,EMPTY
+3,20,H,EMPTY
+3,21,H,EMPTY
+3,22,H,EMPTY
+3,23,H,EMPTY
+3,24,H,EMPTY
+3,25,H,EMPTY
+3,26,H,EMPTY
+3,27,H,EMPTY
+3,28,H,EMPTY
+3,29,H,EMPTY
+3,30,H,EMPTY
+3,31,H,EMPTY
+3,32,H,EMPTY
+3,33,H,EMPTY
+3,34,H,EMPTY
+3,35,H,EMPTY
+3,36,H,EMPTY
+3,37,H,EMPTY
+3,38,H,EMPTY
+3,39,H,EMPTY
+3,40,H,EMPTY
+3,41,H,EMPTY
+3,42,H,EMPTY
+3,43,H,H2O
+3,44,H,EMPTY
+3,45,H,DMSO
+3,46,H,EMPTY
+3,47,H,DMSO
+3,48,H,EMPTY
+3,1,I,DMSO
+3,2,I,DMSO
+3,3,I,DMSO
+3,4,I,DMSO
+3,5,I,Pemetrexed 
+3,6,I,Imiquimod
+3,7,I,Sodium succinate
+3,8,I,EMPTY
+3,9,I,Biapenem
+3,10,I,Risperidone 
+3,11,I,Creatine
+3,12,I,EMPTY
+3,13,I,Cidofovir
+3,14,I,Oxibendazole
+3,15,I,L-arginine
+3,16,I,EMPTY
+3,17,I,Penicillamine
+3,18,I,Sitafloxacin Hydrate
+3,19,I,Gastrodenol
+3,20,I,EMPTY
+3,21,I,Sodium butyrate
+3,22,I,Trazodone HCl 
+3,23,I,Rilmenidine Phosphate
+3,24,I,EMPTY
+3,25,I,Chondroitin sulfate
+3,26,I,Nuciferine
+3,27,I,Eptifibatide Acetate
+3,28,I,EMPTY
+3,29,I,Amiloride HCl dihydrate
+3,30,I,Netupitant
+3,31,I,Salmon Calcitonin Acetate
+3,32,I,EMPTY
+3,33,I,Geneticin (G418 Sulfate)
+3,34,I,Balofloxacin Dihydrate
+3,35,I,Hyaluronic acid
+3,36,I,EMPTY
+3,37,I,Creatinine
+3,38,I,Droxidopa
+3,39,I,ibandronic acid
+3,40,I,EMPTY
+3,41,I,Cesium chloride
+3,42,I,EMPTY
+3,43,I,H2O
+3,44,I,EMPTY
+3,45,I,DMSO
+3,46,I,DMSO
+3,47,I,DMSO
+3,48,I,DMSO
+3,1,J,DMSO
+3,2,J,EMPTY
+3,3,J,DMSO
+3,4,J,EMPTY
+3,5,J,Risedronate Sodium
+3,6,J,EMPTY
+3,7,J,EMPTY
+3,8,J,EMPTY
+3,9,J,D-Phenylalanine
+3,10,J,EMPTY
+3,11,J,EMPTY
+3,12,J,EMPTY
+3,13,J,EMPTY
+3,14,J,EMPTY
+3,15,J,EMPTY
+3,16,J,EMPTY
+3,17,J,EMPTY
+3,18,J,EMPTY
+3,19,J,EMPTY
+3,20,J,EMPTY
+3,21,J,EMPTY
+3,22,J,EMPTY
+3,23,J,EMPTY
+3,24,J,EMPTY
+3,25,J,EMPTY
+3,26,J,EMPTY
+3,27,J,EMPTY
+3,28,J,EMPTY
+3,29,J,EMPTY
+3,30,J,EMPTY
+3,31,J,EMPTY
+3,32,J,EMPTY
+3,33,J,EMPTY
+3,34,J,EMPTY
+3,35,J,EMPTY
+3,36,J,EMPTY
+3,37,J,EMPTY
+3,38,J,EMPTY
+3,39,J,EMPTY
+3,40,J,EMPTY
+3,41,J,EMPTY
+3,42,J,EMPTY
+3,43,J,H2O
+3,44,J,EMPTY
+3,45,J,DMSO
+3,46,J,EMPTY
+3,47,J,DMSO
+3,48,J,EMPTY
+3,1,K,DMSO
+3,2,K,DMSO
+3,3,K,DMSO
+3,4,K,DMSO
+3,5,K,isoleucine
+3,6,K,EMPTY
+3,7,K,EMPTY
+3,8,K,EMPTY
+3,9,K,Pemirolast potassium
+3,10,K,EMPTY
+3,11,K,EMPTY
+3,12,K,EMPTY
+3,13,K,Tetramisole HCl
+3,14,K,EMPTY
+3,15,K,EMPTY
+3,16,K,EMPTY
+3,17,K,Chloroquine Phosphate
+3,18,K,EMPTY
+3,19,K,EMPTY
+3,20,K,EMPTY
+3,21,K,Sodium ascorbate
+3,22,K,EMPTY
+3,23,K,EMPTY
+3,24,K,EMPTY
+3,25,K,Tolmetin Sodium
+3,26,K,EMPTY
+3,27,K,EMPTY
+3,28,K,EMPTY
+3,29,K,Captisol (SBE-β-CD)
+3,30,K,EMPTY
+3,31,K,EMPTY
+3,32,K,EMPTY
+3,33,K,Sodium ferulate
+3,34,K,EMPTY
+3,35,K,EMPTY
+3,36,K,EMPTY
+3,37,K,L(+)-Asparagine monohydrate
+3,38,K,EMPTY
+3,39,K,EMPTY
+3,40,K,EMPTY
+3,41,K,Calcium folinate
+3,42,K,EMPTY
+3,43,K,H2O
+3,44,K,EMPTY
+3,45,K,DMSO
+3,46,K,DMSO
+3,47,K,DMSO
+3,48,K,DMSO
+3,1,L,DMSO
+3,2,L,EMPTY
+3,3,L,DMSO
+3,4,L,EMPTY
+3,5,L,EMPTY
+3,6,L,EMPTY
+3,7,L,EMPTY
+3,8,L,EMPTY
+3,9,L,EMPTY
+3,10,L,EMPTY
+3,11,L,EMPTY
+3,12,L,EMPTY
+3,13,L,EMPTY
+3,14,L,EMPTY
+3,15,L,EMPTY
+3,16,L,EMPTY
+3,17,L,EMPTY
+3,18,L,EMPTY
+3,19,L,EMPTY
+3,20,L,EMPTY
+3,21,L,EMPTY
+3,22,L,EMPTY
+3,23,L,EMPTY
+3,24,L,EMPTY
+3,25,L,EMPTY
+3,26,L,EMPTY
+3,27,L,EMPTY
+3,28,L,EMPTY
+3,29,L,EMPTY
+3,30,L,EMPTY
+3,31,L,EMPTY
+3,32,L,EMPTY
+3,33,L,EMPTY
+3,34,L,EMPTY
+3,35,L,EMPTY
+3,36,L,EMPTY
+3,37,L,EMPTY
+3,38,L,EMPTY
+3,39,L,EMPTY
+3,40,L,EMPTY
+3,41,L,EMPTY
+3,42,L,EMPTY
+3,43,L,H2O
+3,44,L,EMPTY
+3,45,L,DMSO
+3,46,L,EMPTY
+3,47,L,DMSO
+3,48,L,EMPTY
+3,1,M,DMSO
+3,2,M,DMSO
+3,3,M,DMSO
+3,4,M,DMSO
+3,5,M,Gemcitabine HCl
+3,6,M,Camptothecin
+3,7,M,Guanethidine Monosulfate
+3,8,M,EMPTY
+3,9,M,Dorzolamide HCl
+3,10,M,Sulfapyridine 
+3,11,M,Myristic Acid
+3,12,M,EMPTY
+3,13,M,Ibuprofen Lysine 
+3,14,M,Irsogladine
+3,15,M,L-cysteine
+3,16,M,EMPTY
+3,17,M,Etidronate 
+3,18,M,R788 (Fostamatinib) Disodium
+3,19,M,Bendazac L-lysine
+3,20,M,EMPTY
+3,21,M,Taurine
+3,22,M,Oseltamivir Phosphate 
+3,23,M,Pemetrexed Disodium Hydrate
+3,24,M,EMPTY
+3,25,M,Donepezil HCl 
+3,26,M,Vincamine
+3,27,M,Leuprorelin Acetate 
+3,28,M,EMPTY
+3,29,M,Oxacillin sodium monohydrate
+3,30,M,Aluminium hydroxide
+3,31,M,Terlipressin Acetate
+3,32,M,EMPTY
+3,33,M,Solifenacin succinate
+3,34,M,Xanthopterin Hydrate
+3,35,M,Foscarnet Sodium
+3,36,M,EMPTY
+3,37,M,Amikacin hydrate
+3,38,M,Dolutegravir Sodium
+3,39,M,Gadoxetate sodium
+3,40,M,EMPTY
+3,41,M,Ceftazidime
+3,42,M,EMPTY
+3,43,M,H2O
+3,44,M,EMPTY
+3,45,M,DMSO
+3,46,M,DMSO
+3,47,M,DMSO
+3,48,M,DMSO
+3,1,N,DMSO
+3,2,N,EMPTY
+3,3,N,DMSO
+3,4,N,EMPTY
+3,5,N,Disodium Cromoglycate
+3,6,N,EMPTY
+3,7,N,EMPTY
+3,8,N,EMPTY
+3,9,N,Minocycline HCl
+3,10,N,EMPTY
+3,11,N,EMPTY
+3,12,N,EMPTY
+3,13,N,EMPTY
+3,14,N,EMPTY
+3,15,N,EMPTY
+3,16,N,EMPTY
+3,17,N,EMPTY
+3,18,N,EMPTY
+3,19,N,EMPTY
+3,20,N,EMPTY
+3,21,N,EMPTY
+3,22,N,EMPTY
+3,23,N,EMPTY
+3,24,N,EMPTY
+3,25,N,EMPTY
+3,26,N,EMPTY
+3,27,N,EMPTY
+3,28,N,EMPTY
+3,29,N,EMPTY
+3,30,N,EMPTY
+3,31,N,EMPTY
+3,32,N,EMPTY
+3,33,N,EMPTY
+3,34,N,EMPTY
+3,35,N,EMPTY
+3,36,N,EMPTY
+3,37,N,EMPTY
+3,38,N,EMPTY
+3,39,N,EMPTY
+3,40,N,EMPTY
+3,41,N,EMPTY
+3,42,N,EMPTY
+3,43,N,H2O
+3,44,N,EMPTY
+3,45,N,DMSO
+3,46,N,EMPTY
+3,47,N,DMSO
+3,48,N,EMPTY
+3,1,O,DMSO
+3,2,O,DMSO
+3,3,O,DMSO
+3,4,O,DMSO
+3,5,O,L-Leucine
+3,6,O,EMPTY
+3,7,O,EMPTY
+3,8,O,EMPTY
+3,9,O,Sodium Monofluorophosphate  
+3,10,O,EMPTY
+3,11,O,EMPTY
+3,12,O,EMPTY
+3,13,O,Clodronate Disodium
+3,14,O,EMPTY
+3,15,O,EMPTY
+3,16,O,EMPTY
+3,17,O,Ceftriaxone Sodium Trihydrate
+3,18,O,EMPTY
+3,19,O,EMPTY
+3,20,O,EMPTY
+3,21,O,Apramycin Sulfate
+3,22,O,EMPTY
+3,23,O,EMPTY
+3,24,O,EMPTY
+3,25,O,Potassium Canrenoate
+3,26,O,EMPTY
+3,27,O,EMPTY
+3,28,O,EMPTY
+3,29,O,Glutathione
+3,30,O,EMPTY
+3,31,O,EMPTY
+3,32,O,EMPTY
+3,33,O,Danshensu
+3,34,O,EMPTY
+3,35,O,EMPTY
+3,36,O,EMPTY
+3,37,O,L-Threonine
+3,38,O,EMPTY
+3,39,O,EMPTY
+3,40,O,EMPTY
+3,41,O,D-Pantethine
+3,42,O,EMPTY
+3,43,O,H2O
+3,44,O,EMPTY
+3,45,O,DMSO
+3,46,O,DMSO
+3,47,O,DMSO
+3,48,O,DMSO
+3,1,P,DMSO
+3,2,P,EMPTY
+3,3,P,DMSO
+3,4,P,EMPTY
+3,5,P,EMPTY
+3,6,P,EMPTY
+3,7,P,EMPTY
+3,8,P,EMPTY
+3,9,P,EMPTY
+3,10,P,EMPTY
+3,11,P,EMPTY
+3,12,P,EMPTY
+3,13,P,EMPTY
+3,14,P,EMPTY
+3,15,P,EMPTY
+3,16,P,EMPTY
+3,17,P,EMPTY
+3,18,P,EMPTY
+3,19,P,EMPTY
+3,20,P,EMPTY
+3,21,P,EMPTY
+3,22,P,EMPTY
+3,23,P,EMPTY
+3,24,P,EMPTY
+3,25,P,EMPTY
+3,26,P,EMPTY
+3,27,P,EMPTY
+3,28,P,EMPTY
+3,29,P,EMPTY
+3,30,P,EMPTY
+3,31,P,EMPTY
+3,32,P,EMPTY
+3,33,P,EMPTY
+3,34,P,EMPTY
+3,35,P,EMPTY
+3,36,P,EMPTY
+3,37,P,EMPTY
+3,38,P,EMPTY
+3,39,P,EMPTY
+3,40,P,EMPTY
+3,41,P,EMPTY
+3,42,P,EMPTY
+3,43,P,H2O
+3,44,P,EMPTY
+3,45,P,DMSO
+3,46,P,EMPTY
+3,47,P,DMSO
+3,48,P,EMPTY
+3,1,Q,DMSO
+3,2,Q,DMSO
+3,3,Q,DMSO
+3,4,Q,DMSO
+3,5,Q,Carboplatin
+3,6,Q,Ketoconazole
+3,7,Q,Spermine Tetrahydrochloride
+3,8,Q,EMPTY
+3,9,Q,Mizoribine 
+3,10,Q,Methyldopa 
+3,11,Q,L-Valine
+3,12,Q,EMPTY
+3,13,Q,Palbociclib (PD0332991) Isethionate
+3,14,Q,Sarafloxacin HCl
+3,15,Q,Clodronate disodium tetrahydrate
+3,16,Q,EMPTY
+3,17,Q,Tranexamic Acid 
+3,18,Q,Ketanserin 
+3,19,Q,Creatine monohydrate
+3,20,Q,EMPTY
+3,21,Q,Clindamycin Phosphate
+3,22,Q,Mozavaptan
+3,23,Q,DL-Methionine
+3,24,Q,EMPTY
+3,25,Q,Neostigmine Bromide 
+3,26,Q,Retinyl (Vitamin A) Palmitate
+3,27,Q,Lypressin Acetate
+3,28,Q,EMPTY
+3,29,Q,Neomycin sulfate
+3,30,Q,Cetilistat
+3,31,Q,GHRP-2
+3,32,Q,EMPTY
+3,33,Q,Palonosetron HCl
+3,34,Q,Garenoxacin
+3,35,Q,Citric acid trilithium salt tetrahydrate
+3,36,Q,EMPTY
+3,37,Q,Tripelennamine HCl
+3,38,Q,Mirogabalin
+3,39,Q,EMPTY
+3,40,Q,EMPTY
+3,41,Q,Penicillin V potassium salt
+3,42,Q,EMPTY
+3,43,Q,H2O
+3,44,Q,EMPTY
+3,45,Q,DMSO
+3,46,Q,DMSO
+3,47,Q,DMSO
+3,48,Q,DMSO
+3,1,R,DMSO
+3,2,R,EMPTY
+3,3,R,DMSO
+3,4,R,EMPTY
+3,5,R,Adenine sulfate
+3,6,R,EMPTY
+3,7,R,EMPTY
+3,8,R,EMPTY
+3,9,R,Alosetron Hydrochloride
+3,10,R,EMPTY
+3,11,R,EMPTY
+3,12,R,EMPTY
+3,13,R,EMPTY
+3,14,R,EMPTY
+3,15,R,EMPTY
+3,16,R,EMPTY
+3,17,R,EMPTY
+3,18,R,EMPTY
+3,19,R,EMPTY
+3,20,R,EMPTY
+3,21,R,EMPTY
+3,22,R,EMPTY
+3,23,R,EMPTY
+3,24,R,EMPTY
+3,25,R,EMPTY
+3,26,R,EMPTY
+3,27,R,EMPTY
+3,28,R,EMPTY
+3,29,R,EMPTY
+3,30,R,EMPTY
+3,31,R,EMPTY
+3,32,R,EMPTY
+3,33,R,EMPTY
+3,34,R,EMPTY
+3,35,R,EMPTY
+3,36,R,EMPTY
+3,37,R,EMPTY
+3,38,R,EMPTY
+3,39,R,EMPTY
+3,40,R,EMPTY
+3,41,R,EMPTY
+3,42,R,EMPTY
+3,43,R,H2O
+3,44,R,EMPTY
+3,45,R,DMSO
+3,46,R,EMPTY
+3,47,R,DMSO
+3,48,R,EMPTY
+3,1,S,DMSO
+3,2,S,DMSO
+3,3,S,DMSO
+3,4,S,DMSO
+3,5,S,L-Citrulline
+3,6,S,EMPTY
+3,7,S,EMPTY
+3,8,S,EMPTY
+3,9,S,Flavoxate HCl
+3,10,S,EMPTY
+3,11,S,EMPTY
+3,12,S,EMPTY
+3,13,S,Histamine Phosphate
+3,14,S,EMPTY
+3,15,S,EMPTY
+3,16,S,EMPTY
+3,17,S,Sodium Gluconate
+3,18,S,EMPTY
+3,19,S,EMPTY
+3,20,S,EMPTY
+3,21,S,Isepamicin Sulphate
+3,22,S,EMPTY
+3,23,S,EMPTY
+3,24,S,EMPTY
+3,25,S,Hydroxychloroquine Sulfate
+3,26,S,EMPTY
+3,27,S,EMPTY
+3,28,S,EMPTY
+3,29,S,L-Ornithine
+3,30,S,EMPTY
+3,31,S,EMPTY
+3,32,S,EMPTY
+3,33,S,Creatine phosphate disodium salt
+3,34,S,EMPTY
+3,35,S,EMPTY
+3,36,S,EMPTY
+3,37,S,Timonacic
+3,38,S,EMPTY
+3,39,S,EMPTY
+3,40,S,EMPTY
+3,41,S,Ozagrel sodium
+3,42,S,EMPTY
+3,43,S,H2O
+3,44,S,EMPTY
+3,45,S,DMSO
+3,46,S,DMSO
+3,47,S,DMSO
+3,48,S,DMSO
+3,1,T,DMSO
+3,2,T,EMPTY
+3,3,T,DMSO
+3,4,T,EMPTY
+3,5,T,EMPTY
+3,6,T,EMPTY
+3,7,T,EMPTY
+3,8,T,EMPTY
+3,9,T,EMPTY
+3,10,T,EMPTY
+3,11,T,EMPTY
+3,12,T,EMPTY
+3,13,T,EMPTY
+3,14,T,EMPTY
+3,15,T,EMPTY
+3,16,T,EMPTY
+3,17,T,EMPTY
+3,18,T,EMPTY
+3,19,T,EMPTY
+3,20,T,EMPTY
+3,21,T,EMPTY
+3,22,T,EMPTY
+3,23,T,EMPTY
+3,24,T,EMPTY
+3,25,T,EMPTY
+3,26,T,EMPTY
+3,27,T,EMPTY
+3,28,T,EMPTY
+3,29,T,EMPTY
+3,30,T,EMPTY
+3,31,T,EMPTY
+3,32,T,EMPTY
+3,33,T,EMPTY
+3,34,T,EMPTY
+3,35,T,EMPTY
+3,36,T,EMPTY
+3,37,T,EMPTY
+3,38,T,EMPTY
+3,39,T,EMPTY
+3,40,T,EMPTY
+3,41,T,EMPTY
+3,42,T,EMPTY
+3,43,T,H2O
+3,44,T,EMPTY
+3,45,T,DMSO
+3,46,T,EMPTY
+3,47,T,DMSO
+3,48,T,EMPTY
+3,1,U,DMSO
+3,2,U,DMSO
+3,3,U,DMSO
+3,4,U,DMSO
+3,5,U,Leucovorin Calcium Pentahydrate
+3,6,U,Cefoselis Sulfate
+3,7,U,β-Alanine
+3,8,U,EMPTY
+3,9,U,Polymyxin B sulphate
+3,10,U,Torsemide 
+3,11,U,L-Proline
+3,12,U,EMPTY
+3,13,U,Alendronate sodium trihydrate
+3,14,U,Meclizine 2HCl
+3,15,U,Lodoxamide Tromethamine
+3,16,U,EMPTY
+3,17,U,Levamisole hydrochloride
+3,18,U,(-)-Huperzine A (HupA)
+3,19,U,Malachite green
+3,20,U,EMPTY
+3,21,U,Lisinopril 
+3,22,U,Enrofloxacin
+3,23,U,L-serine
+3,24,U,EMPTY
+3,25,U,Salbutamol Sulfate
+3,26,U,Clopidol
+3,27,U,Octreotide Acetate
+3,28,U,EMPTY
+3,29,U,Streptomycin sulfate
+3,30,U,Mebhydrolin napadisylate
+3,31,U,Nafarelin Acetate
+3,32,U,EMPTY
+3,33,U,Miltefosine
+3,34,U,Cefadroxil hydrate
+3,35,U,Somatostatin Acetate
+3,36,U,EMPTY
+3,37,U,Ibandronate sodium
+3,38,U,Brigatinib (AP26113)
+3,39,U,EMPTY
+3,40,U,EMPTY
+3,41,U,Pirenzepine dihydrochloride
+3,42,U,EMPTY
+3,43,U,H2O
+3,44,U,EMPTY
+3,45,U,DMSO
+3,46,U,DMSO
+3,47,U,DMSO
+3,48,U,DMSO
+3,1,V,DMSO
+3,2,V,EMPTY
+3,3,V,DMSO
+3,4,V,EMPTY
+3,5,V,Azasetron HCl
+3,6,V,EMPTY
+3,7,V,EMPTY
+3,8,V,EMPTY
+3,9,V,Piperaquine phosphate
+3,10,V,EMPTY
+3,11,V,EMPTY
+3,12,V,EMPTY
+3,13,V,EMPTY
+3,14,V,EMPTY
+3,15,V,EMPTY
+3,16,V,EMPTY
+3,17,V,EMPTY
+3,18,V,EMPTY
+3,19,V,EMPTY
+3,20,V,EMPTY
+3,21,V,EMPTY
+3,22,V,EMPTY
+3,23,V,EMPTY
+3,24,V,EMPTY
+3,25,V,EMPTY
+3,26,V,EMPTY
+3,27,V,EMPTY
+3,28,V,EMPTY
+3,29,V,EMPTY
+3,30,V,EMPTY
+3,31,V,EMPTY
+3,32,V,EMPTY
+3,33,V,EMPTY
+3,34,V,EMPTY
+3,35,V,EMPTY
+3,36,V,EMPTY
+3,37,V,EMPTY
+3,38,V,EMPTY
+3,39,V,EMPTY
+3,40,V,EMPTY
+3,41,V,EMPTY
+3,42,V,EMPTY
+3,43,V,H2O
+3,44,V,EMPTY
+3,45,V,DMSO
+3,46,V,EMPTY
+3,47,V,DMSO
+3,48,V,EMPTY
+3,1,W,DMSO
+3,2,W,DMSO
+3,3,W,DMSO
+3,4,W,DMSO
+3,5,W,L-Theanine
+3,6,W,EMPTY
+3,7,W,EMPTY
+3,8,W,EMPTY
+3,9,W,Dexamethasone Sodium Phosphate
+3,10,W,EMPTY
+3,11,W,EMPTY
+3,12,W,EMPTY
+3,13,W,Succinylcholine Chloride Dihydrate
+3,14,W,EMPTY
+3,15,W,EMPTY
+3,16,W,EMPTY
+3,17,W,Nefopam HCl
+3,18,W,EMPTY
+3,19,W,EMPTY
+3,20,W,EMPTY
+3,21,W,Micafungin Sodium
+3,22,W,EMPTY
+3,23,W,EMPTY
+3,24,W,EMPTY
+3,25,W,Dihydrostreptomycin sulfate
+3,26,W,EMPTY
+3,27,W,EMPTY
+3,28,W,EMPTY
+3,29,W,Cefradine
+3,30,W,EMPTY
+3,31,W,EMPTY
+3,32,W,EMPTY
+3,33,W,Glycylglycine
+3,34,W,EMPTY
+3,35,W,EMPTY
+3,36,W,EMPTY
+3,37,W,Sulfaquinoxaline sodium
+3,38,W,EMPTY
+3,39,W,EMPTY
+3,40,W,EMPTY
+3,41,W,Nylidrin Hydrochloride
+3,42,W,EMPTY
+3,43,W,H2O
+3,44,W,EMPTY
+3,45,W,DMSO
+3,46,W,DMSO
+3,47,W,DMSO
+3,48,W,DMSO
+3,1,X,DMSO
+3,2,X,EMPTY
+3,3,X,DMSO
+3,4,X,EMPTY
+3,5,X,EMPTY
+3,6,X,EMPTY
+3,7,X,EMPTY
+3,8,X,EMPTY
+3,9,X,EMPTY
+3,10,X,EMPTY
+3,11,X,EMPTY
+3,12,X,EMPTY
+3,13,X,EMPTY
+3,14,X,EMPTY
+3,15,X,EMPTY
+3,16,X,EMPTY
+3,17,X,EMPTY
+3,18,X,EMPTY
+3,19,X,EMPTY
+3,20,X,EMPTY
+3,21,X,EMPTY
+3,22,X,EMPTY
+3,23,X,EMPTY
+3,24,X,EMPTY
+3,25,X,EMPTY
+3,26,X,EMPTY
+3,27,X,EMPTY
+3,28,X,EMPTY
+3,29,X,EMPTY
+3,30,X,EMPTY
+3,31,X,EMPTY
+3,32,X,EMPTY
+3,33,X,EMPTY
+3,34,X,EMPTY
+3,35,X,EMPTY
+3,36,X,EMPTY
+3,37,X,EMPTY
+3,38,X,EMPTY
+3,39,X,EMPTY
+3,40,X,EMPTY
+3,41,X,EMPTY
+3,42,X,EMPTY
+3,43,X,H2O
+3,44,X,EMPTY
+3,45,X,DMSO
+3,46,X,EMPTY
+3,47,X,DMSO
+3,48,X,EMPTY
+3,1,Y,DMSO
+3,2,Y,DMSO
+3,3,Y,DMSO
+3,4,Y,DMSO
+3,5,Y,Pamidronate Disodium
+3,6,Y,Prazosin HCl
+3,7,Y,Tobramycin sulfate
+3,8,Y,EMPTY
+3,9,Y,Teicoplanin
+3,10,Y,Eplerenone
+3,11,Y,L-lysine
+3,12,Y,EMPTY
+3,13,Y,Cytarabine
+3,14,Y,Epalrestat
+3,15,Y,Edetate Trisodium
+3,16,Y,EMPTY
+3,17,Y,Ticlopidine HCl
+3,18,Y,Diosmin
+3,19,Y,(R)-Serine
+3,20,Y,EMPTY
+3,21,Y,Fosinopril Sodium
+3,22,Y,Ambroxol HCl
+3,23,Y,Adenosine disodium triphosphate 
+3,24,Y,EMPTY
+3,25,Y,Tobramycin
+3,26,Y,Chlortetracycline HCl
+3,27,Y,Alarelin Acetate
+3,28,Y,EMPTY
+3,29,Y,Vancomycin HCl 
+3,30,Y,6-Aminopenicillanic acid
+3,31,Y,（6-）ε-Aminocaproic acid
+3,32,Y,EMPTY
+3,33,Y,Danofloxacin Mesylate
+3,34,Y,Methenamine
+3,35,Y,Goserelin Acetate
+3,36,Y,EMPTY
+3,37,Y,Abacavir sulfate
+3,38,Y,Gefitinib hydrochloride
+3,39,Y,EMPTY
+3,40,Y,EMPTY
+3,41,Y,Imipenem
+3,42,Y,EMPTY
+3,43,Y,H2O
+3,44,Y,EMPTY
+3,45,Y,DMSO
+3,46,Y,DMSO
+3,47,Y,DMSO
+3,48,Y,DMSO
+3,1,Z,DMSO
+3,2,Z,EMPTY
+3,3,Z,DMSO
+3,4,Z,EMPTY
+3,5,Z,Hydralazine HCl
+3,6,Z,EMPTY
+3,7,Z,EMPTY
+3,8,Z,EMPTY
+3,9,Z,Icatibant Acetate
+3,10,Z,EMPTY
+3,11,Z,EMPTY
+3,12,Z,EMPTY
+3,13,Z,EMPTY
+3,14,Z,EMPTY
+3,15,Z,EMPTY
+3,16,Z,EMPTY
+3,17,Z,EMPTY
+3,18,Z,EMPTY
+3,19,Z,EMPTY
+3,20,Z,EMPTY
+3,21,Z,EMPTY
+3,22,Z,EMPTY
+3,23,Z,EMPTY
+3,24,Z,EMPTY
+3,25,Z,EMPTY
+3,26,Z,EMPTY
+3,27,Z,EMPTY
+3,28,Z,EMPTY
+3,29,Z,EMPTY
+3,30,Z,EMPTY
+3,31,Z,EMPTY
+3,32,Z,EMPTY
+3,33,Z,EMPTY
+3,34,Z,EMPTY
+3,35,Z,EMPTY
+3,36,Z,EMPTY
+3,37,Z,EMPTY
+3,38,Z,EMPTY
+3,39,Z,EMPTY
+3,40,Z,EMPTY
+3,41,Z,EMPTY
+3,42,Z,EMPTY
+3,43,Z,H2O
+3,44,Z,EMPTY
+3,45,Z,DMSO
+3,46,Z,EMPTY
+3,47,Z,DMSO
+3,48,Z,EMPTY
+3,1,AA,DMSO
+3,2,AA,DMSO
+3,3,AA,DMSO
+3,4,AA,DMSO
+3,5,AA,Sodium Demethylcantharidate
+3,6,AA,EMPTY
+3,7,AA,EMPTY
+3,8,AA,EMPTY
+3,9,AA,Colistin Sulfate 
+3,10,AA,EMPTY
+3,11,AA,EMPTY
+3,12,AA,EMPTY
+3,13,AA,Terbutaline Sulfate
+3,14,AA,EMPTY
+3,15,AA,EMPTY
+3,16,AA,EMPTY
+3,17,AA,Paromomycin Sulfate
+3,18,AA,EMPTY
+3,19,AA,EMPTY
+3,20,AA,EMPTY
+3,21,AA,Amifostine
+3,22,AA,EMPTY
+3,23,AA,EMPTY
+3,24,AA,EMPTY
+3,25,AA,Sisomicin sulfate
+3,26,AA,EMPTY
+3,27,AA,EMPTY
+3,28,AA,EMPTY
+3,29,AA,Sildenafil
+3,30,AA,EMPTY
+3,31,AA,EMPTY
+3,32,AA,EMPTY
+3,33,AA,VitaMin U
+3,34,AA,EMPTY
+3,35,AA,EMPTY
+3,36,AA,EMPTY
+3,37,AA,Fosfomycin Disodium
+3,38,AA,EMPTY
+3,39,AA,EMPTY
+3,40,AA,EMPTY
+3,41,AA,Dimemorfan phosphate
+3,42,AA,EMPTY
+3,43,AA,H2O
+3,44,AA,EMPTY
+3,45,AA,DMSO
+3,46,AA,DMSO
+3,47,AA,DMSO
+3,48,AA,DMSO
+3,1,AB,DMSO
+3,2,AB,EMPTY
+3,3,AB,DMSO
+3,4,AB,EMPTY
+3,5,AB,EMPTY
+3,6,AB,EMPTY
+3,7,AB,EMPTY
+3,8,AB,EMPTY
+3,9,AB,EMPTY
+3,10,AB,EMPTY
+3,11,AB,EMPTY
+3,12,AB,EMPTY
+3,13,AB,EMPTY
+3,14,AB,EMPTY
+3,15,AB,EMPTY
+3,16,AB,EMPTY
+3,17,AB,EMPTY
+3,18,AB,EMPTY
+3,19,AB,EMPTY
+3,20,AB,EMPTY
+3,21,AB,EMPTY
+3,22,AB,EMPTY
+3,23,AB,EMPTY
+3,24,AB,EMPTY
+3,25,AB,EMPTY
+3,26,AB,EMPTY
+3,27,AB,EMPTY
+3,28,AB,EMPTY
+3,29,AB,EMPTY
+3,30,AB,EMPTY
+3,31,AB,EMPTY
+3,32,AB,EMPTY
+3,33,AB,EMPTY
+3,34,AB,EMPTY
+3,35,AB,EMPTY
+3,36,AB,EMPTY
+3,37,AB,EMPTY
+3,38,AB,EMPTY
+3,39,AB,EMPTY
+3,40,AB,EMPTY
+3,41,AB,EMPTY
+3,42,AB,EMPTY
+3,43,AB,H2O
+3,44,AB,EMPTY
+3,45,AB,DMSO
+3,46,AB,EMPTY
+3,47,AB,DMSO
+3,48,AB,EMPTY
+3,1,AC,DMSO
+3,2,AC,DMSO
+3,3,AC,DMSO
+3,4,AC,DMSO
+3,5,AC,Gabapentin HCl
+3,6,AC,Marbofloxacin
+3,7,AC,DL-Serine
+3,8,AC,EMPTY
+3,9,AC,Varenicline Tartrate
+3,10,AC,Paliperidone 
+3,11,AC,L-Alanine
+3,12,AC,EMPTY
+3,13,AC,L-Glutamine
+3,14,AC,Lornoxicam
+3,15,AC,edetate calcium disodium
+3,16,AC,EMPTY
+3,17,AC,ATP
+3,18,AC,Hypoxanthine
+3,19,AC,(S)-Glutamic acid
+3,20,AC,EMPTY
+3,21,AC,Fudosteine
+3,22,AC,Bilastine
+3,23,AC,Mangafodipir Trisodium
+3,24,AC,EMPTY
+3,25,AC,NAD+
+3,26,AC,Amoxapine
+3,27,AC,Atosiban Acetate
+3,28,AC,EMPTY
+3,29,AC,Hygromycin B
+3,30,AC,Nisin
+3,31,AC,Desmopressin Acetate
+3,32,AC,EMPTY
+3,33,AC,Amikacin disulfate
+3,34,AC,Sennoside A
+3,35,AC,Chlorophyllin (sodium copper salt)
+3,36,AC,EMPTY
+3,37,AC,L-Arginine HCl (L-Arg)
+3,38,AC,EMPTY
+3,39,AC,EMPTY
+3,40,AC,EMPTY
+3,41,AC,Fondaparinux Sodium
+3,42,AC,EMPTY
+3,43,AC,H2O
+3,44,AC,EMPTY
+3,45,AC,DMSO
+3,46,AC,DMSO
+3,47,AC,DMSO
+3,48,AC,DMSO
+3,1,AD,DMSO
+3,2,AD,EMPTY
+3,3,AD,DMSO
+3,4,AD,EMPTY
+3,5,AD,Besifloxacin HCl 
+3,6,AD,EMPTY
+3,7,AD,EMPTY
+3,8,AD,EMPTY
+3,9,AD,Plerixafor (AMD3100)
+3,10,AD,EMPTY
+3,11,AD,EMPTY
+3,12,AD,EMPTY
+3,13,AD,EMPTY
+3,14,AD,EMPTY
+3,15,AD,EMPTY
+3,16,AD,EMPTY
+3,17,AD,EMPTY
+3,18,AD,EMPTY
+3,19,AD,EMPTY
+3,20,AD,EMPTY
+3,21,AD,EMPTY
+3,22,AD,EMPTY
+3,23,AD,EMPTY
+3,24,AD,EMPTY
+3,25,AD,EMPTY
+3,26,AD,EMPTY
+3,27,AD,EMPTY
+3,28,AD,EMPTY
+3,29,AD,EMPTY
+3,30,AD,EMPTY
+3,31,AD,EMPTY
+3,32,AD,EMPTY
+3,33,AD,EMPTY
+3,34,AD,EMPTY
+3,35,AD,EMPTY
+3,36,AD,EMPTY
+3,37,AD,EMPTY
+3,38,AD,EMPTY
+3,39,AD,EMPTY
+3,40,AD,EMPTY
+3,41,AD,EMPTY
+3,42,AD,EMPTY
+3,43,AD,H2O
+3,44,AD,EMPTY
+3,45,AD,DMSO
+3,46,AD,EMPTY
+3,47,AD,DMSO
+3,48,AD,EMPTY
+3,1,AE,DMSO
+3,2,AE,DMSO
+3,3,AE,DMSO
+3,4,AE,DMSO
+3,5,AE,L-Lysine hydrochloride
+3,6,AE,EMPTY
+3,7,AE,EMPTY
+3,8,AE,EMPTY
+3,9,AE,Gentamicin Sulfate
+3,10,AE,EMPTY
+3,11,AE,EMPTY
+3,12,AE,EMPTY
+3,13,AE,Eprazinone 2HCl
+3,14,AE,EMPTY
+3,15,AE,EMPTY
+3,16,AE,EMPTY
+3,17,AE,Ribostamycin Sulfate
+3,18,AE,EMPTY
+3,19,AE,EMPTY
+3,20,AE,EMPTY
+3,21,AE,Calcium Gluceptate 
+3,22,AE,EMPTY
+3,23,AE,EMPTY
+3,24,AE,EMPTY
+3,25,AE,Eprodisate disodium
+3,26,AE,EMPTY
+3,27,AE,EMPTY
+3,28,AE,EMPTY
+3,29,AE,Choline bitartrate
+3,30,AE,EMPTY
+3,31,AE,EMPTY
+3,32,AE,EMPTY
+3,33,AE,Glycine
+3,34,AE,EMPTY
+3,35,AE,EMPTY
+3,36,AE,EMPTY
+3,37,AE,Pipemidic acid
+3,38,AE,EMPTY
+3,39,AE,EMPTY
+3,40,AE,EMPTY
+3,41,AE,Cephradine monohydrate
+3,42,AE,EMPTY
+3,43,AE,H2O
+3,44,AE,EMPTY
+3,45,AE,DMSO
+3,46,AE,DMSO
+3,47,AE,DMSO
+3,48,AE,DMSO
+3,1,AF,DMSO
+3,2,AF,EMPTY
+3,3,AF,DMSO
+3,4,AF,EMPTY
+3,5,AF,EMPTY
+3,6,AF,EMPTY
+3,7,AF,EMPTY
+3,8,AF,EMPTY
+3,9,AF,EMPTY
+3,10,AF,EMPTY
+3,11,AF,EMPTY
+3,12,AF,EMPTY
+3,13,AF,EMPTY
+3,14,AF,EMPTY
+3,15,AF,EMPTY
+3,16,AF,EMPTY
+3,17,AF,EMPTY
+3,18,AF,EMPTY
+3,19,AF,EMPTY
+3,20,AF,EMPTY
+3,21,AF,EMPTY
+3,22,AF,EMPTY
+3,23,AF,EMPTY
+3,24,AF,EMPTY
+3,25,AF,EMPTY
+3,26,AF,EMPTY
+3,27,AF,EMPTY
+3,28,AF,EMPTY
+3,29,AF,EMPTY
+3,30,AF,EMPTY
+3,31,AF,EMPTY
+3,32,AF,EMPTY
+3,33,AF,EMPTY
+3,34,AF,EMPTY
+3,35,AF,EMPTY
+3,36,AF,EMPTY
+3,37,AF,EMPTY
+3,38,AF,EMPTY
+3,39,AF,EMPTY
+3,40,AF,EMPTY
+3,41,AF,EMPTY
+3,42,AF,EMPTY
+3,43,AF,H2O
+3,44,AF,EMPTY
+3,45,AF,DMSO
+3,46,AF,EMPTY
+3,47,AF,DMSO
+3,48,AF,EMPTY

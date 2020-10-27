@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 from statsmodels import robust
 import os
+import warnings
 
 from src.lifetime import lifetime
 from src.spectral import spectral
@@ -9,15 +10,27 @@ from src.hts_plate import hts_plate
 from src.cutoff_point import cutoff_point
 
 
-def process_plate(filesubset,dmso_wells):
-    
-    basis = filesubset.Basis.values[0]
+def process_plate(filesubset,control_wells,**kwargs):
     
     platenumber = filesubset.Plate.values[0]
-    construct = filesubset.Construct.values[0]
-    
+    basis = filesubset.Basis.values[0]
     platedata = hts_plate(platenumber)
-    platedata['Construct'] = construct
+    
+    iterables = filesubset.columns[~filesubset.columns.isin(['Plate','IRF','Lifetime','Spectral','Basis','Notes'])].values
+    
+    for item in iterables:
+        platedata[item] = filesubset[item].values[0]
+    
+    #Need to make this generalized for multiple options!!
+    
+#     construct = filesubset.Construct.values[0]
+#     excitation = filesubset.Excitation.values[0]
+#     time = filesubset.Time.values[0]
+    
+    
+#     platedata['Construct'] = construct
+#     platedata['Time'] = time
+#     platedata['Excitation'] = excitation
     
     class Dummy(object): pass
             
@@ -32,7 +45,7 @@ def process_plate(filesubset,dmso_wells):
         lifetimeData.ratio = np.nan
     try:
         spectralfile = os.path.join('data','raw','spectral',filesubset.Spectral.values[0])
-        spectralData = spectral(spectralfile, plate_format = list(dmso_wells), si_filter = 0.25).fit(basis = basis)
+        spectralData = spectral(spectralfile, plate_format = list(control_wells), si_filter = 0.25).fit(basis = basis)
     except:
         spectralData = Dummy()
         spectralData.ratio = np.nan
@@ -51,17 +64,28 @@ def process_plate(filesubset,dmso_wells):
 
         if metric == 'Ch1/Ch2 ratio':
             platedata[metric] = value
-            dmso_ratio = platedata.iloc[dmso_wells].median()[metric]
-            platedata[metric+'%'] = (value - dmso_ratio)/dmso_ratio*100   
+            control_ratio = platedata.iloc[control_wells].median()[metric]
+            platedata[metric+'%'] = (value - control_ratio)/control_ratio*100   
         else:
             platedata[metric] = value
-            platedata['Delta '+metric]= value - np.median(value)
+            platedata['Delta '+metric]= value - np.nanmedian(value)
+#             if any(np.isnan(value)):
+#                 warnings.warn('NaN detected in plate '+str(platenumber)+', check '+metric+' fits at index'+str(list(np.where(np.isnan(value))[0])))
 
             for num in sd_range:
-                platedata[str(num)+'SD '+metric] = (platedata['Delta '+metric].abs()>num*robust.mad(platedata['Delta '+metric]))*1
+                #added screening for null data, which breaks hit flagging
+                platedata[str(num)+'SD '+metric] = (platedata['Delta '+metric].abs()>num*robust.mad(platedata.loc[~platedata[metric].isnull(),'Delta '+metric]))*1
 
+    
+    platedata['Lifetime FC'] = (platedata['Ch1/Ch2 ratio%'].abs()>=cutoff_point(platedata['Ch1/Ch2 ratio%'].values,**kwargs))*1
+    platedata.loc[platedata['Lifetime'].isnull(),'Lifetime FC'] = 1
+    
     platedata['SI'] = spectralData.si
-    platedata['Lifetime FP'] = (platedata['Ch1/Ch2 ratio%'].abs()>=cutoff_point(platedata['Ch1/Ch2 ratio%'].values))*1
-    platedata['Spectral FP'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values))*1
+    platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values,**kwargs))*1
+    platedata.loc[platedata['SI'].isnull(),'Spectral FC'] = 1
+    
+    residual = np.sqrt(np.mean(((lifetimeData.ordinate[:,::2] - lifetimeData.lifetimesim[:,::2])**2)[lifetimeData.fit_range], axis=0))
+    
+    platedata['Residual'] = (residual > cutoff_point(residual, cutoff_limit = 100))*1
     
     return platedata

@@ -1,6 +1,28 @@
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy import optimize
+from statsmodels import robust
+
+#dependency conda install -c conda-forge matplotlib-venn
+from matplotlib_venn import venn2, venn3, venn3_circles,venn2_circles
+
+def compound_V(a, b, set_labels = ['',''], title = ''):
+    
+    fig, ax = plt.subplots(1,1,figsize=(8,6),facecolor = 'white')
+    # fig = plt.figure(figsize = (6,6),facecolor='white')
+    venn_tally = (a.shape[0],b.shape[0],np.intersect1d(a,b).shape[0])
+    vennfill = venn2(venn_tally, set_labels = set_labels,set_colors = ('blue','#F39C12'))
+    venn2_circles(venn_tally,linewidth=1.0)
+
+    for text in vennfill.set_labels:
+        text.set_fontsize(20)
+    for text in vennfill.subset_labels:
+        text.set_fontsize(14)
+    ax.set_title(title,fontsize=20,fontname='Helvetica')
+    
+    
+    return fig, ax
 
 def screen_plot(dataframe,metric='Delta Lifetime',title=None,sort=True):
 
@@ -11,13 +33,13 @@ def screen_plot(dataframe,metric='Delta Lifetime',title=None,sort=True):
     #metric = 'Delta Lifetime'
     if metric == 'Delta Lifetime':
         measure = 'Lifetime'
-        fpmeasure = 'Lifetime FP'
+        fpmeasure = 'Lifetime FC'
     elif metric == 'Delta SpectralR':
         measure = 'SpectralR'
-        fpmeasure = 'Spectral FP'
+        fpmeasure = 'Spectral FC'
     elif metric == 'Delta Moment':
         measure = 'Moment'
-        fpmeasure = 'Lifetime FP'
+        fpmeasure = 'Lifetime FC'
 
      
     styling = {0: {'s': 9, 'facecolor': c['lightblue'],'alpha': .5},

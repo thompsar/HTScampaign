@@ -92,7 +92,7 @@ class lifetime(mvmfile):
         self.ratio = ratio
         self.peak = peak
 
-    def fit(self, irf, ncomponents = 1, fit_params = None):
+    def fit(self, irf, ncomponents = 1, fit_params = None, idxs = None):
         """
         irf (mvm oject): pre-loaded IRF MVMfile object OR path to IRF
         ncomponents: number of exponentials to fit with
@@ -143,20 +143,27 @@ class lifetime(mvmfile):
             
         self.dt = np.median(np.diff(irf.abcissa))
         
-        self.fitresults = np.zeros([ncomponents*2+1,self.metadata['data_columns']]) #+1 for average intensity tau
+        #Simplifying this, there seems no reason to store avg tau with this, causes confusion since it is store
+        #later in self.lifetime
+        #self.fitresults = np.zeros([ncomponents*2+1,self.metadata['data_columns']]) #+1 for average intensity tau
+        #new version
+        self.fitresults = np.zeros([ncomponents*2,self.metadata['data_columns']])
         
         self.lifetimesim = np.zeros([self.metadata['data_rows'],self.metadata['data_columns']])
         
        
         #If 2 channel data, skip the second channel and fit channel 1 only
         #unless OFP is in the second channel, then flip
-        for i in range(0^flip_channels,self.metadata['data_columns'],self.metadata['nchannels']):
+        for i in range(0^flip_channels,self.metadata['data_columns'],self.metadata['nchannels']) if idxs is None else np.array(idxs)*self.metadata['nchannels']+0^flip_channels:
 
             #Select waveform for fitting
             
             waveform = self.ordinate[:,i]
 
             # Check to see if there is any signal
+            # If signal is too low, results in lifetime/delta lifetime of NaN
+            # Whether or not these should not be fit (they can be), should be deterimined
+            #likely a problem well, though, so NAN serves as a good way to flag these.
             if np.max(waveform[self.fit_range]) < 10:
                 continue
 
@@ -166,23 +173,42 @@ class lifetime(mvmfile):
 
             ##NEED to define initialCondtiions and bounds
             results = minimize(fit_func, initialConditions, bounds = mybounds)
-            self.fitresults[:ncomponents*2,i] = results.x # [amp1, tau1, amp2, tau2]
+            #no need for below slicing since avg tau is not stored in fitresults now 
+#             self.fitresults[:ncomponents*2,i] = results.x # [amp1, tau1, amp2, tau2]
+
+            self.fitresults[:,i] = results.x # [amp1, tau1, amp2, tau2]
             self.lifetimesim[:,i] = self.lifetime_sim(results.x)
         
-        avgtau = np.zeros(self.metadata['data_columns'])
         
-        def div0(n,d):
-            return n/d if d else 0.0
+############ Eliminating for loop below in favor of broadcasting####
         
-        for i in range(self.metadata['data_columns']):
-            amps = self.fitresults[::2,i]
-            taus = self.fitresults[1::2,i]
+#         avgtau = np.zeros(self.metadata['data_columns'])
+        
+# #         def div0(n,d):
+# #             return n/d if d else 0.0
+        
+#         for i in range(self.metadata['data_columns']):
+#             amps = self.fitresults[::2,i]
+#             taus = self.fitresults[1::2,i]
             
-            norm_coeff = np.sum(amps*taus)
-            a_normed = np.array([div0(value,norm_coeff) for value in amps*taus])
-            avgtau[i] = np.sum(a_normed*taus)
-            
-        self.fitresults[-1,:] = avgtau
+#             norm_coeff = np.sum(amps*taus)
+#             with np.errstate(divide = 'ignore',invalid = 'ignore'):
+#                 a_normed = np.array([value/norm_coeff for value in amps*taus])
+# #             a_normed = np.array([div0(value,norm_coeff) for value in amps*taus])
+#             avgtau[i] = np.sum(a_normed*taus)
+#         #no longer storing avgtau here, can be computed later
+#         #this needs to be revisited since only doing 1 component, make sure correct for multiple
+# #         self.fitresults[-1,:] = avgtau
+
+######################################################################
+        amps = self.fitresults[::2,:]
+        taus = self.fitresults[1::2,:]
+        norm_coeff = np.sum(amps*taus, axis = 0)
+        with np.errstate(divide = 'ignore',invalid = 'ignore'):
+            a_normed = amps*taus/norm_coeff
+        avgtau = np.sum(a_normed*taus, axis = 0)
+
+
         self.lifetime = avgtau[0^flip_channels::2]
         
         

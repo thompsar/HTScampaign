@@ -25,14 +25,28 @@ class spectral(mvmfile):
         
         if params == None:
             params = np.zeros(8)
-            params[0] = 500 # Sum Low:  Wavelength (nm)
-            params[1] = 800 # Sum High: Wavelength (nm)
-            params[2] = 510 # Donor Low:  Wavelength (nm)
-            params[3] = 530 # Donor High: Wavelength (nm)
-            params[4] = 560 # Acceptor Low:  Wavelength (nm) 590
-            params[5] = 590 # Acceptor High: Wavelength (nm)610
-            params[6] = 510 # SI Low:  Wavelength (nm)
-            params[7] = 540 # SI High: Wavelength (nm)
+            
+            #Determine if red-shifted pairs are being used
+            if self.abcissa[np.argmax(self.ordinate[:,0])] > 540:
+                print('Using red-shifted parameters')
+                params[0] = 550 # Sum Low:  Wavelength (nm)
+                params[1] = 800 # Sum High: Wavelength (nm)
+                params[2] = 543 # Donor Low:  Wavelength (nm)
+                params[3] = 555 # Donor High: Wavelength (nm)
+                params[4] = 576 # Acceptor Low:  Wavelength (nm) 590
+                params[5] = 596 # Acceptor High: Wavelength (nm)610
+                params[6] = 550 # SI Low:  Wavelength (nm)
+                params[7] = 580 # SI High: Wavelength (nm)
+            
+            else:
+                params[0] = 500 # Sum Low:  Wavelength (nm)
+                params[1] = 800 # Sum High: Wavelength (nm)
+                params[2] = 510 # Donor Low:  Wavelength (nm)
+                params[3] = 530 # Donor High: Wavelength (nm)
+                params[4] = 560 # Acceptor Low:  Wavelength (nm) 590
+                params[5] = 590 # Acceptor High: Wavelength (nm)610
+                params[6] = 510 # SI Low:  Wavelength (nm)
+                params[7] = 540 # SI High: Wavelength (nm)
         
         self.params = params
         
@@ -77,11 +91,14 @@ class spectral(mvmfile):
         self.intensityHi = np.sum(self.ordinate[self.high_range,:], axis = 0)
         
         #Ratio Calculation
-        self.ratio = self.intensityHi/self.intensityLo
+        with np.errstate(divide = 'ignore',invalid = 'ignore'):
+            self.ratio = self.intensityHi/self.intensityLo
+        
         
         #Moment Calculation
-        self.moment = np.sum(self.ordinate[self.fit_range,:] * self.abcissa[self.fit_range,np.newaxis],
-                             axis = 0)/np.sum(self.ordinate[self.fit_range,:],axis = 0)
+        with np.errstate(divide = 'ignore',invalid = 'ignore'):
+            self.moment = np.sum(self.ordinate[self.fit_range,:] * self.abcissa[self.fit_range,np.newaxis],
+                                 axis = 0)/np.sum(self.ordinate[self.fit_range,:],axis = 0)
         
     def si_solver(self):
         #data object,range to compute SI over,control well indicies, percentage of wells to exlude (extremes)
@@ -91,6 +108,7 @@ class spectral(mvmfile):
         experiment = self.ordinate[self.si_range,:]
         
         #Number of wells to drop from each end of extremes
+        
         si_cutoff = int(np.round(self.si_filter*len(self.ctrl_wells)))
         
         #Determine indicies of summed wells (over range of interest) to find extrema
@@ -98,17 +116,18 @@ class spectral(mvmfile):
         
         #Determine the average control spectrum over all the control wells
         if si_cutoff>0:
-            control_mean = np.mean(control_data[:,idx_sorted[si_cutoff:-si_cutoff]], axis = 1)
+            control_mean = np.nanmean(control_data[:,idx_sorted[si_cutoff:-si_cutoff]], axis = 1)
         else:
-            control_mean = np.mean(control_data, axis = 1)
+            control_mean = np.nanmean(control_data, axis = 1)
+        
+        
+        with np.errstate(divide = 'ignore',invalid = 'ignore'):
+            self.si =  1 - (np.sum(control_mean[:,np.newaxis]*experiment,axis = 0)/
+                                    np.sqrt(np.sum(experiment**2,axis = 0)*np.sum(control_mean**2)))
+        
         
     
-        self.si =  1 - (np.sum(control_mean[:,np.newaxis]*
-                                       experiment,axis = 0)/
-                                np.sqrt(np.sum(experiment**2,axis = 0)*
-                                        np.sum(control_mean**2)))
-    
-    def fit(self,basis, K = 0.05 , Q = 0.83):
+    def fit(self,basis, K = 0.05 , Q = 0.83, idxs = None):
         """
         basis: input the filename with .txt extension ('basis.txt') 
         of one of the basis sets in the src/basisSets folder. 
@@ -156,7 +175,7 @@ class spectral(mvmfile):
         #######
 
         
-        for idx in range(self.metadata['data_columns']):
+        for idx in range(self.metadata['data_columns']) if idxs is None else idxs:
     
             self.coeff[:,idx] = lsq_linear(self.basis[self.fit_range,:],
                                            self.ordinate[self.fit_range,idx],
@@ -169,7 +188,9 @@ class spectral(mvmfile):
             #Generate coeff as mole fractions
             sumfit = np.sum(self.fit[:,idx])
             sumcomp = np.sum(componentSpectra, axis = 0)
-            self.coeffnorm[:,idx] = sumcomp/sumfit*100
+            with np.errstate(divide = 'ignore',invalid = 'ignore'):
+                self.coeffnorm[:,idx] = sumcomp/sumfit*100
+            
 
 
         #Calculate Accpetor/Donor Ratio    

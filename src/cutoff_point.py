@@ -2,12 +2,12 @@ import numpy as np
 from scipy.optimize import curve_fit
 from statsmodels import robust
 
-def cutoff_point(data,kind = 'gaussian',limit = 3.5):
+def cutoff_point(data,kind = 'gaussian',cutoff_limit = 3.5):
     """
     Compute cutoff point for data
     kind: gaussian or elbow, gaussian sets threshold at limit*SD,
     elbow determines point of maximum curvature
-    limit: number of sds for threshold
+    cutoff_limit: number of sds for threshold
     """
     #Values missing data should not be checked (i.e. if there was FLTPR but not SUPR data)
     if all(np.isnan(data)):
@@ -17,10 +17,12 @@ def cutoff_point(data,kind = 'gaussian',limit = 3.5):
         return (amp/(np.sqrt(2*np.pi*sig**2)))*np.e**((-(x - mu)**2)/(2*sig**2))
     
     if kind is 'gaussian':
+        #check for nan in data and remove
+        data = data[np.isfinite(data)]
         counts,edges = np.histogram(data,bins = 'auto')
         centers = edges[:-1]+(edges[1:]-edges[0:-1])/2
         fit,__ = curve_fit(gaussian,centers,counts,p0 = [np.median(data),robust.mad(data),np.max(counts)])
-        cutoff = fit[0]+limit*np.abs(fit[1])
+        cutoff = fit[0]+cutoff_limit*np.abs(fit[1])
             
         
     elif kind is 'elbow':
