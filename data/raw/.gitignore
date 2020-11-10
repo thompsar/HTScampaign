@@ -1,0 +1,4 @@
+# Ignore
+~$filemap.xlsx
+# Except this file
+!.gitignore
