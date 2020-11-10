@@ -124,5 +124,5 @@ dmypy.json
 .pyre/
 
 #Other
-Screen_Analysis-Diversetbackup.ipynb
-Development.ipynb
+development.ipynb
+BasisConstruction.ipynb
