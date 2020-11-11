@@ -37,6 +37,9 @@ def screen_plot(dataframe,metric='Delta Lifetime',title=None,sort=True):
     elif metric == 'Delta SpectralR':
         measure = 'SpectralR'
         fpmeasure = 'Spectral FC'
+    elif metric == 'Delta Spectralr':
+        measure = 'Spectralr'
+        fpmeasure = 'Spectral FC'
     elif metric == 'Delta Moment':
         measure = 'Moment'
         fpmeasure = 'Lifetime FC'

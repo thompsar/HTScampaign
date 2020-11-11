@@ -147,11 +147,13 @@ class spectral(mvmfile):
             self.basis = np.loadtxt(os.path.join(os.getcwd(),'src','basisSets',basis))
         except:
             print('Basis set not found.\n')
-            print('Load basis sets in '+
-                  os.path.join(os.getcwd(),'src','basisSets')+'\n')
-            print('\nAvailable Basis Sets:\n')
-            print(os.listdir(os.path.join(os.getcwd(),'src','basisSets')))
-            return
+#             print('Load basis sets in '+
+#                   os.path.join(os.getcwd(),'src','basisSets')+'\n')
+#             print('\nAvailable Basis Sets:\n')
+#             print(os.listdir(os.path.join(os.getcwd(),'src','basisSets')))
+            self.fitratio = np.nan
+        
+            return self
         
         self.ncomp = len(self.basis[0,:])
         
