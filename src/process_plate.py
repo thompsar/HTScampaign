@@ -37,7 +37,7 @@ def process_plate(filesubset,control_wells,**kwargs):
     try:
         irffile = os.path.join('data','raw','irf', filesubset.IRF.values[0])
         lifetimefile = os.path.join('data','raw','lifetime',filesubset.Lifetime.values[0])
-        lifetimeData = lifetime(lifetimefile).fit(irffile)
+        lifetimeData = lifetime(lifetimefile,**kwargs).fit(irffile)
     except:
         lifetimeData = Dummy()
         lifetimeData.moment = [np.nan,np.nan]
@@ -45,7 +45,7 @@ def process_plate(filesubset,control_wells,**kwargs):
         lifetimeData.ratio = np.nan
     try:
         spectralfile = os.path.join('data','raw','spectral',filesubset.Spectral.values[0])
-        spectralData = spectral(spectralfile, plate_format = list(control_wells), si_filter = 0.25).fit(basis = basis)
+        spectralData = spectral(spectralfile, plate_format = list(control_wells), si_filter = 0.25,**kwargs).fit(basis = basis)
     except:
         spectralData = Dummy()
         spectralData.ratio = np.nan
@@ -77,11 +77,11 @@ def process_plate(filesubset,control_wells,**kwargs):
                 platedata[str(num)+'SD '+metric] = (platedata['Delta '+metric].abs()>num*robust.mad(platedata.loc[~platedata[metric].isnull(),'Delta '+metric]))*1
 
     
-    platedata['Lifetime FC'] = (platedata['Ch1/Ch2 ratio%'].abs()>=cutoff_point(platedata['Ch1/Ch2 ratio%'].values,**kwargs))*1
+    platedata['Lifetime FC'] = (platedata['Ch1/Ch2 ratio%'].abs()>=cutoff_point(platedata['Ch1/Ch2 ratio%'].values))*1
     platedata.loc[platedata['Lifetime'].isnull(),'Lifetime FC'] = 1
     
     platedata['SI'] = spectralData.si
-    platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values,**kwargs))*1
+    platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values))*1
     platedata.loc[platedata['SI'].isnull(),'Spectral FC'] = 1
     
     residual = np.sqrt(np.mean(((lifetimeData.ordinate[:,::2] - lifetimeData.lifetimesim[:,::2])**2)[lifetimeData.fit_range], axis=0))

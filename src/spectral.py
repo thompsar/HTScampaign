@@ -4,7 +4,7 @@ from src.mvmfile import mvmfile
 from scipy.optimize import lsq_linear
 
 class spectral(mvmfile):
-    def __init__(self,path,params=None, plate_format = 2, si_filter = 0.25):
+    def __init__(self,path,params=None, plate_format = 2, si_filter = 0.25,**kwargs):
         """Instantiate spectral plate
         Args:
             path (str): full path to spectral mvm
@@ -22,6 +22,8 @@ class spectral(mvmfile):
         ##process spectral MVMfile using MVMFile class
         super().__init__(path)
         assert self.type == 'Spectral', 'mvm is not a spectral file'
+        self.__dict__.update(**kwargs)
+        self.kwargs = kwargs
         
         if params == None:
             params = np.zeros(8)
@@ -200,5 +202,8 @@ class spectral(mvmfile):
         donor = np.sum(self.basis[:,0,np.newaxis]*self.coeff[0,:], axis = 0 )
         self.fitratio = np.divide(acceptor,donor, out = np.zeros_like(acceptor), where= donor!= 0)
         self.fret = (Q*self.fitratio - K)/(1 + Q*self.fitratio)
+        
+        if self.kwargs.get('save',False):
+            np.savez(os.path.join('data','processed',os.path.basename(self.path).split('.')[0]+'.npz'),abcissa = self.abcissa, ordinate =self.ordinate,fit = self.fit)
             
         return self

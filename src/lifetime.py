@@ -1,11 +1,11 @@
 import numpy as np
-
+import os
 from scipy.optimize import minimize
 from scipy.signal import lfilter
 from src.mvmfile import mvmfile
 
 class lifetime(mvmfile):
-    def __init__(self, path, params=None):
+    def __init__(self, path, params=None,**kwargs):
         """Instantiate lifetime plate
         Args:
             path (str): full path to lifetime mvm
@@ -17,6 +17,8 @@ class lifetime(mvmfile):
         ##process lifetime MVMfile using MVMFile class
         super().__init__(path)
         assert self.type == 'Lifetime', 'mvm is not a lifetime file'
+        self.__dict__.update(**kwargs)
+        self.kwargs = kwargs
         
         if params == None:
             params = np.zeros(8)
@@ -225,6 +227,9 @@ class lifetime(mvmfile):
         self.moment = self.moment[[0^flip_channels,1^flip_channels],:]
         self.intensity = self.intensity[[0^flip_channels,1^flip_channels],:]
         self.peak = self.peak[[0^flip_channels,1^flip_channels],:]
+        
+        if self.kwargs.get('save',False):
+            np.savez(os.path.join('data','processed',os.path.basename(self.path).split('.')[0]+'.npz'),abcissa = self.abcissa, ordinate =self.ordinate[:,0^flip_channels::2],fit = self.lifetimesim[:,0^flip_channels::2])
         
         return self
     
