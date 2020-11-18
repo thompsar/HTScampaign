@@ -2,4 +2,7 @@
 *
 # Except this file
 !.gitignore
-!20min_plate1_lifetime_example.mvm!20min_plate2_lifetime_example.mvm!20min_plate3_lifetime_example.mvm
+#And data files
+!20min_plate1_lifetime_example.mvm
+!20min_plate2_lifetime_example.mvm
+!20min_plate3_lifetime_example.mvm
