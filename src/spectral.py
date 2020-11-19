@@ -180,10 +180,13 @@ class spectral(mvmfile):
 
         
         for idx in range(self.metadata['data_columns']) if idxs is None else idxs:
+            
+            #don't fit if it was an empty well
+            if ~np.isnan(self.ordinate[:,idx]).all():
     
-            self.coeff[:,idx] = lsq_linear(self.basis[self.fit_range,:],
-                                           self.ordinate[self.fit_range,idx],
-                                           bounds = (lb, ub),method = 'bvls').x.round(decimals = 10)
+                self.coeff[:,idx] = lsq_linear(self.basis[self.fit_range,:],
+                                               self.ordinate[self.fit_range,idx],
+                                               bounds = (lb, ub),method = 'bvls').x.round(decimals = 10)
 
 
             componentSpectra = self.basis*self.coeff[:,idx]

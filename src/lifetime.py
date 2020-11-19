@@ -171,15 +171,16 @@ class lifetime(mvmfile):
 
             #Perform the minimization
             fit_func = lambda x: self.lifetime_fit(x,waveform)
+            
+            #don't fit if it was an empty well
+            if ~np.isnan(waveform).all():
+                ##NEED to define initialCondtiions and bounds
+                results = minimize(fit_func, initialConditions, bounds = mybounds)
+                #no need for below slicing since avg tau is not stored in fitresults now 
+    #             self.fitresults[:ncomponents*2,i] = results.x # [amp1, tau1, amp2, tau2]
 
-
-            ##NEED to define initialCondtiions and bounds
-            results = minimize(fit_func, initialConditions, bounds = mybounds)
-            #no need for below slicing since avg tau is not stored in fitresults now 
-#             self.fitresults[:ncomponents*2,i] = results.x # [amp1, tau1, amp2, tau2]
-
-            self.fitresults[:,i] = results.x # [amp1, tau1, amp2, tau2]
-            self.lifetimesim[:,i] = self.lifetime_sim(results.x)
+                self.fitresults[:,i] = results.x # [amp1, tau1, amp2, tau2]
+                self.lifetimesim[:,i] = self.lifetime_sim(results.x)
         
         
 ############ Eliminating for loop below in favor of broadcasting####

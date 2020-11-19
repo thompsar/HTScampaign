@@ -81,6 +81,16 @@ class mvmfile():
         self.abcissa = self.raw_data[self.row_offset: , 0]
         self.ordinate = self.raw_data[self.row_offset: , self.col_offset:ncols]
         
+        #check to see if dataset is a partial plate
+        if (self.metadata['Nwells'] != self.metadata['data_columns']//self.metadata['nchannels']) & ('irf' not in self.path):
+            print('Warning! Partial plate detected, padding empty wells with nan')
+            well_ids = np.array(self.raw_data[3], dtype = int)[self.col_offset:] -1
+            full_plate = np.ndarray((self.metadata['data_rows'],self.metadata['Nwells']))
+            full_plate[:] = np.nan
+            
+            full_plate[:,well_ids] = self.ordinate
+            self.ordinate = full_plate
+        
     def infer_type(self):
         filetypes = {'ThermoSpec': 'Lifetime', 'ThermaLife': 'Spectral', 'SUPRuv': 'Spectral'}
         try:
