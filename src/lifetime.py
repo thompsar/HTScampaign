@@ -30,11 +30,7 @@ class lifetime(mvmfile):
             params[5] = 50; # Lifetime Fit High: Time (ns)
             params[6] =  12; # Ch1 Offset
             params[7] = 61; # Ch2 Offset
-            
-#             if flip_channels:
-#                 params[4] = 50; # Lifetime Fit Low: Time (ns)
-#                 params[5] = 100; # Lifetime Fit High: Time (ns)
-            
+                
         self.params = params
         
        
@@ -63,13 +59,7 @@ class lifetime(mvmfile):
         flip_channels = ((self.abcissa[self.ordinate[:,0].argmax()] > 40) & (self.metadata['data_columns']<20))
         
         for idx in range(nchannels):
-#             peak[idx^flip_channels,: ] = np.max(self.ordinate[channel_ranges[idx],idx::nchannels],axis=0)
-            
-#             intensity[idx^flip_channels,:] = np.sum(self.ordinate[channel_ranges[idx],idx::nchannels],axis=0) 
-           
-#             moment[idx^flip_channels,:] = np.sum((self.ordinate[channel_ranges[idx],idx::nchannels]*
-#                                     self.abcissa[channel_ranges[idx],np.newaxis]),axis=0)/(
-#                 np.sum(self.ordinate[channel_ranges[idx],idx::nchannels],axis=0))-params[6+idx]
+
             
             peak[idx,: ] = np.max(self.ordinate[channel_ranges[idx+0^flip_channels],idx::nchannels],axis=0)
             
@@ -81,8 +71,6 @@ class lifetime(mvmfile):
            
         #if 2 channel calculate ratio
         if(nchannels == 2):
-#             ratio = np.max(self.ordinate[channel_ranges[0],0^flip_channels::2],axis=0)/\
-#             np.max(self.ordinate[channel_ranges[1],1^flip_channels::2],axis=0)
 
             #This will not be correct if Ch1/Ch2 flipped and an IRF is not loaded (which triggers flip)
             ratio = np.max(self.ordinate[channel_ranges[0],0::2],axis=0)/\
@@ -176,34 +164,10 @@ class lifetime(mvmfile):
             if ~np.isnan(waveform).all():
                 ##NEED to define initialCondtiions and bounds
                 results = minimize(fit_func, initialConditions, bounds = mybounds)
-                #no need for below slicing since avg tau is not stored in fitresults now 
-    #             self.fitresults[:ncomponents*2,i] = results.x # [amp1, tau1, amp2, tau2]
-
+            
                 self.fitresults[:,i] = results.x # [amp1, tau1, amp2, tau2]
                 self.lifetimesim[:,i] = self.lifetime_sim(results.x)
         
-        
-############ Eliminating for loop below in favor of broadcasting####
-        
-#         avgtau = np.zeros(self.metadata['data_columns'])
-        
-# #         def div0(n,d):
-# #             return n/d if d else 0.0
-        
-#         for i in range(self.metadata['data_columns']):
-#             amps = self.fitresults[::2,i]
-#             taus = self.fitresults[1::2,i]
-            
-#             norm_coeff = np.sum(amps*taus)
-#             with np.errstate(divide = 'ignore',invalid = 'ignore'):
-#                 a_normed = np.array([value/norm_coeff for value in amps*taus])
-# #             a_normed = np.array([div0(value,norm_coeff) for value in amps*taus])
-#             avgtau[i] = np.sum(a_normed*taus)
-#         #no longer storing avgtau here, can be computed later
-#         #this needs to be revisited since only doing 1 component, make sure correct for multiple
-# #         self.fitresults[-1,:] = avgtau
-
-######################################################################
         amps = self.fitresults[::2,:]
         taus = self.fitresults[1::2,:]
         norm_coeff = np.sum(amps*taus, axis = 0)
@@ -211,26 +175,33 @@ class lifetime(mvmfile):
             a_normed = amps*taus/norm_coeff
         avgtau = np.sum(a_normed*taus, axis = 0)
 
-
-        self.lifetime = avgtau[0^flip_channels::2]
+        #added nchannels below due to errors for 1 channel only data, need a thorough check this is solved and should also 
+        #probably simplify this so its not an issue
+        #i.e. dont bother fitting second channel at all!
+        self.lifetime = avgtau[0^flip_channels::self.metadata['nchannels']]
         
         
         ##Moment Adjustment
         #Subtract the moment of the irf from the raw moment
-        #HI you probably have an issue here for 1 channel data!! Does that happen?
-        #anyway, see legacy code.
-        #self.moment[0,:] = self.moment[0,:] - np.median(irf.moment)
+        #HI had an issue here for 1 channel data, might persist in some cases!!
+        #need to reevaluate how channel flipping is handled, simplify storage of fit.
+        #i.e. why bother storing moment and lifetime data for channel 2 anyway.
+
         
         #only subtract irf moment from appropriate channel, other channel has already been adjusted by params
         self.moment[0^flip_channels,:] = self.raw_moment[0^flip_channels,:] - np.median(irf.raw_moment) # to handle OFP data
         
         #flip all metrics so the "primary channel" is the first in the array
-        self.moment = self.moment[[0^flip_channels,1^flip_channels],:]
-        self.intensity = self.intensity[[0^flip_channels,1^flip_channels],:]
-        self.peak = self.peak[[0^flip_channels,1^flip_channels],:]
+        if self.metadata['nchannels'] == 2:
+            self.moment = self.moment[[0^flip_channels,1^flip_channels],:]
+            self.intensity = self.intensity[[0^flip_channels,1^flip_channels],:]
+            self.peak = self.peak[[0^flip_channels,1^flip_channels],:]
         
         if self.kwargs.get('save',False):
-            np.savez(os.path.join('data','processed',os.path.basename(self.path).split('.')[0]+'.npz'),abcissa = self.abcissa, ordinate =self.ordinate[:,0^flip_channels::2],fit = self.lifetimesim[:,0^flip_channels::2])
+            np.savez(os.path.join('data','processed',os.path.basename(self.path).split('.')[0]+'.npz'), 
+                     abcissa = self.abcissa, 
+                     ordinate =self.ordinate[:,0^flip_channels::self.metadata['nchannels']],
+                     fit = self.lifetimesim[:,0^flip_channels::self.metadata['nchannels']])
         
         return self
     

@@ -30,7 +30,7 @@ class spectral(mvmfile):
             
             #Determine if red-shifted pairs are being used
             if self.abcissa[np.argmax(self.ordinate[:,0])] > 540:
-                print('Using red-shifted parameters')
+#                 print('Using red-shifted parameters')
                 params[0] = 550 # Sum Low:  Wavelength (nm)
                 params[1] = 800 # Sum High: Wavelength (nm)
                 params[2] = 543 # Donor Low:  Wavelength (nm)

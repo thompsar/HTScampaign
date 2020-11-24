@@ -65,7 +65,8 @@ def process_plate(filesubset,control_wells,**kwargs):
         if metric == 'Ch1/Ch2 ratio':
             platedata[metric] = value
             control_ratio = platedata.iloc[control_wells].median()[metric]
-            platedata[metric+'%'] = (value - control_ratio)/control_ratio*100   
+            with np.errstate(divide = 'ignore',invalid = 'ignore'):
+                platedata[metric+'%'] = (value - control_ratio)/control_ratio*100   
         else:
             platedata[metric] = value
             platedata['Delta '+metric]= value - np.nanmedian(value)
@@ -84,7 +85,7 @@ def process_plate(filesubset,control_wells,**kwargs):
     platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values))*1
     platedata.loc[platedata['SI'].isnull(),'Spectral FC'] = 1
     
-    residual = np.sqrt(np.mean(((lifetimeData.ordinate[:,::2] - lifetimeData.lifetimesim[:,::2])**2)[lifetimeData.fit_range], axis=0))
+    residual = np.sqrt(np.mean(((lifetimeData.ordinate[:,::lifetimeData.metadata['nchannels']] - lifetimeData.lifetimesim[:,::lifetimeData.metadata['nchannels']])**2)[lifetimeData.fit_range], axis=0))
     
     platedata['Residual'] = (residual > cutoff_point(residual, cutoff_limit = 100))*1
     
