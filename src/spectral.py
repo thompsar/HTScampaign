@@ -31,13 +31,23 @@ class spectral(mvmfile):
             #Determine if red-shifted pairs are being used
             if self.abcissa[np.argmax(self.ordinate[:,0])] > 540:
 #                 print('Using red-shifted parameters')
+#                 params[0] = 550 # Sum Low:  Wavelength (nm)
+#                 params[1] = 800 # Sum High: Wavelength (nm)
+#                 params[2] = 543 # Donor Low:  Wavelength (nm)
+#                 params[3] = 555 # Donor High: Wavelength (nm)
+#                 params[4] = 576 # Acceptor Low:  Wavelength (nm) 590
+#                 params[5] = 596 # Acceptor High: Wavelength (nm)610
+#                 params[6] = 550 # SI Low:  Wavelength (nm) #rising edge of the OFP spectrum to avoid acceptor
+#                 params[7] = 580 # SI High: Wavelength (nm)
+                
+                #trying new parameters
                 params[0] = 550 # Sum Low:  Wavelength (nm)
                 params[1] = 800 # Sum High: Wavelength (nm)
-                params[2] = 543 # Donor Low:  Wavelength (nm)
-                params[3] = 555 # Donor High: Wavelength (nm)
-                params[4] = 576 # Acceptor Low:  Wavelength (nm) 590
-                params[5] = 596 # Acceptor High: Wavelength (nm)610
-                params[6] = 550 # SI Low:  Wavelength (nm)
+                params[2] = 545 # Donor Low:  Wavelength (nm)
+                params[3] = 565 # Donor High: Wavelength (nm)
+                params[4] = 700 # Acceptor Low:  Wavelength (nm) 590
+                params[5] = 720 # Acceptor High: Wavelength (nm)610
+                params[6] = 550 # SI Low:  Wavelength (nm) #rising edge of the OFP spectrum to avoid acceptor
                 params[7] = 580 # SI High: Wavelength (nm)
             
             else:

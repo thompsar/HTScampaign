@@ -85,8 +85,21 @@ def process_plate(filesubset,control_wells,**kwargs):
     platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values))*1
     platedata.loc[platedata['SI'].isnull(),'Spectral FC'] = 1
     
-    residual = np.sqrt(np.mean(((lifetimeData.ordinate[:,::lifetimeData.metadata['nchannels']] - lifetimeData.lifetimesim[:,::lifetimeData.metadata['nchannels']])**2)[lifetimeData.fit_range], axis=0))
+    #create residual flag
+    flip_channels = lifetimeData.abcissa[lifetimeData.irf.argmax()] > 40
     
-    platedata['Residual'] = (residual > cutoff_point(residual, cutoff_limit = 100))*1
+    np.seterr(divide='ignore', invalid='ignore')
+    data = lifetimeData.ordinate[:,0^flip_channels::lifetimeData.metadata['nchannels']]
+    data = data/np.trapz(data,axis = 0)
+    
+    fit = lifetimeData.lifetimesim[:,0^flip_channels::lifetimeData.metadata['nchannels']]
+    fit = fit/np.trapz(fit,axis = 0)
+    
+    residual = np.sqrt(np.mean(((data - fit)**2)[lifetimeData.fit_range], axis=0))
+    residual[~np.isfinite(residual)] = 1 #if the fit failed, there will be some occurances of nan due to normalization
+    
+#     platedata['Residual'] = (residual > cutoff_point(residual, cutoff_limit = 5))*1
+    platedata['rmsd'] = residual
+    platedata['Residual'] = (residual > cutoff_point(residual, cutoff_limit = 7))*1
     
     return platedata
