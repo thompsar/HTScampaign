@@ -10,10 +10,9 @@ from matplotlib_venn import venn2, venn3, venn3_circles,venn2_circles
 def compound_V(a, b, set_labels = ['',''], title = ''):
     
     fig, ax = plt.subplots(1,1,figsize=(8,6),facecolor = 'white')
-    # fig = plt.figure(figsize = (6,6),facecolor='white')
-    venn_tally = (a.shape[0],b.shape[0],np.intersect1d(a,b).shape[0])
-    vennfill = venn2(venn_tally, set_labels = set_labels,set_colors = ('blue','#F39C12'))
-    venn2_circles(venn_tally,linewidth=1.0)
+    venn_sets = [set(a),set(b)]
+    vennfill = venn2(venn_sets, set_labels = set_labels,set_colors = ('blue','#F39C12'))
+    venn2_circles(venn_sets,linewidth=1.0)
 
     for text in vennfill.set_labels:
         text.set_fontsize(20)
