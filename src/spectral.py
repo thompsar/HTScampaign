@@ -88,6 +88,10 @@ class spectral(mvmfile):
             self.ctrl_wells = plate_format
         else:
             raise TypeError('plate_format not of correct type (int or list)')
+            
+        #Normalization of data
+
+        self.ordinate = self.ordinate/np.trapz(self.ordinate,axis = 0)
         
         
         self.si_solver() 
