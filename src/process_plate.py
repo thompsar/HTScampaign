@@ -20,45 +20,29 @@ def process_plate(filesubset,control_wells,**kwargs):
     
     for item in iterables:
         platedata[item] = filesubset[item].values[0]
-    
-    #Need to make this generalized for multiple options!!
-    
-#     construct = filesubset.Construct.values[0]
-#     excitation = filesubset.Excitation.values[0]
-#     time = filesubset.Time.values[0]
-    
-    
-#     platedata['Construct'] = construct
-#     platedata['Time'] = time
-#     platedata['Excitation'] = excitation
-    
-    class Dummy(object): pass
             
+    metrics = {}
     try:
         irffile = os.path.join('data','raw','irf', filesubset.IRF.values[0])
         lifetimefile = os.path.join('data','raw','lifetime',filesubset.Lifetime.values[0])
         lifetimeData = lifetime(lifetimefile,**kwargs).fit(irffile)
+        
+        metrics.update({'Moment': lifetimeData.moment[0],
+                        'Lifetime': lifetimeData.lifetime,
+                        'Ch1/Ch2 ratio': lifetimeData.ratio})
     except:
-        lifetimeData = Dummy()
-        lifetimeData.moment = [np.nan,np.nan]
-        lifetimeData.lifetime = np.nan
-        lifetimeData.ratio = np.nan
+        pass
+
     try:
         spectralfile = os.path.join('data','raw','spectral',filesubset.Spectral.values[0])
         spectralData = spectral(spectralfile, plate_format = list(control_wells), si_filter = 0.25,**kwargs).fit(basis = basis)
+        
+        metrics.update({'Spectralr': spectralData.ratio,
+                        'SpectralR': spectralData.fitratio})
     except:
-        spectralData = Dummy()
-        spectralData.ratio = np.nan
-        spectralData.fitratio = np.nan
-        spectralData.si = np.nan
-                
+        pass
 
     sd_range = [3,4,5,7]
-    metrics = {'Moment': lifetimeData.moment[0],
-               'Lifetime': lifetimeData.lifetime,
-               'Ch1/Ch2 ratio': lifetimeData.ratio,
-               'Spectralr': spectralData.ratio,
-               'SpectralR': spectralData.fitratio}
 
     for metric,value in metrics.items():
 
@@ -70,36 +54,37 @@ def process_plate(filesubset,control_wells,**kwargs):
         else:
             platedata[metric] = value
             platedata['Delta '+metric]= value - np.nanmedian(value)
-#             if any(np.isnan(value)):
-#                 warnings.warn('NaN detected in plate '+str(platenumber)+', check '+metric+' fits at index'+str(list(np.where(np.isnan(value))[0])))
 
             for num in sd_range:
                 #added screening for null data, which breaks hit flagging
                 platedata[str(num)+'SD '+metric] = (platedata['Delta '+metric].abs()>num*robust.mad(platedata.loc[~platedata[metric].isnull(),'Delta '+metric]))*1
 
+    if 'Lifetime' in metrics:
+        platedata['Lifetime FC'] = (platedata['Ch1/Ch2 ratio%'].abs()>=cutoff_point(platedata['Ch1/Ch2 ratio%'].values))*1
+        platedata.loc[platedata['Lifetime'].isnull(),'Lifetime FC'] = 1
+
+
+
+        #create residual flag
+        flip_channels = lifetimeData.abcissa[lifetimeData.irf.argmax()] > 40
+
+        np.seterr(divide='ignore', invalid='ignore')
+        data = lifetimeData.ordinate[:,0^flip_channels::lifetimeData.metadata['nchannels']]
+        data = data/np.trapz(data,axis = 0)
+
+        fit = lifetimeData.lifetimesim[:,0^flip_channels::lifetimeData.metadata['nchannels']]
+        fit = fit/np.trapz(fit,axis = 0)
+
+        residual = np.sqrt(np.mean(((data - fit)**2)[lifetimeData.fit_range], axis=0))
+        residual[~np.isfinite(residual)] = 1 #if the fit failed, there will be some occurances of nan due to normalization
+
+        platedata['rmsd'] = residual
+        platedata['Residual'] = (residual > cutoff_point(residual, cutoff_limit = 7))*1
     
-    platedata['Lifetime FC'] = (platedata['Ch1/Ch2 ratio%'].abs()>=cutoff_point(platedata['Ch1/Ch2 ratio%'].values))*1
-    platedata.loc[platedata['Lifetime'].isnull(),'Lifetime FC'] = 1
+    if 'Spectralr' in metrics:
     
-    platedata['SI'] = spectralData.si
-    platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values))*1
-    platedata.loc[platedata['SI'].isnull(),'Spectral FC'] = 1
-    
-    #create residual flag
-    flip_channels = lifetimeData.abcissa[lifetimeData.irf.argmax()] > 40
-    
-    np.seterr(divide='ignore', invalid='ignore')
-    data = lifetimeData.ordinate[:,0^flip_channels::lifetimeData.metadata['nchannels']]
-    data = data/np.trapz(data,axis = 0)
-    
-    fit = lifetimeData.lifetimesim[:,0^flip_channels::lifetimeData.metadata['nchannels']]
-    fit = fit/np.trapz(fit,axis = 0)
-    
-    residual = np.sqrt(np.mean(((data - fit)**2)[lifetimeData.fit_range], axis=0))
-    residual[~np.isfinite(residual)] = 1 #if the fit failed, there will be some occurances of nan due to normalization
-    
-#     platedata['Residual'] = (residual > cutoff_point(residual, cutoff_limit = 5))*1
-    platedata['rmsd'] = residual
-    platedata['Residual'] = (residual > cutoff_point(residual, cutoff_limit = 7))*1
+        platedata['SI'] = spectralData.si
+        platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values))*1
+        platedata.loc[platedata['SI'].isnull(),'Spectral FC'] = 1
     
     return platedata
