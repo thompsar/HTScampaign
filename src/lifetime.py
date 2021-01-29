@@ -201,7 +201,8 @@ class lifetime(mvmfile):
             np.savez(os.path.join('data','processed',os.path.basename(self.path).split('.')[0]+'.npz'), 
                      abcissa = self.abcissa, 
                      ordinate =self.ordinate[:,0^flip_channels::self.metadata['nchannels']],
-                     fit = self.lifetimesim[:,0^flip_channels::self.metadata['nchannels']])
+                     fit = self.lifetimesim[:,0^flip_channels::self.metadata['nchannels']], 
+                     fit_range = self.abcissa[self.fit_range][[0,-1]])
         
         return self
     

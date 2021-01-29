@@ -3,6 +3,7 @@ import numpy as np
 import pandas as pd
 from scipy import optimize
 from statsmodels import robust
+import os
 
 #dependency conda install -c conda-forge matplotlib-venn
 from matplotlib_venn import venn2, venn3, venn3_circles,venn2_circles
@@ -22,6 +23,43 @@ def compound_V(a, b, set_labels = ['',''], title = ''):
     
     
     return fig, ax
+
+def inspector(location,files,screen):
+    iterables = files.columns[~files.columns.isin(['IRF','Lifetime','Spectral','Basis','Notes'])].values
+    fileloc = (files[list(iterables)] == (screen.loc[location,list(iterables)])).all(axis = 1).idxmax()
+    index = screen.loc[location,'index']
+    lt_file = files.loc[fileloc,'Lifetime'].split('.')[0]
+    lt_file = os.path.join('data','processed',lt_file+'.npz')
+    spec_file = files.loc[fileloc,'Spectral'].split('.')[0]
+    spec_file = os.path.join('data','processed',spec_file+'.npz')
+    paths = [lt_file,spec_file]
+    exists = np.where([os.path.exists(path) for path in paths])[0]
+    xlabels = ['Delta Lifetime (ns)', 'Wavelength (nm)']
+    titles = ['Lifetime Fit', 'Spectral Fit']
+    offset= [[0,0],[-40,-100]]
+    if len(exists) == 2:
+        fig, axs = plt.subplots(1,2,figsize=(16,8))
+        for i,path in enumerate(paths):
+            data = np.load(path)
+            axs[i].plot(data['abcissa'],data['ordinate'][:,index],label = 'Data')
+            axs[i].plot(data['abcissa'],data['fit'][:,index], label = 'Fit')
+            axs[i].set_xlim(*(data['fit_range']+offset[i]))
+            axs[i].tick_params(axis='both', which='major', labelsize=14)
+            axs[i].set_xlabel(xlabels[i],fontsize=20,fontname='Helvetica')
+            axs[i].legend(prop={'size': 14,'family': 'Helvetica'})
+            axs[i].set_title(titles[i],fontsize=20,fontname='Helvetica')
+
+    else:
+        data = np.load(paths[exists[0]])
+        offset = offset[exists[0]]
+        fig, axs = plt.subplots(1,1,figsize=(8,8))
+        axs.plot(data['abcissa'],data['ordinate'][:,index], label = 'Data')
+        axs.plot(data['abcissa'],data['fit'][:,index], label = 'Fit')
+        axs.set_xlim(*(data['fit_range']+offset))
+        axs.tick_params(axis='both', which='major', labelsize=14)
+        axs.set_xlabel(xlabels[exists[0]],fontsize=20,fontname='Helvetica')
+        axs.legend(prop={'size': 14,'family': 'Helvetica'})
+        axs.set_title(titles[exists[0]],fontsize=20,fontname='Helvetica')
 
 def screen_plot(dataframe,metric='Delta Lifetime',title=None,sort=True):
 

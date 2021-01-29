@@ -221,6 +221,10 @@ class spectral(mvmfile):
         self.fret = (Q*self.fitratio - K)/(1 + Q*self.fitratio)
         
         if self.kwargs.get('save',False):
-            np.savez(os.path.join('data','processed',os.path.basename(self.path).split('.')[0]+'.npz'),abcissa = self.abcissa, ordinate =self.ordinate,fit = self.fit)
+            np.savez(os.path.join('data','processed',os.path.basename(self.path).split('.')[0]+'.npz'),
+                     abcissa = self.abcissa, 
+                     ordinate =self.ordinate,
+                     fit = self.fit,
+                     fit_range = self.abcissa[self.fit_range][[0,-1]])
             
         return self
