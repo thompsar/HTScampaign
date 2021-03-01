@@ -16,7 +16,7 @@ def cutoff_point(data,kind = 'gaussian',cutoff_limit = 3.5):
     def gaussian(x,mu,sig,amp):
         return (amp/(np.sqrt(2*np.pi*sig**2)))*np.e**((-(x - mu)**2)/(2*sig**2))
     
-    if kind is 'gaussian':
+    if kind == 'gaussian':
         #check for nan in data and remove
         data = data[np.isfinite(data)]
         counts,edges = np.histogram(data,bins = 'auto')
@@ -25,7 +25,7 @@ def cutoff_point(data,kind = 'gaussian',cutoff_limit = 3.5):
         cutoff = fit[0]+cutoff_limit*np.abs(fit[1])
             
         
-    elif kind is 'elbow':
+    elif kind == 'elbow':
         cutoffcurve = np.sort(np.abs(data))
         nPoints = len(cutoffcurve)
         allCoord = np.array([range(nPoints), cutoffcurve]).T #xy coords for the curve of interest

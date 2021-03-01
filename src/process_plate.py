@@ -26,6 +26,7 @@ def process_plate(filesubset,control_wells,**kwargs):
         irffile = os.path.join('data','raw','irf', filesubset.IRF.values[0])
         lifetimefile = os.path.join('data','raw','lifetime',filesubset.Lifetime.values[0])
         lifetimeData = lifetime(lifetimefile,**kwargs).fit(irffile)
+        platedata['Peak'] = lifetimeData.peak[0]
         
         metrics.update({'Moment': lifetimeData.moment[0],
                         'Lifetime': lifetimeData.lifetime,
