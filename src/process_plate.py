@@ -80,7 +80,9 @@ def process_plate(filesubset,control_wells,**kwargs):
         residual[~np.isfinite(residual)] = 1 #if the fit failed, there will be some occurances of nan due to normalization
 
         platedata['rmsd'] = residual
-        platedata['Residual'] = (residual > cutoff_point(residual, cutoff_limit = 7))*1
+        nrmsd = (residual - np.median(residual))/np.median(residual)
+        platedata['nRMSD'] = nrmsd
+        platedata['Residual'] = (nrmsd > cutoff_point(nrmsd, cutoff_limit = 7))*1
     
     if 'Spectralr' in metrics:
     

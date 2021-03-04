@@ -24,6 +24,20 @@ def compound_V(a, b, set_labels = ['',''], title = ''):
     
     return fig, ax
 
+import re
+
+def justify(series_string):
+    max_len = 20
+    lines = series_string.split('\n')
+    lengths = np.array([len(re.sub(r'\s{2,}','',line)) for line in lines ])
+    if any(lengths>max_len):
+        for val in np.argwhere(lengths>max_len)[0]:
+            offender = lines[val]
+            lines[val] = offender[:max_len-len(re.sub(r'\s{2,}','',offender))] + '...'
+            lengths[val] = max_len+3
+    spaces = lengths.max()+4-lengths
+    return '\n'.join([re.sub(r'\s{2,}',' '*spaces[i],line) for i,line in enumerate(lines)])
+
 def inspector(location,files,screen):
     iterables = files.columns[~files.columns.isin(['IRF','Lifetime','Spectral','Basis','Notes'])].values
     fileloc = (files[list(iterables)] == (screen.loc[location,list(iterables)])).all(axis = 1).idxmax()
@@ -36,6 +50,8 @@ def inspector(location,files,screen):
     exists = np.where([os.path.exists(path) for path in paths])[0]
     xlabels = ['Delta Lifetime (ns)', 'Wavelength (nm)']
     titles = ['Lifetime Fit', 'Spectral Fit']
+    tables = [['Compound','Construct','Delta Lifetime','3SD Lifetime','4SD Lifetime','5SD Lifetime','Lifetime FC','nRMSD','Residual'],
+              ['Compound','Construct','Delta SpectralR','3SD SpectralR','4SD SpectralR','5SD SpectralR','Spectral FC']]
     offset= [[0,0],[-40,-100]]
     if len(exists) == 2:
         fig, axs = plt.subplots(1,2,figsize=(16,8))
@@ -48,6 +64,13 @@ def inspector(location,files,screen):
             axs[i].set_xlabel(xlabels[i],fontsize=20,fontname='Helvetica')
             axs[i].legend(prop={'size': 14,'family': 'Helvetica'})
             axs[i].set_title(titles[i],fontsize=20,fontname='Helvetica')
+               
+            my_string = screen.loc[location,tables[i]].to_string(float_format=lambda x: "{:.3f}".format(x))
+            my_string = justify(my_string)
+            axs[i].text(.62,.12,my_string,transform=axs[i].transAxes,ha = 'left', linespacing = 1.4, fontdict = {'family' : 'monospace'}, bbox=dict(boxstyle="square,pad=0.5", fc ='white',ec="k", lw=.1))
+
+
+
 
     else:
         data = np.load(paths[exists[0]])
@@ -60,6 +83,86 @@ def inspector(location,files,screen):
         axs.set_xlabel(xlabels[exists[0]],fontsize=20,fontname='Helvetica')
         axs.legend(prop={'size': 14,'family': 'Helvetica'})
         axs.set_title(titles[exists[0]],fontsize=20,fontname='Helvetica')
+        
+        my_string = screen.loc[location,tables[exists[0]]].to_string(float_format=lambda x: "{:.3f}".format(x))
+        my_string = justify(my_string)
+        axs.text(.62,.12,my_string,transform=axs.transAxes,ha = 'left', linespacing = 1.4, fontdict = {'family' : 'monospace'}, bbox=dict(boxstyle="square,pad=0.5", fc ='white',ec="k", lw=.1))
+
+def quad_plot(df,hit_sd = 3,metric = 'Lifetime',flagging = 'Ch1/Ch2', xlim = [-1,1], ylim = [0,.002*1.1], title = ''):
+    cutoff = df[df.Residual == 0]['Delta RMSD'].max()
+
+    total_exclude = df[df.Residual == 1].Compound.shape[0]
+    
+    hit_sd = str(hit_sd)
+    flag = {'Ch1/Ch2': 'Lifetime', 'SI': 'Spectral'}
+    flag = flag[flagging]
+    
+    
+    ul = df[(df[hit_sd + 'SD '+ metric]==1) & (df[flag + ' FC'] !=1)]
+    ur = df[(df[hit_sd + 'SD '+ metric]==1) & (df[flag + ' FC'] ==1)]
+    ll = df[(df[hit_sd + 'SD '+ metric]!=1) & (df[flag + ' FC'] !=1)]
+    lr = df[(df[hit_sd + 'SD '+ metric]!=1) & (df[flag + ' FC'] ==1)]
+    
+    subsets = [[ul,ur],[ll,lr]]
+    labels = [['+ Hit, - Flagged','+ Hit, + Flagged'],['- Hit, - Flagged','- Hit, + Flagged']]
+    
+    def subset(i,j,res):
+        frame = subsets[i][j]
+        return frame[frame.Residual == res]
+    
+    cmap = plt.get_cmap("tab20")
+    zone_colors = cmap([0,6,2,3])
+    
+    fig, axs = plt.subplots(2,4,figsize=(30,10),sharex=False,sharey=True) 
+
+    for (i,j),ax in np.ndenumerate(axs[:,:-2]):
+        
+        exclude = subset(i,j,1)
+        keep = subset(i,j,0)
+        
+        ax.plot(exclude['Delta Lifetime'],exclude['Delta RMSD'], 'o', color = zone_colors.reshape(2,2,4)[i][j], alpha = 0.6)
+        ax.plot(keep['Delta Lifetime'],keep['Delta RMSD'], 'o',color = 'gray', alpha = 0.6)
+        ax.set_xlim(*xlim)
+        
+        ax.set_ylim(*ylim)
+        ax.axhline(cutoff, linestyle='--', color='k', lw =.7) # horizontal lines
+
+        ax.text(0.95,0.95, labels[i][j], ha="right", va="top",transform=ax.transAxes,fontsize=20,fontname='Helvetica')
+        ax.text(0.05,0.95, 'n = ' + str(subset(i,j,1).Compound.shape[0]), ha="left", va="top",transform=ax.transAxes,fontsize=24,fontname='Helvetica', color = zone_colors.reshape(2,2,4)[i][j])
+        ax.text(0.05,0.12, 'n = ' + str(subset(i,j,0).Compound.shape[0]), ha="left", va="top",transform=ax.transAxes,fontsize=24,fontname='Helvetica', color = 'gray')
+        ax.tick_params(axis='both', which='major', labelsize=20)
+        ax.set_ylabel('',fontsize = 24, fontname = 'Helvetica')
+        ax.set_xlabel('',fontsize = 24, fontname = 'Helvetica')
+    
+    
+    
+    plt.setp(axs[-1, :], xlabel='Delta Lifetime (ns)')
+    plt.setp(axs[:, 0], ylabel='RMSD')
+    fig.suptitle(title,fontsize=30, x = 0.29, y = .92, fontname = 'Helvetica')
+
+    
+    for (i,j),ax in np.ndenumerate(axs[:,-2:]):
+        ax.axis('off')
+    
+    gs = axs[0, 2].get_gridspec()
+    
+    ax1 = fig.add_subplot(gs[:,2:])
+    
+    sizes = np.array([np.round(subset(i,j,1).Compound.shape[0]/total_exclude*100) for i in range(2) for j in range(2) ])
+    mask = np.where(sizes !=0)[0] #only draw pie chart slices that have values
+    sizes = sizes[mask]
+    pie_labels = np.array([labels[i][j] for i in range(2) for j in range(2) ])[mask]
+    
+    explode = np.array([0.1, 0.01, 0.01, 0.01])[mask]
+
+
+    ax1.pie(sizes, explode=explode, labels=pie_labels, autopct='%d%%',
+            shadow=False, startangle=220, frame = False,colors = zone_colors[mask], textprops={'fontsize': 20})
+    ax1.axis('equal')  # Equal aspect ratio ensures that pie is drawn as a circle.
+    for patch in ax1.patches:
+        patch.set_alpha(0.6)
+    
+    return fig
 
 def screen_plot(dataframe,metric='Delta Lifetime',title=None,sort=True):
 
@@ -118,48 +221,61 @@ def screen_plot(dataframe,metric='Delta Lifetime',title=None,sort=True):
     return fig,ax
 
 
-def histo_plot(dataset,threshold = .0025, determine = False):
+def histo_plot(dataset, xlabel ='', threshold = 3.5, show_cutoff =True):
     
     def gaussian(x,mu,sig,amp):
         return (amp/(np.sqrt(2*np.pi*sig**2)))*np.e**((-(x - mu)**2)/(2*sig**2))
     
 
-    fig = plt.figure()
+    fig, ax = plt.subplots(1,1,figsize=(8,6))
     counts,edges = np.histogram(dataset,bins = 'auto')
     centers = edges[:-1]+(edges[1:]-edges[0:-1])/2
 
     line = np.linspace(0,np.max(counts))
-    plt.scatter(centers,counts,marker ='.',color = 'r')
+    ax.scatter(centers,counts,marker ='.',color = 'r')
     
     if all(centers>0):
 
-        cutoff = np.abs((centers-threshold)).argmin()
-        fit,__ = optimize.curve_fit(gaussian,centers,counts,p0 = [np.median(dataset),robust.mad(dataset),np.max(counts)])
-        if determine:
-            threshold = fit[0]+3.5*np.abs(fit[1])
+        try:
+            fit,__ = optimize.curve_fit(gaussian,centers,counts,p0 = [np.median(dataset),robust.mad(dataset),np.max(counts)])
+        except RuntimeError:
+            folded_centers = np.append(centers,(centers-centers[-1])[::-1][:-1])
+            folded_counts = np.append(counts,counts[1:])
+            fit,__ = optimize.curve_fit(gaussian,
+                                        folded_centers,
+                                        folded_counts,
+                                        p0 = [np.median(dataset),robust.mad(dataset),np.max(counts)])
+            
+            if np.argmax(centers) != 0:
+                print('Warning! Folding dataset to determine threshold may be innapropriate here!')
+            
+           
+        cutoff = fit[0]+threshold*np.abs(fit[1])
 
-            cutoff = np.abs((centers-threshold)).argmin()
-        plt.plot(centers,gaussian(centers,*fit))
-        plt.plot([centers[cutoff]]*len(line),line)
-        plt.xlim(0,threshold*1.5)
+        cutoff_pt = np.abs((centers-cutoff)).argmin()
+        ax.plot(centers,gaussian(centers,*fit))
+        if show_cutoff:
+            ax.plot([centers[cutoff_pt]]*len(line),line)
+        ax.set_xlim(0,cutoff*1.5)
         
     else:
-        cutoff2 = np.abs((centers-threshold)).argmin()
-        cutoff1 = np.abs((centers+threshold)).argmin()
-        fit,__ = optimize.curve_fit(gaussian,centers,counts,p0 = [np.median(dataset),robust.mad(dataset),np.max(counts)])
-        if determine:
-            threshold = fit[0]+3.5*np.abs(fit[1])
-            cutoff2 = np.abs((centers-threshold)).argmin()
-            cutoff1 = np.abs((centers+threshold)).argmin()
+        
+        fit,__ = optimize.curve_fit(gaussian,centers,counts,p0 = [np.round(np.median(dataset)),robust.mad(dataset),np.max(counts)])
+        
+        cutoff = fit[0]+threshold*np.abs(fit[1])
+        cutoff_pt2 = np.abs((centers-cutoff)).argmin()
+        cutoff_pt1 = np.abs((centers+cutoff)).argmin()
             
-        plt.plot(centers,gaussian(centers,*fit))
-        plt.plot([centers[cutoff1]]*len(line),line,marker='|',color='orange')
-        plt.plot([centers[cutoff2]]*len(line),line,marker='|',color='orange')
-        plt.xlim(-threshold*1.5,threshold*1.5)
-
-
-   
-    return threshold, fig
+        ax.plot(centers,gaussian(centers,*fit))
+        if show_cutoff:
+            ax.plot([centers[cutoff_pt1]]*len(line),line,marker='|',color='orange')
+            ax.plot([centers[cutoff_pt2]]*len(line),line,marker='|',color='orange')
+        ax.set_xlim(-cutoff*1.5,cutoff*1.5)
+    ax.set_xlabel(xlabel,fontsize=20,fontname='Helvetica')
+    ax.set_ylabel('Counts',fontsize=20,fontname='Helvetica')
+    ax.tick_params(axis='both', which='major', labelsize=14)
+    
+    return fig,ax, cutoff
 
 
 def ranges(nums):

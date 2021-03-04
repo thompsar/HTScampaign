@@ -21,7 +21,18 @@ def cutoff_point(data,kind = 'gaussian',cutoff_limit = 3.5):
         data = data[np.isfinite(data)]
         counts,edges = np.histogram(data,bins = 'auto')
         centers = edges[:-1]+(edges[1:]-edges[0:-1])/2
-        fit,__ = curve_fit(gaussian,centers,counts,p0 = [np.median(data),robust.mad(data),np.max(counts)])
+        try:
+            fit,__ = curve_fit(gaussian,centers,counts,p0 = [np.median(data),robust.mad(data),np.max(counts)])
+        except RuntimeError:
+            folded_centers = np.append(centers,(centers-centers[-1])[::-1][:-1])
+            folded_counts = np.append(counts,counts[1:])
+            fit,__ = optimize.curve_fit(gaussian,
+                                        folded_centers,
+                                        folded_counts,
+                                        p0 = [np.median(dataset),robust.mad(dataset),np.max(counts)])
+            
+            if np.argmax(centers) != 0:
+                print('Warning! Folding dataset to determine threshold may be innapropriate here!')
         cutoff = fit[0]+cutoff_limit*np.abs(fit[1])
             
         
