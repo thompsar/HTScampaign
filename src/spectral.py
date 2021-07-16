@@ -90,8 +90,10 @@ class spectral(mvmfile):
             raise TypeError('plate_format not of correct type (int or list)')
             
         #Normalization of data
-
-        self.ordinate = self.ordinate/np.trapz(self.ordinate,axis = 0)
+        #handle div 0 issue when data is not present (i.e. all zeros)
+        integral = np.trapz(self.ordinate,axis = 0)
+        self.ordinate = np.divide(self.ordinate,integral, out = np.zeros_like(self.ordinate), where = integral != 0)
+#         self.ordinate = self.ordinate/np.trapz(self.ordinate,axis = 0)
         
         
         self.si_solver() 

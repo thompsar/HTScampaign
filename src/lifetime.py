@@ -209,6 +209,7 @@ class lifetime(mvmfile):
     def laser_interpolate(self):
         
         ##IRF interpolation, a better way should be found for this.
+        #Can be accomplished easily using scipy shift
         N = len(self.irf)
         FullShift = np.zeros(N)
         
@@ -226,6 +227,9 @@ class lifetime(mvmfile):
                             b3*(FullShift[3:N-2]+FullShift[2:N-3]))
         
         ShiftedLaser = np.concatenate((FullShift[1:],[0]))
+        #Fullshift is IRF shifted right one index
+        #halfshift is interpolated values at the half interval (between indicies)
+        #shfited laser is just the original IRF
         
         return [FullShift,HalfShift,ShiftedLaser]
         
