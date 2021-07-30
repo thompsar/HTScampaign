@@ -61,12 +61,16 @@ def process_plate(filesubset,control_wells,**kwargs):
                 platedata[str(num)+'SD '+metric] = (platedata['Delta '+metric].abs()>num*robust.mad(platedata.loc[~platedata[metric].isnull(),'Delta '+metric]))*1
 
     if 'Lifetime' in metrics:
-        platedata['Lifetime FC'] = (platedata['Ch1/Ch2 ratio%'].abs()>=cutoff_point(platedata['Ch1/Ch2 ratio%'].values))*1
+        #data are symmetric about a center, non necessarily zero, flag both sides
+        __,center,wing_edge = cutoff_point(platedata['Ch1/Ch2 ratio%'].values)
+
+        
+        platedata['Lifetime FC'] = ((platedata['Ch1/Ch2 ratio%']-center).abs()>= wing_edge)*1
         platedata.loc[platedata['Lifetime'].isnull(),'Lifetime FC'] = 1
 
 
 
-        #create residual flag
+        #create residual flag        
         flip_channels = lifetimeData.abcissa[lifetimeData.irf.argmax()] > 40
 
         np.seterr(divide='ignore', invalid='ignore')
@@ -82,12 +86,15 @@ def process_plate(filesubset,control_wells,**kwargs):
         platedata['rmsd'] = residual
         nrmsd = (residual - np.median(residual))/np.median(residual)
         platedata['nRMSD'] = nrmsd
-        platedata['Residual'] = (nrmsd > cutoff_point(nrmsd, cutoff_limit = 7))*1
+        __,center,wing_edge = cutoff_point(nrmsd,cutoff_limit = 7)
+        platedata['Residual'] = (np.abs(nrmsd-center) >= wing_edge)*1
     
     if 'Spectralr' in metrics:
     
         platedata['SI'] = spectralData.si
-        platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff_point(platedata['SI'].values))*1
+        #data are gaussian distributed (enough), but outliers are one sided
+        cutoff,__,__ = cutoff_point(platedata['SI'].values)
+        platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff)*1
         platedata.loc[platedata['SI'].isnull(),'Spectral FC'] = 1
     
     return platedata

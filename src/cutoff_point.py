@@ -1,6 +1,7 @@
 import numpy as np
 from scipy.optimize import curve_fit
 from statsmodels import robust
+import warnings
 
 def cutoff_point(data,kind = 'gaussian',cutoff_limit = 3.5):
     """
@@ -16,13 +17,20 @@ def cutoff_point(data,kind = 'gaussian',cutoff_limit = 3.5):
     def gaussian(x,mu,sig,amp):
         return (amp/(np.sqrt(2*np.pi*sig**2)))*np.e**((-(x - mu)**2)/(2*sig**2))
     
+    center = None
+    wing_edge = None
+    
     if kind == 'gaussian':
         #check for nan in data and remove
         data = data[np.isfinite(data)]
         counts,edges = np.histogram(data,bins = 'auto')
         centers = edges[:-1]+(edges[1:]-edges[0:-1])/2
         try:
-            fit,__ = curve_fit(gaussian,centers,counts,p0 = [np.median(data),robust.mad(data),np.max(counts)])
+            fit,__ = curve_fit(gaussian,
+                               centers,
+                               counts,
+                               p0 = [np.median(data),robust.mad(data),np.max(counts)],
+                               bounds = (-np.max(counts)*100,np.max(counts)*100))
         except RuntimeError:
             folded_centers = np.append(centers,(centers-centers[-1])[::-1][:-1])
             folded_counts = np.append(counts,counts[1:])
@@ -32,8 +40,11 @@ def cutoff_point(data,kind = 'gaussian',cutoff_limit = 3.5):
                                         p0 = [np.median(dataset),robust.mad(dataset),np.max(counts)])
             
             if np.argmax(centers) != 0:
-                print('Warning! Folding dataset to determine threshold may be innapropriate here!')
+                warnings.warn('Warning! Folding dataset to determine threshold may be innapropriate here!')
+#                 print('Warning! Folding dataset to determine threshold may be innapropriate here!')
         cutoff = fit[0]+cutoff_limit*np.abs(fit[1])
+        center = fit[0]
+        wing_edge = cutoff_limit*np.abs(fit[1])
             
         
     elif kind == 'elbow':
@@ -53,8 +64,10 @@ def cutoff_point(data,kind = 'gaussian',cutoff_limit = 3.5):
         
         cutoff = cutoffcurve[idxOfBestPoint]
         
+        
     else: 
         raise ValueError('Unkown value for kind of cutoffpoint')
     
-    return cutoff
+    #cutoff is used for SI, center and wing_edge is for ch1/ch2 ratio%
+    return cutoff,center,wing_edge
 

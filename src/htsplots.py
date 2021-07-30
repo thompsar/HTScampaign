@@ -169,7 +169,12 @@ def screen_plot(dataframe,metric='Delta Lifetime',title=None,sort=True):
     colormap = plt.cm.get_cmap('tab20')
     c = {'darkblue': colormap(0),'lightblue': colormap(1),'darkred': colormap(6),'lightred':colormap(7)}
     screendf = dataframe
-    platesize = screendf[(screendf.Plate == 1)].shape[0]
+    cols = screendf.Col.max()
+    
+    if cols == 48:
+        platesize = 1536
+    elif cols == 24:
+        platesize = 384
     #metric = 'Delta Lifetime'
     if metric == 'Delta Lifetime':
         measure = 'Lifetime'
