@@ -13,6 +13,7 @@
     - For Matplotlib-venn type: `conda install -c conda-forge matplotlib-venn`
     - For tqdm type: `conda install -c conda-forge tqdm`
     - For ipywidgets type: `conda install -c conda-forge ipywidgets`
+    - For bokeh type: `conda install -c conda-forge bokeh`
     - This may also be required for widgets: `jupyter nbextension enable --py widgetsnbextension --sys-prefix`
     
 
