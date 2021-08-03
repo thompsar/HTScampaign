@@ -12,7 +12,8 @@ def unwarp(df):
 
     scan_order = np.array([np.arange(i*ncols,(i+1)*ncols)[::(-1)**i] for i in range(nrows)]).flatten()
 
-    metrics = ['Moment','Lifetime','Spectralr','SpectralR']
+    metrics = np.array(['Moment','Lifetime','Spectralr','SpectralR'])
+    metrics = metrics[np.isin(metrics,df.columns)]
 
     for metric in metrics:
         values = platedata.loc[scan_order,metric]

@@ -21,7 +21,9 @@ class comparison_ui():
         self.platenumber = left_df.Plate.drop_duplicates().values[0]
         
         self.pickers = {condition: self.condition_picker(condition) for condition in list(conditions[conditions != 'Plate'])}
-        self.pickers.update({'Metric': widgets.Dropdown(options = ['Delta Lifetime','Delta Moment','Delta Spectralr','Delta SpectralR'])})
+        options = np.array(['Delta Lifetime','Delta Moment','Delta Spectralr','Delta SpectralR'])
+        options = options[np.isin(options,left_df.columns)]
+        self.pickers.update({'Metric': widgets.Dropdown(options = options )})
         for key,picker in self.pickers.items():
             picker.observe(self.picker_change)
         
