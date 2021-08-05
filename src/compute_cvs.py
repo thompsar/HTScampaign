@@ -1,6 +1,6 @@
 import pandas as pd
 
-def compute_cvs(df,iterables, control = 'DMSO', pinwise = False, pins = 8):
+def compute_cvs(df,iterables, metric = 'Lifetime', control = 'DMSO', pinwise = False, pins = 8):
     if control is not list:
         control = [control]
     
@@ -10,7 +10,7 @@ def compute_cvs(df,iterables, control = 'DMSO', pinwise = False, pins = 8):
         
         pincv = pd.DataFrame()
         for pin,pinRow in enumerate(pinRows,start = 1):
-            cvs = df[(df.Compound == 'DMSO') & df.Row.isin(pinRow)].groupby(list(iterables))['Lifetime'].describe()[['mean','std']]
+            cvs = df[(df.Compound == 'DMSO') & df.Row.isin(pinRow)].groupby(list(iterables))[metric].describe()[['mean','std']]
             cvs['%CV'] = cvs['std']/cvs['mean']*100
             cvs['Pin'] = pin
             pincv = pincv.append(cvs)
@@ -18,6 +18,6 @@ def compute_cvs(df,iterables, control = 'DMSO', pinwise = False, pins = 8):
 
         
     else:
-        cvs = df[df.Compound.isin(control)].groupby(list(iterables))['Lifetime'].describe()[['mean','std']]
+        cvs = df[df.Compound.isin(control)].groupby(list(iterables))[metric].describe()[['mean','std']]
         cvs['%CV'] = cvs['std']/cvs['mean']*100
     return cvs
