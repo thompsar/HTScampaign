@@ -77,6 +77,10 @@ class comparison_ui():
     def comparison_plots(self):
         leftplot = self.bokeh_screen(self.left_df)
         rightplot = self.bokeh_screen(self.right_df)
+        #link zoom/scroll behavior
+        leftplot.x_range = rightplot.x_range
+        leftplot.y_range = rightplot.y_range
+
 
         self.leftplot = leftplot
         self.leftplot.title = 'Raw Data'

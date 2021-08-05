@@ -336,3 +336,98 @@ def plate_plot(dataframe,metric,label,fitresults = None, zoverride=None):
     
     
     return fig,ax,zrange
+
+def comp_plot(subdf,metrics,title = '',xlabel = '',ylabel = '',axes = (-1,1), highlight = None):
+    """
+    Expectcs a subdf of filtered hits from two different means (e.g Lifetime vs spectral) and a metrics dict of the form
+    metrics = {
+           'flag': 'Spectral FC',
+           'x': 'Delta Lifetime', 
+           'y': 'Delta Spectralr', 
+           'Threshold': '4SD'}
+           
+    Generic version is best suited to comparison above but code can be modified to compare constructs, dates etc for comparison.
+    Returns fig, axs and hitlists (dict of x-y hits)
+    """
+    
+    
+    
+    colors = {'x': '#F39C12',
+              'y': 'blue'}
+    z_order = {'x':1, 
+               'y':2}
+    
+    res = subdf.groupby(['Compound'])['Residual'].agg('sum').reset_index()
+    bad_fit_compounds = res[res.Residual>=2].Compound.drop_duplicates().values
+
+    masks = [~subdf.Compound.isin(['DMSO','H2O','EMPTY', '0']),
+             ~subdf.Compound.isin(bad_fit_compounds)]
+    
+    mask = np.logical_and.reduce(masks)
+    
+    hitlists = {}
+    fig, axs = plt.subplots(1,2,figsize=(16,8))
+    for axis in ['x','y']:
+        
+        hitlist = subdf[(subdf[(metrics['Threshold']+' '+metrics[axis].split()[1])] == 1) & (subdf[metrics['flag']]==0)].Compound.drop_duplicates().values
+
+        hitlists[axis] = hitlist
+        
+        agg = subdf[subdf.Compound.isin(hitlist)].groupby(['Compound'])[[metrics['x'],metrics['y']]].agg(['mean','std'])
+        agg = agg.fillna(0).reset_index()
+        
+        axs[0].errorbar(x = agg[metrics['x']]['mean'].values,
+                    y = agg[metrics['y']]['mean'].values,
+                    xerr = agg[metrics['x']]['std'].values,
+                    yerr = agg[metrics['y']]['std'].values,
+
+                    color = colors[axis],marker = 'o',linestyle = '',alpha = 0.4, zorder = z_order[axis], label = metrics[axis]+' hits')
+
+    
+    axs[0].errorbar(x=[],y=[],xerr=[],yerr=[], color = '#836ab8' ,marker = 'o',linestyle = '',alpha = 0.8, label = 'Overlapping hit')
+    
+    
+    
+    if highlight is not None:
+        items = highlight[list(highlight)[0]]
+        overlap = np.union1d(np.intersect1d(hitlists['x'],items),
+                             np.intersect1d(hitlists['y'],items))
+
+        if len(overlap)>0:
+            agg = subdf[subdf.Compound.isin(overlap)].groupby(['Compound', metrics['metric']])[metrics['measure']].agg(['mean']).reset_index()
+           
+        
+            axs[0].plot(agg[agg[metrics['metric']] == metrics['x']]['mean'].values,
+                        agg[agg[metrics['metric']] == metrics['y']]['mean'].values,
+
+                        color = 'red',marker = '*',linestyle = '',alpha = 1,zorder = 10, label = list(highlight)[0])
+
+    ### Venn Plot
+    venn_tally = [set(hitlists['x']), set(hitlists['y'])]
+    vennfill = venn2(venn_tally,set_labels = (metrics['x'],metrics['y']),set_colors = ('#F39C12','blue'))
+    venn2_circles(venn_tally,linewidth=1.0)
+    for text in vennfill.set_labels:
+        text.set_fontsize(20)
+    for x in range(len(vennfill.subset_labels)):
+        if vennfill.subset_labels[x] is not None:
+            vennfill.subset_labels[x].set_fontsize(14)
+            
+    axs[1].set_title('Hit Overlap',fontsize=20,fontname='Helvetica')
+    ########
+    
+    diagonal = np.linspace(*axes)
+    axs[0].plot(diagonal,diagonal,'k--',linewidth=0.2,zorder = 0)
+    axs[0].plot(diagonal,-diagonal,'k--',linewidth=0.2,zorder = 0)
+    axs[0].plot(diagonal*0,diagonal,'k',linewidth=0.3,zorder = 0)
+    axs[0].plot(diagonal,diagonal*0,'k',linewidth=0.3,zorder = 0)
+
+    axs[0].tick_params(axis='both',which = 'major',labelsize=14)
+    axs[0].set_xlabel(xlabel,fontsize=20,fontname='Helvetica')
+    axs[0].set_ylabel(ylabel,fontsize=20,fontname='Helvetica')
+    axs[0].set_title(title,fontsize=20,fontname='Helvetica')
+    axs[0].legend()
+    axs[0].legend(prop={'size': 14})
+    axs[0].set_xlim(*axes)
+    axs[0].set_ylim(*axes)
+    axs[0].set_aspect('equal')
+    return fig,axs, hitlists

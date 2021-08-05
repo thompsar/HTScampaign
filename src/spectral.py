@@ -55,8 +55,8 @@ class spectral(mvmfile):
                 params[1] = 800 # Sum High: Wavelength (nm)
                 params[2] = 510 # Donor Low:  Wavelength (nm)
                 params[3] = 530 # Donor High: Wavelength (nm)
-                params[4] = 560 # Acceptor Low:  Wavelength (nm) 590
-                params[5] = 590 # Acceptor High: Wavelength (nm)610
+                params[4] = 590 # Acceptor Low:  Wavelength (nm) 590 previously 560
+                params[5] = 610 # Acceptor High: Wavelength (nm)610 previously 590
                 params[6] = 510 # SI Low:  Wavelength (nm)
                 params[7] = 540 # SI High: Wavelength (nm)
         

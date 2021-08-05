@@ -62,12 +62,16 @@ def process_plate(filesubset,control_wells,**kwargs):
 
     if 'Lifetime' in metrics:
         #data are symmetric about a center, non necessarily zero, flag both sides
-        __,center,wing_edge = cutoff_point(platedata['Ch1/Ch2 ratio%'].values)
+        try:
+            __,center,wing_edge = cutoff_point(platedata['Ch1/Ch2 ratio%'].values)
 
-        
-        platedata['Lifetime FC'] = ((platedata['Ch1/Ch2 ratio%']-center).abs()>= wing_edge)*1
-        platedata.loc[platedata['Lifetime'].isnull(),'Lifetime FC'] = 1
 
+            platedata['Lifetime FC'] = ((platedata['Ch1/Ch2 ratio%']-center).abs()>= wing_edge)*1
+            platedata.loc[platedata['Lifetime'].isnull(),'Lifetime FC'] = 1
+        except TypeError:
+            #occurs when single channel data is loaded, therefore ratio is zeros and % computation returns nans
+            #therefore make so no channel1/2 flagging occurs
+            platedata['Lifetime FC'] = 0
 
 
         #create residual flag        
@@ -93,7 +97,8 @@ def process_plate(filesubset,control_wells,**kwargs):
     
         platedata['SI'] = spectralData.si
         #data are gaussian distributed (enough), but outliers are one sided
-        cutoff,__,__ = cutoff_point(platedata['SI'].values)
+#         cutoff,__,__ = cutoff_point(platedata['SI'].values,cutoff_limit = 8)
+        cutoff,__,__ = cutoff_point(platedata['SI'].values,kind = 'elbow')
         platedata['Spectral FC'] = (platedata['SI'].abs()>cutoff)*1
         platedata.loc[platedata['SI'].isnull(),'Spectral FC'] = 1
     
