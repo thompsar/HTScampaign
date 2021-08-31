@@ -202,7 +202,8 @@ class lifetime(mvmfile):
                      abcissa = self.abcissa, 
                      ordinate =self.ordinate[:,0^flip_channels::self.metadata['nchannels']],
                      fit = self.lifetimesim[:,0^flip_channels::self.metadata['nchannels']], 
-                     fit_range = self.abcissa[self.fit_range][[0,-1]])
+                     fit_range = self.abcissa[self.fit_range][[0,-1]],
+                     params = self.params)
         
         return self
     

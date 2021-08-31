@@ -227,6 +227,7 @@ class spectral(mvmfile):
                      abcissa = self.abcissa, 
                      ordinate =self.ordinate,
                      fit = self.fit,
-                     fit_range = self.abcissa[self.fit_range][[0,-1]])
+                     fit_range = self.abcissa[self.fit_range][[0,-1]],
+                     params = self.params)
             
         return self

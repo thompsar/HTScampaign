@@ -38,7 +38,14 @@ class comparison_ui():
         subdf = self.sub_df(df)
         sources = self.plot_data(subdf)
         
-        plot = figure(y_range = (-.5,.5),plot_height = 400)
+        tooltips = [
+            ("Location", "@location"),
+            ('Compound', '@compound'),
+            (self.metric, '@y')
+            
+        ]
+        
+        plot = figure(y_range = (-.5,.5),plot_height = 400, tooltips = tooltips)
         plot.circle(x = 'x', y = 'y', source = sources[0], fill_color = 'lightblue', line_color = None, fill_alpha = 0.6,legend_label = 'Miss')
         plot.circle(x = 'x', y = 'y', source = sources[1], fill_color = 'blue', line_color = None, fill_alpha = 0.6,legend_label = 'DMSO')
         plot.circle(x = 'x', y = 'y', source = sources[2], fill_color = 'red', line_color = None, fill_alpha = 0.6,legend_label = '5SD Hit')
@@ -58,9 +65,12 @@ class comparison_ui():
         self.metric = self.pickers['Metric'].value
         subdf1 = subdf
         subdf2 = subdf[subdf['Compound'] == 'DMSO']
-        subdf3 = subdf[(~subdf.Compound.isin(['DMSO','0'])) & (subdf['5SD '+self.metric.split()[1]] == 1)]
+        subdf3 = subdf[(~subdf.Compound.isin(['DMSO','0','EMPTY','H20'])) & (subdf['5SD '+self.metric.split()[1]] == 1)]
         
-        source1,source2,source3 = [ColumnDataSource(data=dict(x=view['index'],y=view[self.metric])) 
+        source1,source2,source3 = [ColumnDataSource(data=dict(x=view['index'],
+                                                              y=view[self.metric],
+                                                              location = view.index,
+                                                              compound = view.Compound)) 
                                    for view in [subdf1,subdf2,subdf3]]
         
         return [source1,source2,source3]
@@ -89,7 +99,7 @@ class comparison_ui():
 
         
         
-        self.comparisonplots = show(gridplot([[leftplot,rightplot]]),notebook_handle=True)
+        self.comparisonplots = show(gridplot([[leftplot,rightplot]],merge_tools = False),notebook_handle=True)
         
         #Plate number slider
         plate_nos = self.left_df.Plate.drop_duplicates().values
@@ -108,6 +118,14 @@ class comparison_ui():
         left_sources = self.plot_data(left_subdf)
         right_sources = self.plot_data(right_subdf)
         
+
+        tooltips = [
+            ("Location", "@location"),
+            ('Compound', '@compound'),
+            (self.metric, '@y')
+            
+        ]
+        
         for idx,[l_renderer,r_renderer] in enumerate(zip(self.leftplot.renderers,self.rightplot.renderers)):
             l_renderer.data_source.data = dict(left_sources[idx].data)
             r_renderer.data_source.data = dict(right_sources[idx].data)
@@ -115,6 +133,7 @@ class comparison_ui():
     
         for idx,plot in enumerate([self.leftplot,self.rightplot]):    
             plot.yaxis.axis_label = self.metric
+            plot.tools[-1].tooltips = tooltips
             
         
 
@@ -142,6 +161,7 @@ class comparison_ui():
         
     
    
+
 
 
 
