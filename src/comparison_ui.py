@@ -24,12 +24,16 @@ class ComparisonUI():
         self.right_df = right_df[df_cols]
 
         # Initialize plot widgets
-        # Create dropdowns for experimental conditions found in dataframe (construct, date, etc.)
-        self.pickers = {condition: self.condition_picker(condition)
-                        for condition in list(exp_conditions[exp_conditions != 'Plate'])}
-        # Add metric picker to pickers
-        self.pickers.update(
-            {'Metric': Select(title='Metric:', value=metrics[0], options=metrics)})
+        # Create dropdown for experimental conditions found in dataframe (construct, date, etc.)
+        self.conditions = list(exp_conditions[exp_conditions != 'Plate'])
+        plate_subsets = list(left_df.groupby(self.conditions).indices.keys())
+        # convert tuple of subset values to comma separated string (needed for widget)
+        plate_subsets = [','.join(subset) for subset in plate_subsets]
+        self.subset_Select = Select(
+            title='Experimental Subset:', value=plate_subsets[0], options=plate_subsets)
+        # Dropdown for selecting experimenal metric (e.g. Lifetime)
+        self.metric_Select = Select(
+            title='Metric:', value=metrics[0], options=metrics)
 
         # Plate number slider
         plate_nos = self.left_df.Plate.drop_duplicates().values
@@ -42,11 +46,11 @@ class ComparisonUI():
         """
         Bokeh plot of screen dataframe on plate by plate basis
         """
-        metric = self.pickers['Metric'].value
+        metric = self.metric_Select.value
         source = ColumnDataSource(df)
 
-        masks = [(df[key] == picker.value)
-                 for key, picker in self.pickers.items() if 'Metric' not in key]
+        masks = [(df[condition] == value)
+                 for condition, value in zip(self.conditions, self.subset_Select.value.split(','))]
         masks = masks + [df['Plate'] == self.plateno_Slider.value]
         plate_mask = np.logical_and.reduce(masks)
 
@@ -72,10 +76,10 @@ class ComparisonUI():
         tooltips = {metric: [
             ("Location", '$index'),
             ('Compound', '@Compound'),
-            (metric, '@{'+metric+'}')] for metric in self.pickers['Metric'].options}
+            (metric, '@{'+metric+'}')] for metric in self.metric_Select.options}
 
         plot = figure(y_range=(-.5, .5), plot_height=400,
-                      tooltips=tooltips[self.pickers['Metric'].value])
+                      tooltips=tooltips[self.metric_Select.value])
         glyphs = {label: plot.circle(x='index', y=metric, fill_color=color, line_color=None,
                                      fill_alpha=0.6, legend_label=label, source=source, view=view)
                   for view, color, label in zip(views, colors, labels)}
@@ -89,12 +93,12 @@ class ComparisonUI():
             axis.major_label_text_font_size = '11pt'
 
         args = dict(axis=plot.yaxis[0], slider=self.plateno_Slider, source=source, glyphs=glyphs,
-                    filters=filters, metric=self.pickers['Metric'],
+                    filters=filters, metric=self.metric_Select, subset=self.subset_Select,
                     tt=plot.hover[0], tt_opts=tooltips)
 
         plate_slider_code = '(source.data[\'Plate\'][i] == slider.value)'
-        extra_conditionals = (' && ').join(['(source.data[\''+key+'\'][i] == '+key+'.value)'
-                                            for key in self.pickers.keys() if 'Metric' not in key])
+        extra_conditionals = (' && ').join(['(source.data[\''+condition+'\'][i] == subset.value.split(\',\')['+str(idx)+'])'
+                                            for idx, condition in enumerate(self.conditions)])
 
         code = '''
             const plate_indices = []
@@ -145,11 +149,9 @@ class ComparisonUI():
 
         callback = CustomJS(args=args, code=code)
         self.callback = callback
-        for key, widget in self.pickers.items():
-            callback.args[key] = widget
 
-        for widget in self.pickers.values():
-            widget.js_on_change('value', callback)
+        self.subset_Select.js_on_change('value', callback)
+        self.metric_Select.js_on_change('value', callback)
         self.plateno_Slider.js_on_change('value', callback)
 
         return plot
@@ -163,14 +165,10 @@ class ComparisonUI():
         left_plot.title = 'Raw Data'
         right_plot.title = 'Gradient Corrected Data'
 
-        p = column(row(*self.pickers.values()),
+        p = column(row(self.subset_Select, self.metric_Select),
                    gridplot([[left_plot, right_plot]], merge_tools=False),
                    self.plateno_Slider)
 
         show(p)
 
         save(p, 'test.html')
-
-    def condition_picker(self, condition):
-        options = list(self.left_df[condition].drop_duplicates().values)
-        return Select(title=condition, value=options[0], options=options)
