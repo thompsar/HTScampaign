@@ -4,7 +4,7 @@
 
 1. Download a copy of **HTScampaign** by clicking the **Clone or download** button and selecting "Download ZIP"
     - It is highly recommended you always re-download the code from the repository ***every time you want to analyze new screen data***. Each screen should have its own copy of the code to ensure reproducibility.
-    - At this point in development, HTScampaign is intended to be run using [Jupyter](https://jupyter.org).
+    - At this point in development, HTScampaign is intended to be run using [Jupyter](https://jupyter.org) or [VS Code](https://code.visualstudio.com).
     - The easiest way to **install** Jupyter and other python dependancies is using [Anaconda](https://www.anaconda.com/products/individual).
     - Once Anaconda is installed, launch it and select Jupyter to create a new notebook instance, which will launch in your default browser.
     
