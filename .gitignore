@@ -125,6 +125,7 @@ dmypy.json
 
 #Other
 development.ipynb
+screen_overview.html
 BasisConstruction.ipynb
 pinwiseFunc.ipynb
 src/comparison_ui-Copy1.py
