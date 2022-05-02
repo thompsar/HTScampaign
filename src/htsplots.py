@@ -4,89 +4,93 @@ import pandas as pd
 from scipy import optimize
 from statsmodels import robust
 import os
+import re
 
-#dependency conda install -c conda-forge matplotlib-venn
-from matplotlib_venn import venn2, venn3, venn3_circles,venn2_circles
+# dependency conda install -c conda-forge matplotlib-venn
+from matplotlib_venn import venn2, venn2_circles
 
-def compound_V(a, b, set_labels = ['',''], title = ''):
-    
-    fig, ax = plt.subplots(1,1,figsize=(8,6),facecolor = 'white')
-    venn_sets = [set(a),set(b)]
-    vennfill = venn2(venn_sets, set_labels = set_labels,set_colors = ('blue','#F39C12'))
-    venn2_circles(venn_sets,linewidth=1.0)
+
+def compound_V(a, b, set_labels=['', ''], title=''):
+
+    fig, ax = plt.subplots(1, 1, figsize=(8, 6), facecolor='white')
+    venn_sets = [set(a), set(b)]
+    vennfill = venn2(venn_sets, set_labels=set_labels, set_colors=('blue', '#F39C12'))
+    venn2_circles(venn_sets, linewidth=1.0)
 
     for text in vennfill.set_labels:
         text.set_fontsize(20)
     for text in vennfill.subset_labels:
         text.set_fontsize(14)
-    ax.set_title(title,fontsize=20,fontname='Helvetica')
-    
-    
+    ax.set_title(title, fontsize=20, fontname='Helvetica')
     return fig, ax
 
-import re
 
 def justify(series_string):
     max_len = 20
     lines = series_string.split('\n')
-    lengths = np.array([len(re.sub(r'\s{2,}','',line)) for line in lines ])
-    if any(lengths>max_len):
-        for val in np.argwhere(lengths>max_len)[0]:
+    lengths = np.array([len(re.sub(r'\s{2,}', '', line)) for line in lines])
+    if any(lengths > max_len):
+        for val in np.argwhere(lengths > max_len)[0]:
             offender = lines[val]
-            lines[val] = offender[:max_len-len(re.sub(r'\s{2,}','',offender))] + '...'
+            lines[val] = offender[:max_len-len(re.sub(r'\s{2,}', '', offender))] + '...'
             lengths[val] = max_len+3
     spaces = lengths.max()+4-lengths
-    return '\n'.join([re.sub(r'\s{2,}',' '*spaces[i],line) for i,line in enumerate(lines)])
+    return '\n'.join([re.sub(r'\s{2,}', ' '*spaces[i], line) for i, line in enumerate(lines)])
 
-def inspector(location,files,screen):
-    iterables = files.columns[~files.columns.isin(['IRF','Lifetime','Spectral','Basis','Notes'])].values
-    fileloc = (files[list(iterables)] == (screen.loc[location,list(iterables)])).all(axis = 1).idxmax()
-    index = screen.loc[location,'index']
-    lt_file = files.loc[fileloc,'Lifetime'].split('.')[0]
-    lt_file = os.path.join('data','processed',lt_file+'.npz')
-    spec_file = files.loc[fileloc,'Spectral'].split('.')[0]
-    spec_file = os.path.join('data','processed',spec_file+'.npz')
-    paths = [lt_file,spec_file]
+
+def inspector(location, files, screen):
+    iterables = files.columns[~files.columns.isin(['IRF', 'Lifetime', 'Spectral',
+                                                   'Basis','Notes'])].values
+    fileloc = (files[list(iterables)] == (screen.loc[location, list(iterables)])).all(axis=1).idxmax()
+    index = screen.loc[location, 'index']
+    lt_file = files.loc[fileloc, 'Lifetime'].split('.')[0]
+    lt_file = os.path.join('data', 'processed', lt_file+'.npz')
+    spec_file = files.loc[fileloc, 'Spectral'].split('.')[0]
+    spec_file = os.path.join('data', 'processed', spec_file+'.npz')
+    paths = [lt_file, spec_file]
     exists = np.where([os.path.exists(path) for path in paths])[0]
     xlabels = ['Delta Lifetime (ns)', 'Wavelength (nm)']
     titles = ['Lifetime Fit', 'Spectral Fit']
-    tables = [['Compound','Construct','Delta Lifetime','3SD Lifetime','4SD Lifetime','5SD Lifetime','Lifetime FC','nRMSD','Residual'],
-              ['Compound','Construct','Delta SpectralR','3SD SpectralR','4SD SpectralR','5SD SpectralR','Spectral FC']]
-    offset= [[0,0],[-40,-100]]
+    tables = [['Compound', 'Construct', 'Delta Lifetime', '3SD Lifetime', '4SD Lifetime',
+               '5SD Lifetime', 'Lifetime FC', 'nRMSD', 'Residual'],
+              ['Compound', 'Construct', 'Delta SpectralR', '3SD SpectralR',
+               '4SD SpectralR', '5SD SpectralR', 'Spectral FC']]
+    offset = [[0, 0], [-40, -100]]
     if len(exists) == 2:
-        fig, axs = plt.subplots(1,2,figsize=(16,8))
-        for i,path in enumerate(paths):
+        fig, axs = plt.subplots(1, 2, figsize=(16, 8))
+        for i, path in enumerate(paths):
             data = np.load(path)
-            axs[i].plot(data['abcissa'],data['ordinate'][:,index],label = 'Data')
-            axs[i].plot(data['abcissa'],data['fit'][:,index], label = 'Fit')
+            axs[i].plot(data['abcissa'], data['ordinate'][:, index], label='Data')
+            axs[i].plot(data['abcissa'], data['fit'][:, index], label='Fit')
             axs[i].set_xlim(*(data['fit_range']+offset[i]))
             axs[i].tick_params(axis='both', which='major', labelsize=14)
-            axs[i].set_xlabel(xlabels[i],fontsize=20,fontname='Helvetica')
-            axs[i].legend(prop={'size': 14,'family': 'Helvetica'})
-            axs[i].set_title(titles[i],fontsize=20,fontname='Helvetica')
-               
-            my_string = screen.loc[location,tables[i]].to_string(float_format=lambda x: "{:.3f}".format(x))
+            axs[i].set_xlabel(xlabels[i], fontsize=20, fontname='Helvetica')
+            axs[i].legend(prop={'size': 14, 'family': 'Helvetica'})
+            axs[i].set_title(titles[i], fontsize=20, fontname='Helvetica')
+        
+            my_string = screen.loc[location, tables[i]].to_string(float_format=lambda x: "{:.3f}".format(x))
             my_string = justify(my_string)
-            axs[i].text(.62,.12,my_string,transform=axs[i].transAxes,ha = 'left', linespacing = 1.4, fontdict = {'family' : 'monospace'}, bbox=dict(boxstyle="square,pad=0.5", fc ='white',ec="k", lw=.1))
-
-
-
+            axs[i].text(.62, .12, my_string, transform=axs[i].transAxes, ha='left',
+                        linespacing=1.4, fontdict={'family' : 'monospace'},
+                        bbox=dict(boxstyle="square,pad=0.5", fc='white', ec="k", lw=.1))
 
     else:
         data = np.load(paths[exists[0]])
         offset = offset[exists[0]]
-        fig, axs = plt.subplots(1,1,figsize=(8,8))
-        axs.plot(data['abcissa'],data['ordinate'][:,index], label = 'Data')
-        axs.plot(data['abcissa'],data['fit'][:,index], label = 'Fit')
+        fig, axs = plt.subplots(1, 1, figsize=(8, 8))
+        axs.plot(data['abcissa'], data['ordinate'][:, index], label='Data')
+        axs.plot(data['abcissa'], data['fit'][:, index], label='Fit')
         axs.set_xlim(*(data['fit_range']+offset))
         axs.tick_params(axis='both', which='major', labelsize=14)
-        axs.set_xlabel(xlabels[exists[0]],fontsize=20,fontname='Helvetica')
-        axs.legend(prop={'size': 14,'family': 'Helvetica'})
-        axs.set_title(titles[exists[0]],fontsize=20,fontname='Helvetica')
+        axs.set_xlabel(xlabels[exists[0]], fontsize=20, fontname='Helvetica')
+        axs.legend(prop={'size': 14, 'family': 'Helvetica'})
+        axs.set_title(titles[exists[0]], fontsize=20, fontname='Helvetica')
         
-        my_string = screen.loc[location,tables[exists[0]]].to_string(float_format=lambda x: "{:.3f}".format(x))
+        my_string = screen.loc[location, tables[exists[0]]].to_string(float_format=lambda x: "{:.3f}".format(x))
         my_string = justify(my_string)
-        axs.text(.62,.12,my_string,transform=axs.transAxes,ha = 'left', linespacing = 1.4, fontdict = {'family' : 'monospace'}, bbox=dict(boxstyle="square,pad=0.5", fc ='white',ec="k", lw=.1))
+        axs.text(.62, .12, my_string, transform=axs.transAxes, ha='left',
+                 linespacing=1.4, fontdict={'family': 'monospace'},
+                 bbox=dict(boxstyle="square,pad=0.5", fc='white', ec="k", lw=.1))
 
 def quad_plot(df,hit_sd = 3,metric = 'Lifetime',flagging = 'Ch1/Ch2', xlim = [-1,1], ylim = [0,.002*1.1], title = ''):
     cutoff = df[df.Residual == 0]['Delta RMSD'].max()
@@ -431,3 +435,27 @@ def comp_plot(subdf,metrics,title = '',xlabel = '',ylabel = '',axes = (-1,1), hi
     axs[0].set_ylim(*axes)
     axs[0].set_aspect('equal')
     return fig,axs, hitlists
+
+def radial_annotation(x,y,offset=0.05,x_trans=1,y_trans=1):
+        """
+        Comptutes text coridnates for radial annotation of points given an offset and translation to 0,0 origin 
+        """
+        #Translate to 0,0 origin, if needed
+        trans_x = x - x_trans
+        trans_y = y - y_trans
+        #Compute radius to text labeling with offset
+        radius = np.sqrt(trans_x**2+trans_y**2)
+        if isinstance(offset, tuple):
+            radius = radius + np.random.uniform(*offset)
+        else:
+            radius = radius + offset
+
+        theta = np.arctan2(trans_y,trans_x)
+        #text coordinates
+        text_y = radius * np.sin(theta)
+        text_x = radius * np.cos(theta)
+        #translate back to original origin
+        text_x = text_x + x_trans
+        text_y = text_y + y_trans
+        
+        return (text_x,text_y)
