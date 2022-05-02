@@ -28,7 +28,10 @@ class ComparisonUI():
         self.conditions = list(exp_conditions[exp_conditions != 'Plate'])
         plate_subsets = list(left_df.groupby(self.conditions).indices.keys())
         # convert tuple of subset values to comma separated string (needed for widget)
-        plate_subsets = [','.join(subset) for subset in plate_subsets]
+        # plate_subsets = [','.join(subset) for subset in plate_subsets]
+        # TODO: Make it possible to scroll through plates with multiple constructs on a single plate
+        # NOTE: Below fixes the case where if there is only one subset type, so it doesnt split that sting
+        plate_subsets = [','.join(subset) if len(plate_subsets)>1 else subset for subset in plate_subsets]
         self.subset_Select = Select(
             title='Experimental Subset:', value=plate_subsets[0], options=plate_subsets)
         # Dropdown for selecting experimenal metric (e.g. Lifetime)
@@ -171,4 +174,4 @@ class ComparisonUI():
 
         show(p)
 
-        save(p, 'test.html')
+        save(p, 'screen_overview.html')
