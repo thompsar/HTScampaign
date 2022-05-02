@@ -92,11 +92,11 @@ def inspector(location, files, screen):
                  linespacing=1.4, fontdict={'family': 'monospace'},
                  bbox=dict(boxstyle="square,pad=0.5", fc='white', ec="k", lw=.1))
 
-def quad_plot(df,hit_sd = 3,metric = 'Lifetime',flagging = 'Ch1/Ch2', xlim = [-1,1], ylim = [0,.002*1.1], title = ''):
+def quad_plot(df, hit_sd = 3,metric = 'Lifetime',flagging = 'Ch1/Ch2', xlim = [-1,1], ylim = [0,.002*1.1], title = ''):
     cutoff = df[df.Residual == 0]['Delta RMSD'].max()
 
     total_exclude = df[df.Residual == 1].Compound.shape[0]
-    
+
     hit_sd = str(hit_sd)
     flag = {'Ch1/Ch2': 'Lifetime', 'SI': 'Spectral'}
     flag = flag[flagging]
