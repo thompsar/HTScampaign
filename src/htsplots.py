@@ -54,10 +54,10 @@ def inspector(location, files, screen):
     exists = np.where([os.path.exists(path) for path in paths])[0]
     xlabels = ['Delta Lifetime (ns)', 'Wavelength (nm)']
     titles = ['Lifetime Fit', 'Spectral Fit']
-    tables = [['Compound', 'Construct', 'Delta Lifetime', '3SD Lifetime', '4SD Lifetime',
-               '5SD Lifetime', 'Lifetime FC', 'nRMSD', 'Residual'],
-              ['Compound', 'Construct', 'Delta SpectralR', '3SD SpectralR',
-               '4SD SpectralR', '5SD SpectralR', 'Spectral FC']]
+    tables = [['Compound', 'Construct', 'Delta Lifetime',
+               'Delta Lifetime Z', 'Ch1/Ch2 Z', '%CV', 'nRMSD', 'Residual'],
+              ['Compound', 'Construct', 'Delta SpectralR',
+               'Delta SpectralR Z', 'SI Z', '%CV']]
     offset = [[0, 0], [-40, -100]]
     if len(exists) == 2:
         fig, axs = plt.subplots(1, 2, figsize=(16, 8))
@@ -194,19 +194,15 @@ def screen_plot(dataframe, metric='Delta Lifetime', title=None, sort=True):
         platesize = 1536
     elif cols == 24:
         platesize = 384
-    #metric = 'Delta Lifetime'
+
     if metric == 'Delta Lifetime':
-        measure = 'Lifetime'
-        fpmeasure = 'Lifetime FC'
+        fpmeasure = 'Ch1/Ch2 Z'
     elif metric == 'Delta SpectralR':
-        measure = 'SpectralR'
-        fpmeasure = 'Spectral FC'
+        fpmeasure = 'SI Z'
     elif metric == 'Delta Spectralr':
-        measure = 'Spectralr'
-        fpmeasure = 'Spectral FC'
+        fpmeasure = 'SI Z'
     elif metric == 'Delta Moment':
-        measure = 'Moment'
-        fpmeasure = 'Lifetime FC'
+        fpmeasure = 'Ch1/Ch2 Z'
 
     styling = {0: {'s': 9, 'facecolor': c['lightblue'], 'alpha': .5},
                1: {'s': 9, 'facecolor': c['darkblue'], 'alpha': .5},
@@ -227,9 +223,9 @@ def screen_plot(dataframe, metric='Delta Lifetime', title=None, sort=True):
 
         filters = [platedf.Compound != 'DMSO',
                    platedf.Compound == 'DMSO',
-                   platedf['4SD '+measure] == 1,
-                   platedf['5SD '+measure] == 1,
-                   (platedf[fpmeasure] == 1) & (platedf['4SD '+measure] == 1)]
+                   platedf[metric + ' Z'].abs() > 4,
+                   platedf[metric + ' Z'].abs() > 5,
+                   (platedf[fpmeasure].abs() > 5) & (platedf[metric + ' Z'].abs() > 4)]
 
         for idx, filtr in enumerate(filters):
             x = platedf[filtr][metric].index
@@ -238,7 +234,7 @@ def screen_plot(dataframe, metric='Delta Lifetime', title=None, sort=True):
 
     ax.tick_params(axis='both', which='major', labelsize=14)
     ax.set_ylim(-.2, .2)
-    ax.set_ylabel('$\Delta$ '+measure+' (ns)', fontsize=20, fontname='Arial')
+    ax.set_ylabel(metric, fontsize=20, fontname='Arial')
     # ax.set_ylabel('$\Delta$Moment (ns)',fontsize=20,fontname='Arial')
     ax.legend(['Compounds', 'DMSO', '4SD Hits', '5SD Hits', 'Interfering Compounds'],
               loc='upper center', bbox_to_anchor=(0.5, -0.1), ncol=3, fontsize=14)
@@ -317,7 +313,6 @@ def ranges(nums):
 
 def plate_plot(dataframe, metric, label, fitresults=None, zoverride=None):
 
-    compounds = dataframe.Compound.drop_duplicates().values
     platesize = dataframe.shape[0]
 
     if platesize == 384:
@@ -355,9 +350,9 @@ def plate_plot(dataframe, metric, label, fitresults=None, zoverride=None):
     # Now adding the colorbar
     cbar = fig.colorbar(im, pad=0)
 
-    for l in cbar.ax.yaxis.get_ticklabels():
-        l.set_weight("bold")
-        l.set_fontsize(16)
+    for ticklabel in cbar.ax.yaxis.get_ticklabels():
+        ticklabel.set_weight("bold")
+        ticklabel.set_fontsize(16)
 
     cbar.ax.set_ylabel(label, rotation=-90, va='bottom',
                        size=20, weight='bold')
@@ -369,7 +364,7 @@ def comp_plot(subdf, metrics, title='', xlabel='', ylabel='', axes=(-1, 1), high
     """
     Expectcs a subdf of filtered hits from two different means (e.g Lifetime vs spectral) and a metrics dict of the form
     metrics = {
-           'flag': 'Spectral FC',
+           'flag': 'SI Z',
            'x': 'Delta Lifetime',
            'y': 'Delta Spectralr',
            'Threshold': '4SD'}
@@ -382,15 +377,6 @@ def comp_plot(subdf, metrics, title='', xlabel='', ylabel='', axes=(-1, 1), high
               'y': 'blue'}
     z_order = {'x': 1,
                'y': 2}
-
-    res = subdf.groupby(['Compound'])['Residual'].agg('sum').reset_index()
-    bad_fit_compounds = res[res.Residual >=
-                            2].Compound.drop_duplicates().values
-
-    masks = [~subdf.Compound.isin(['DMSO', 'H2O', 'EMPTY', '0']),
-             ~subdf.Compound.isin(bad_fit_compounds)]
-
-    mask = np.logical_and.reduce(masks)
 
     hitlists = {}
     fig, axs = plt.subplots(1, 2, figsize=(16, 8))
@@ -464,7 +450,8 @@ def comp_plot(subdf, metrics, title='', xlabel='', ylabel='', axes=(-1, 1), high
 
 def radial_annotation(x, y, offset=0.05, x_trans=1, y_trans=1):
     """
-    Comptutes text coridnates for radial annotation of points given an offset and translation to 0,0 origin 
+    Comptutes text coridnates for radial annotation of points given
+    an offset and translation to 0,0 origin
     """
     # Translate to 0,0 origin, if needed
     trans_x = x - x_trans

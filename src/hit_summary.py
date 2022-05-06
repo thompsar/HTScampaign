@@ -1,16 +1,18 @@
 import numpy as np
 
 
-def hit_summary(df, iterables, metric='Lifetime', cutoff=5, exclude=['DMSO', 'EMPTY', 'H20']):
-    sd_range = [3, 4, 5, 7]
-    flag = {'Lifetime': 'Lifetime FC',
-            'Spectralr': 'Spectral FC', 'SpectralR': 'Spectral FC'}
+def hit_summary(df, iterables, metric='Delta Lifetime', cutoff=5,
+                fc_cutoff=5, CVcutoff=20, exclude=['DMSO', 'EMPTY', 'H20']):
+
+    flag = {'Delta Lifetime': 'Ch1/Ch2 Z',
+            'Delta Spectralr': 'SI Z',
+            'Delta SpectralR': 'SI Z'}
     conditions = list(iterables[iterables != 'Plate'])
 
-    # First get all the hits
-    masks = [df['3SD '+metric] == 1,
-             df[flag[metric]] != 1,
-             ~df.Compound.isin(exclude)]
+    # First get all the hits (3SD and above)
+    masks = [df[metric + ' Z'].abs() > 3,
+             ~df.Compound.isin(exclude),
+             df['%CV'] < CVcutoff]
     mask = np.logical_and.reduce(masks)
 
     hitlist = df[mask].Compound.drop_duplicates().values
@@ -23,17 +25,17 @@ def hit_summary(df, iterables, metric='Lifetime', cutoff=5, exclude=['DMSO', 'EM
 
         for pin, pinRow in enumerate(pinRows):
             loc = hitsummary.Row.isin(pinRow)
-            hitsummary.loc[loc, 'Hit'] = hitsummary.loc[loc, str(
-                cutoff[pin])+'SD '+metric] - hitsummary.loc[loc, flag[metric]]
+            hitsummary.loc[loc, 'Hit'] = ((hitsummary.loc[loc, metric+' Z'].abs(
+            ) > cutoff[pin]) * 1)-((hitsummary.loc[loc, flag[metric]].abs() > fc_cutoff)*1)
 
     else:
-        hitsummary['Hit'] = hitsummary[str(
-            cutoff)+'SD '+metric] - hitsummary[flag[metric]]
+        hitsummary['Hit'] = ((hitsummary[metric+' Z'].abs() > cutoff)
+                             * 1)-((hitsummary[flag[metric]].abs() > fc_cutoff)*1)
 
     hitsummary.loc[hitsummary['Hit'] < 0, 'Hit'] = 0
     hitsummary['Hit'] = hitsummary['Hit'].astype(int)
 
-    table_cols = ['Compound']+[str(sd)+'SD '+metric for sd in sd_range]+[
+    table_cols = ['Compound']+[metric + ' Z']+[
         flag[metric], 'Hit'] + conditions
     hitsummary = hitsummary[table_cols]
     hitsummary = hitsummary.groupby(['Compound']+conditions).sum()

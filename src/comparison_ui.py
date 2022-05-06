@@ -11,17 +11,28 @@ from bokeh.models import Select, Slider, CustomJS, ColumnDataSource, CDSView, In
 
 
 class ComparisonUI():
-    def __init__(self, left_df, right_df, exp_conditions):
+    def __init__(self, left_df, right_df, exp_conditions, CVcutoff=20):
+        '''
+        Plots plate before and after rolling median correction
+            Parameters:
+                left_df: df before rolling median
+                right_df: df after rolling median
+                exp_conditions (list): conditions that the plates can be sorted in
+                                       (called iterables elsewhere)
+        '''
         # Look for Delta metrics (e.g. Delta Lifetime)
-        metrics = list(
+        deltas = list(
             np.sort(left_df.columns[left_df.columns.str.contains('Delta')]))
-        hit_flags = ['5SD ' + metric.split()[-1] for metric in metrics]
+        metrics = [value for value in deltas if 'Z' not in value]
+        hit_metrics = [value for value in deltas if 'Z' in value]
+
         # Pass only columns needed for plotting
         df_cols = ['index', 'Compound'] + \
-            list(exp_conditions) + metrics + hit_flags
+            list(exp_conditions) + metrics + hit_metrics+['%CV']
 
         self.left_df = left_df[df_cols]
         self.right_df = right_df[df_cols]
+        self.CVcutoff = CVcutoff
 
         # Initialize plot widgets
         # Create dropdown for experimental conditions found in dataframe (construct, date, etc.)
@@ -30,7 +41,8 @@ class ComparisonUI():
         # convert tuple of subset values to comma separated string (needed for widget)
         # plate_subsets = [','.join(subset) for subset in plate_subsets]
         # TODO: Make it possible to scroll through plates with multiple constructs on a single plate
-        # NOTE: Below fixes the case where if there is only one subset type, so it doesnt split that sting
+        # NOTE: Below fixes the case where if there is only one subset type,
+        #       so it doesnt split that sting
         plate_subsets = [','.join(subset) if isinstance(subset, tuple) else subset
                          for subset in plate_subsets]
         self.subset_Select = Select(
@@ -52,18 +64,19 @@ class ComparisonUI():
         """
         metric = self.metric_Select.value
         source = ColumnDataSource(df)
+        source.data['CVcutoff'] = np.ones(df.shape[0])*self.CVcutoff
 
         masks = [(df[condition] == value)
                  for condition, value in zip(self.conditions, self.subset_Select.value.split(','))]
         masks = masks + [df['Plate'] == self.plateno_Slider.value]
         plate_mask = np.logical_and.reduce(masks)
 
-        hit_threshold = '5SD '+metric.split()[-1]
         dmso_mask = df.Compound == 'DMSO'
-        miss_mask = ((df[hit_threshold] != 1) |
-                     (df.Compound.isin(['0', 'EMPTY', 'H2O'])))
-        hit_mask = ((df[hit_threshold] == 1) &
-                    (~df.Compound.isin(['DMSO', '0', 'EMPTY', 'H2O'])))
+        miss_mask = ((df[metric+' Z'].abs() <= 5) |
+                     (df.Compound.isin(['0', 'EMPTY', 'H2O'])) & (df['%CV'] > self.CVcutoff))
+        hit_mask = ((df[metric+' Z'].abs() > 5) &
+                    (~df.Compound.isin(['DMSO', '0', 'EMPTY', 'H2O'])) &
+                    (df['%CV'] < self.CVcutoff))
 
         filters = dict()
         filters['plate'] = IndexFilter(indices=df[plate_mask].index)
@@ -75,7 +88,7 @@ class ComparisonUI():
                  for value in ['miss', 'dmso', 'hit']]
 
         colors = ['lightblue', 'blue', 'red']
-        labels = ['Miss', 'DMSO', '5SD Hit']
+        labels = ['Miss', 'DMSO', 'Hit']
 
         tooltips = {metric: [
             ("Location", '$index'),
@@ -108,23 +121,25 @@ class ComparisonUI():
             const plate_indices = []
             const miss_indices = []
             const hit_indices = []
-            const thresh = '5SD '+metric.value.split(' ')[1]
+            const thresh = metric.value + ' Z'
 
             for (var i = 0; i < source.get_length(); i++) {
                 if (%s) {
                     plate_indices.push(i)
                 }
-                if ((source.data[thresh][i] != 1) ||
+                if ((Math.abs(source.data[thresh][i]) <= 5) ||
                     (source.data['Compound'][i] == 'EMPTY' ) ||
                     (source.data['Compound'][i] == '0' ) ||
-                    (source.data['Compound'][i] == 'H2O' )) {
+                    (source.data['Compound'][i] == 'H2O' ) ||
+                    (source.data['%%CV'][i] > source.data['CVcutoff'][i])) {
                     miss_indices.push(i)
                 }
-                if ((source.data[thresh][i] == 1) &&
+                if ((Math.abs(source.data[thresh][i]) >= 5) &&
                     (source.data['Compound'][i] != 'DMSO' ) &&
                     (source.data['Compound'][i] != 'EMPTY' ) &&
                     (source.data['Compound'][i] != '0' ) &&
-                    (source.data['Compound'][i] != 'H2O' )) {
+                    (source.data['Compound'][i] != 'H2O' ) &&
+                    (source.data['%%CV'][i] <= source.data['CVcutoff'][i])) {
                     hit_indices.push(i)
                 }
             }
@@ -139,12 +154,12 @@ class ComparisonUI():
             // tell the glyph which field of the source y should refer to
             glyphs['Miss'].glyph.y.field = metric.value
             glyphs['DMSO'].glyph.y.field = metric.value
-            glyphs['5SD Hit'].glyph.y.field = metric.value
+            glyphs['Hit'].glyph.y.field = metric.value
 
             // manually trigger change event to re-render
             glyphs['Miss'].glyph.change.emit()
             glyphs['DMSO'].glyph.change.emit()
-            glyphs['5SD Hit'].glyph.change.emit()
+            glyphs['Hit'].glyph.change.emit()
 
             // update label/legend for metric change
             axis.axis_label = metric.value
