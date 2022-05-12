@@ -20,6 +20,7 @@ class ComparisonUI():
                 exp_conditions (list): conditions that the plates can be sorted in
                                        (called iterables elsewhere)
         '''
+        # BUG: When first launched nothing is drawn (at least for large datasets?)
         # Look for Delta metrics (e.g. Delta Lifetime)
         deltas = list(
             np.sort(left_df.columns[left_df.columns.str.contains('Delta')]))
@@ -43,7 +44,7 @@ class ComparisonUI():
         # TODO: Make it possible to scroll through plates with multiple constructs on a single plate
         # NOTE: Below fixes the case where if there is only one subset type,
         #       so it doesnt split that sting
-        plate_subsets = [','.join(subset) if isinstance(subset, tuple) else subset
+        plate_subsets = [','.join(map(str, subset)) if isinstance(subset, tuple) else subset
                          for subset in plate_subsets]
         self.subset_Select = Select(
             title='Experimental Subset:', value=plate_subsets[0], options=plate_subsets)
