@@ -1,3 +1,4 @@
+import warnings
 import numpy as np
 from statsmodels import robust
 import os
@@ -85,10 +86,11 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
 
         fit = lifetimeData.lifetimesim
         fit = fit/np.trapz(fit, axis=0)
-
-        residual = np.sqrt(
-            np.nanmean(((data - fit)**2)[lifetimeData.fit_range], axis=0))
-        # if the fit failed, there will be some occurances of nan due to normalization
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", category=RuntimeWarning)
+            residual = np.sqrt(
+                np.nanmean(((data - fit)**2)[lifetimeData.fit_range], axis=0))
+            # if the fit failed, there will be some occurances of nan due to normalization
         residual[~np.isfinite(residual)] = 1
 
         platedata['rmsd'] = residual
