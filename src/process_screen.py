@@ -29,7 +29,7 @@ def process_screen(files, platemap, control_wells, tool_wells):
                                        ) - (names[plate_loc]-1)*platesize,
                                       (tool_wells[tool_wells.Plate == names[plate_loc]].index
                                        ) - (names[plate_loc]-1)*platesize),
-                                kwds={'save': True},
+                                kwds={'save': True, 'platesize': platesize},
                                 callback=update_progress)
                for names, file_subset in files.groupby(list(iterables))]
 

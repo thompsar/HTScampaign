@@ -20,7 +20,7 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
 
     platenumber = file_subset.Plate.values[0]
     basis = file_subset.Basis.values[0]
-    platedata = hts_plate(platenumber)
+    platedata = hts_plate(platenumber, platesize=kwargs.get('platesize', 1536))
 
     # find the user added columns ie the iterables (construct, date, pH etc.)
     standard_columns = ['Plate', 'IRF',
@@ -79,21 +79,23 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
     if 'Lifetime' in metrics:
         # create residual flag
         np.seterr(divide='ignore', invalid='ignore')
-        data = lifetimeData.ordinate[:, lifetimeData.primary_channel::lifetimeData.metadata['nchannels']]
+        data = lifetimeData.ordinate
+        data = data[:, lifetimeData.primary_channel::lifetimeData.metadata['nchannels']]
         data = data/np.trapz(data, axis=0)
 
         fit = lifetimeData.lifetimesim
         fit = fit/np.trapz(fit, axis=0)
 
         residual = np.sqrt(
-            np.mean(((data - fit)**2)[lifetimeData.fit_range], axis=0))
+            np.nanmean(((data - fit)**2)[lifetimeData.fit_range], axis=0))
         # if the fit failed, there will be some occurances of nan due to normalization
         residual[~np.isfinite(residual)] = 1
 
         platedata['rmsd'] = residual
-        nrmsd = (residual - np.median(residual))/np.median(residual)
+        nrmsd = (residual - np.nanmedian(residual))/np.nanmedian(residual)
         platedata['nRMSD'] = nrmsd
-        __, center, wing_edge = cutoff_point(nrmsd, cutoff_limit=7)
+        __, center, wing_edge = cutoff_point(
+            nrmsd[~np.isnan(lifetimeData.lifetime)], cutoff_limit=7)
         platedata['Residual'] = (np.abs(nrmsd-center) >= wing_edge)*1
 
     if 'Spectralr' in metrics:
