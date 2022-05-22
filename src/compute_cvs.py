@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+import warnings
 
 
 def compute_cvs(df, iterables, metric='Lifetime', control='DMSO', pinwise=False, pins=8):
@@ -10,6 +11,11 @@ def compute_cvs(df, iterables, metric='Lifetime', control='DMSO', pinwise=False,
     '''
     if not isinstance(control, list):
         control = [control]
+
+    if df[df.Compound == 'DMSO'].shape[0] == 0:
+
+        warnings.warn("DMSO not found on plate, CVs not computed")
+        return pd.DataFrame([]), df
 
     rows = df.Row.drop_duplicates().values
     ncols = df.Col.drop_duplicates().values.shape[0]
