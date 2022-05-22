@@ -17,11 +17,12 @@ class lifetime(mvmfile):
         """
         # process lifetime MVMfile using MVMFile class
         super().__init__(path)
-        assert self.type == 'Lifetime', 'mvm is not a lifetime file'
+        assert (self.type == 'Lifetime') | (self.type ==
+                                            'IRF'), 'mvm is not a lifetime/IRF file'
         self.__dict__.update(**kwargs)
         self.kwargs = kwargs
 
-        if params == None:
+        if params is None:
             params = np.zeros(8)
             params[0] = 5  # Ch1 Low: Time (ns)
             params[1] = 30  # Ch1 High: Time (ns)
@@ -33,61 +34,63 @@ class lifetime(mvmfile):
             params[7] = 61  # Ch2 Offset
 
         self.params = params
+        if self.type == 'IRF':
+            self.primary_channel = (
+                self.abcissa[self.ordinate[:, 0].argmax()] > 40) * 1
+        else:
+            self.primary_channel = 0
+
+        self.peak = np.zeros(self.metadata['Nwells'])
+        self.intensity = np.zeros(self.metadata['Nwells'])
+        self.moment = np.zeros(self.metadata['Nwells'])
+        self.ratio = np.zeros(self.metadata['Nwells'])
+
+        self.compute_metrics()
+
+    def compute_metrics(self):
+        # If maximal value of first two columns is > 40ns and 2 channels,
+        # primary channel is ch2 (idx 1). Only care about the data in the primary channel.
+        #
+        nchannels = self.metadata['nchannels']
+
+        if self.primary_channel:
+            self.params[4] = 50  # Lifetime Fit Low: Time (ns)
+            self.params[5] = 100  # Lifetime Fit High: Time (ns)
 
         # Find the index position of the nearest points on x-axis to the selected params
         xindex = np.abs(np.floor(self.abcissa) -
-                        params[:, np.newaxis]).argmin(axis=1)
+                        self.params[:, np.newaxis]).argmin(axis=1)
         channel_ranges = [np.arange(xindex[0], xindex[1]+1),  # ch1,
                           np.arange(xindex[2], xindex[3]+1)]  # ch2
         # +1 to make end inclusive in range
         self.fit_range = np.arange(xindex[4], xindex[5]+1)
 
-        nchannels = self.metadata['nchannels']
-        reduced_columns = int(self.metadata['data_columns']/nchannels)
-#         peak = np.zeros([nchannels, self.metadata['Nwells']])
-#         intensity = np.zeros([nchannels, self.metadata['Nwells']])
-#         moment = np.zeros([nchannels,self.metadata['Nwells']])
-        # above didnt work when 1 channel data, or incomplete plates, probably.
-        # introduced reduced_columns instead since Nwells is always plate size.
-        peak = np.zeros([nchannels, reduced_columns])
-        intensity = np.zeros([nchannels, reduced_columns])
-        moment = np.zeros([nchannels, reduced_columns])
-        ratio = np.zeros(self.metadata['data_columns'])
+        # Recall that in 2 channel data ordinate has 2 channels per well, so step over
+        # secondary channel as needed with primary_channel::nchannels
+        data_window = self.ordinate[channel_ranges[self.primary_channel],
+                                    self.primary_channel::nchannels]
+        self.peak = np.max(data_window, axis=0)
 
-        # If Flip channels is true (for when OFP is used, channel 2 is used for primary detection), flip the data order
-        # such that the first row is always the primary channel. This will cause problems if flag is true and nchan = 1
-        # Check to see if data is likely IRF (few data columns) AND in channel 2, flip for accurate moment calc
-        # and other metrics that matter less
-        flip_channels = ((self.abcissa[self.ordinate[:, 0].argmax()] > 40) & (
-            self.metadata['data_columns'] < 20))
+        self.intensity = np.sum(data_window, axis=0)
 
-        for idx in range(nchannels):
-
-            peak[idx, :] = np.max(
-                self.ordinate[channel_ranges[idx+0 ^ flip_channels], idx::nchannels], axis=0)
-
-            intensity[idx, :] = np.sum(
-                self.ordinate[channel_ranges[idx+0 ^ flip_channels], idx::nchannels], axis=0)
-
-            moment[idx, :] = np.sum((self.ordinate[channel_ranges[idx+0 ^ flip_channels], idx::nchannels] *
-                                     self.abcissa[channel_ranges[idx+0 ^ flip_channels], np.newaxis]), axis=0)/(
-                np.sum(self.ordinate[channel_ranges[idx+0 ^ flip_channels], idx::nchannels], axis=0))  # -params[6+idx]
+        self.moment = np.dot(self.abcissa[channel_ranges[self.primary_channel]],
+                             data_window) / np.sum(data_window, axis=0)
 
         # if 2 channel calculate ratio
         if(nchannels == 2):
-
-            # This will not be correct if Ch1/Ch2 flipped and an IRF is not loaded (which triggers flip)
-            ratio = np.max(self.ordinate[channel_ranges[0], 0::2], axis=0) /\
+            self.ratio = np.max(self.ordinate[channel_ranges[0], 0::2], axis=0) /\
                 np.max(self.ordinate[channel_ranges[1], 1::2], axis=0)
 
-        self.raw_moment = moment  # save for perfomring IRF corrected moment
-        # correct moment for inherent offset
-        self.moment = moment - params[6:, np.newaxis][:nchannels]
-        self.intensity = intensity
-        self.ratio = ratio
-        self.peak = peak
+            # invert if primary channel is ch2
+            if self.primary_channel:
+                self.ratio = 1/self.ratio
 
-    def fit(self, irf, ncomponents=1, fit_params=None, idxs=None):
+        self.raw_moment = self.moment  # save for perfomring IRF corrected moment
+        # correct moment for inherent offset
+        self.moment = self.moment - \
+            self.params[6+self.primary_channel:, np.newaxis]
+
+    def fit(self, irf, ncomponents=1):
         """
         irf (mvm oject): pre-loaded IRF MVMfile object OR path to IRF
         ncomponents: number of exponentials to fit with
@@ -104,25 +107,12 @@ class lifetime(mvmfile):
         if not isinstance(irf, lifetime):
             irf = lifetime(irf)
 
+        # recompute metrics if irf shows need for channel flip
+        if self.primary_channel != irf.primary_channel:
+            self.primary_channel = irf.primary_channel
+            self.compute_metrics()
+
         self.irf = np.mean(irf.ordinate, axis=1)
-
-        # flip channels if IRF peak is > 40ns, this means channel 2 is primary channel
-        flip_channels = self.abcissa[self.irf.argmax()] > 40
-
-        if flip_channels:
-            self.params[4] = 50  # Lifetime Fit Low: Time (ns)
-            self.params[5] = 100  # Lifetime Fit High: Time (ns)
-
-            # this is duplicate code from above, CLEAN THIS UP!!
-            # Find the index position of the nearest points on x-axis to the selected params
-            xindex = np.abs(np.floor(self.abcissa) -
-                            self.params[:, np.newaxis]).argmin(axis=1)
-            channel_ranges = [np.arange(xindex[0], xindex[1]+1),  # ch1,
-                              np.arange(xindex[2], xindex[3]+1)]  # ch2
-            # +1 to make end inclusive in range
-            self.fit_range = np.arange(xindex[4], xindex[5]+1)
-
-            self.ratio = 1/self.ratio  # ratio must be flipped to account for channel switch
 
         # 1 component initial conditions
         initialConditions = np.array([1., 2.])
@@ -139,23 +129,16 @@ class lifetime(mvmfile):
 
         self.dt = np.median(np.diff(irf.abcissa))
 
-        # Simplifying this, there seems no reason to store avg tau with this, causes confusion since it is store
-        # later in self.lifetime
-        # self.fitresults = np.zeros([ncomponents*2+1,self.metadata['data_columns']]) #+1 for average intensity tau
-        # new version
         self.fitresults = np.zeros(
-            [ncomponents*2, self.metadata['data_columns']])
+            [ncomponents*2, self.metadata['Nwells']])
 
         self.lifetimesim = np.zeros(
-            [self.metadata['data_rows'], self.metadata['data_columns']])
+            [self.metadata['data_rows'], self.metadata['Nwells']])
 
-        # If 2 channel data, skip the second channel and fit channel 1 only
-        # unless OFP is in the second channel, then flip
-        for i in range(0 ^ flip_channels, self.metadata['data_columns'], self.metadata['nchannels']) if idxs is None else np.array(idxs)*self.metadata['nchannels']+0 ^ flip_channels:
-
-            # Select waveform for fitting
-
-            waveform = self.ordinate[:, i]
+        # Only fit waveforms in the primary channel
+        waveforms = self.ordinate[:,
+                                  self.primary_channel::self.metadata['nchannels']]
+        for i, waveform in enumerate(waveforms.T):
 
             # Check to see if there is any signal
             # If signal is too low, results in lifetime/delta lifetime of NaN
@@ -168,11 +151,11 @@ class lifetime(mvmfile):
             def fit_func(x): return self.lifetime_fit(x, waveform)
 
             # don't fit if it was an empty well
+
             if ~np.isnan(waveform).all():
                 # NEED to define initialCondtiions and bounds
                 results = minimize(
                     fit_func, initialConditions, bounds=mybounds)
-
                 self.fitresults[:, i] = results.x  # [amp1, tau1, amp2, tau2]
                 self.lifetimesim[:, i] = self.lifetime_sim(results.x)
 
@@ -183,36 +166,20 @@ class lifetime(mvmfile):
             a_normed = amps*taus/norm_coeff
         avgtau = np.sum(a_normed*taus, axis=0)
 
-        # added nchannels below due to errors for 1 channel only data, need a thorough check this is solved and should also
-        # probably simplify this so its not an issue
-        # i.e. dont bother fitting second channel at all!
-        self.lifetime = avgtau[0 ^ flip_channels::self.metadata['nchannels']]
+        self.lifetime = avgtau
 
         # Moment Adjustment
         # Subtract the moment of the irf from the raw moment
-        # HI had an issue here for 1 channel data, might persist in some cases!!
-        # need to reevaluate how channel flipping is handled, simplify storage of fit.
-        # i.e. why bother storing moment and lifetime data for channel 2 anyway.
 
-        # only subtract irf moment from appropriate channel, other channel has already been adjusted by params
-        self.moment[0 ^ flip_channels, :] = self.raw_moment[0 ^
-                                                            flip_channels, :] - np.median(irf.raw_moment)  # to handle OFP data
-
-        # flip all metrics so the "primary channel" is the first in the array
-        if self.metadata['nchannels'] == 2:
-            self.moment = self.moment[[
-                0 ^ flip_channels, 1 ^ flip_channels], :]
-            self.intensity = self.intensity[[
-                0 ^ flip_channels, 1 ^ flip_channels], :]
-            self.peak = self.peak[[0 ^ flip_channels, 1 ^ flip_channels], :]
+        self.moment = self.raw_moment - np.median(irf.raw_moment)
 
         if self.kwargs.get('save', False):
-            np.savez(os.path.join('data', 'processed', os.path.basename(self.path).split('.')[0]+'.npz'),
+            np.savez(os.path.join('data', 'processed',
+                                  os.path.basename(self.path).split('.')[0]+'.npz'),
                      abcissa=self.abcissa,
-                     ordinate=self.ordinate[:, 0 ^
-                                            flip_channels::self.metadata['nchannels']],
-                     fit=self.lifetimesim[:, 0 ^
-                                          flip_channels::self.metadata['nchannels']],
+                     ordinate=self.ordinate[:,
+                                            self.primary_channel::self.metadata['nchannels']],
+                     fit=self.lifetimesim,
                      fit_range=self.abcissa[self.fit_range][[0, -1]],
                      params=self.params)
 
@@ -265,10 +232,6 @@ class lifetime(mvmfile):
             e = b*(a*FullShift+4.*HalfShift*c+ShiftedLaser)
             f = lfilter(a**np.arange(0, len(FullShift)-2+1),
                         1, np.concatenate(([0], e[1:])))
-
-
-#             f = np.convolve(np.concatenate(([0],e[1:])), a**np.arange(0,len(FullShift)-2+1), mode='valid')
-#             #lfilter(b, [1.0], x)[:, len(b) - 1:]
 
             return f
 

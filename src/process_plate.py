@@ -37,9 +37,9 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
         lifetimefile = os.path.join(
             'data', 'raw', 'lifetime', file_subset.Lifetime.values[0])
         lifetimeData = lifetime(lifetimefile, **kwargs).fit(irffile)
-        platedata['Peak'] = lifetimeData.peak[0]
+        platedata['Peak'] = lifetimeData.peak
 
-        metrics.update({'Moment': lifetimeData.moment[0],
+        metrics.update({'Moment': lifetimeData.moment,
                         'Lifetime': lifetimeData.lifetime,
                         'Ch1/Ch2 ratio': lifetimeData.ratio})
     except FileNotFoundError:
@@ -77,17 +77,12 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
                           ' Z'] = (value - plate_median)/plate_mad
 
     if 'Lifetime' in metrics:
-
         # create residual flag
-        flip_channels = lifetimeData.abcissa[lifetimeData.irf.argmax()] > 40
-
         np.seterr(divide='ignore', invalid='ignore')
-        data = lifetimeData.ordinate[:, 0 ^
-                                     flip_channels::lifetimeData.metadata['nchannels']]
+        data = lifetimeData.ordinate[:, lifetimeData.primary_channel::lifetimeData.metadata['nchannels']]
         data = data/np.trapz(data, axis=0)
 
-        fit = lifetimeData.lifetimesim[:, 0 ^
-                                       flip_channels::lifetimeData.metadata['nchannels']]
+        fit = lifetimeData.lifetimesim
         fit = fit/np.trapz(fit, axis=0)
 
         residual = np.sqrt(
