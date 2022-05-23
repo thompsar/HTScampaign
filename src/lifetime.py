@@ -173,6 +173,11 @@ class lifetime(mvmfile):
 
         self.moment = self.raw_moment - np.median(irf.raw_moment)
 
+        # make other metrics match lifetime where data was not fit (not to say that there wasnt)
+        # data there from the empty well, but it clutters things in the screen readout
+        for metric in [self.moment, self.raw_moment, self.peak, self.intensity, self.ratio]:
+            metric[np.isnan(self.lifetime)] = np.nan
+
         if self.kwargs.get('save', False):
             np.savez(os.path.join('data', 'processed',
                                   os.path.basename(self.path).split('.')[0]+'.npz'),
