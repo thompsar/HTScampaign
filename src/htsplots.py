@@ -58,6 +58,11 @@ def inspector(location, files, screen):
                'Delta Lifetime Z', 'Ch1/Ch2 Z', '%CV', 'nRMSD', 'Residual'],
               ['Compound', 'Construct', 'Delta SpectralR',
                'Delta SpectralR Z', 'SI Z', '%CV']]
+
+    # filter out unavailable columns
+    tables = [list(screen.columns[screen.columns.isin(table)])
+              for table in tables]
+
     offset = [[0, 0], [-40, -100]]
     if len(exists) == 2:
         fig, axs = plt.subplots(1, 2, figsize=(16, 8))
