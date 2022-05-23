@@ -1,6 +1,6 @@
+import multiprocessing as mp
 import numpy as np
 import pandas as pd
-import multiprocessing as mp
 from tqdm.notebook import tqdm
 from statsmodels import robust
 
@@ -8,7 +8,9 @@ from src.process_plate import process_plate
 
 
 def process_screen(files, platemap, control_wells, tool_wells):
-
+    '''
+    Loads and processes each plate in a screen utilizing all available cores
+    '''
     iterables = files.columns[~files.columns.isin(
         ['IRF', 'Lifetime', 'Spectral', 'Basis', 'Notes'])].values
     plate_loc = np.argwhere(iterables == 'Plate')[0][0]
