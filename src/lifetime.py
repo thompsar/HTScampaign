@@ -1,7 +1,7 @@
 import numpy as np
 import os
-from scipy.optimize import minimize
-from scipy.signal import lfilter
+from scipy.optimize import minimize, differential_evolution, least_squares
+from scipy.ndimage import shift
 from src.mvmfile import mvmfile
 
 
@@ -44,6 +44,7 @@ class lifetime(mvmfile):
         self.intensity = np.zeros(self.metadata['Nwells'])
         self.moment = np.zeros(self.metadata['Nwells'])
         self.ratio = np.zeros(self.metadata['Nwells'])
+        self.time = self.abcissa
 
         self.compute_metrics()
 
@@ -90,7 +91,7 @@ class lifetime(mvmfile):
         self.moment = self.moment - \
             self.params[6+self.primary_channel:, np.newaxis]
 
-    def fit(self, irf, ncomponents=1):
+    def fit(self, irf, ncomponents=1, method='lm'):
         """
         irf (mvm oject): pre-loaded IRF MVMfile object OR path to IRF
         ncomponents: number of exponentials to fit with
@@ -101,7 +102,13 @@ class lifetime(mvmfile):
 
 
         """
-        # need to add stuff to handle fit_params != None, ie when wnat to set initial conditions
+
+        def chi_sq(lifetime_coeff):
+            convolution = self.convolve(lifetime_coeff)
+            residual = convolution - self.waveform
+
+            chi_sq = np.sum(residual[self.fit_range]**2)
+            return chi_sq
 
         # Check to see if irf is path or mvm, load mvm if path
         if not isinstance(irf, lifetime):
@@ -114,53 +121,68 @@ class lifetime(mvmfile):
 
         self.irf = np.mean(irf.ordinate, axis=1)
 
-        # 1 component initial conditions
-        initialConditions = np.array([1., 2.])
-        lower_bound = np.array([0.1, 0.1])
-        upper_bound = np.array([50, 50])
-
-        mybounds = np.stack([lower_bound, upper_bound], axis=1)
-
-        self.laser = self.laser_interpolate()
-        self.ncomponents = ncomponents
-
         if len(self.irf) != len(self.abcissa):
             raise ValueError('IRF and Data dont match in size')
 
         self.dt = np.median(np.diff(irf.abcissa))
+        self.ncomponents = ncomponents
 
         self.fitresults = np.zeros(
             [ncomponents*2, self.metadata['Nwells']])
+        self.qshifts = np.zeros(self.metadata['Nwells'])
 
         self.lifetimesim = np.zeros(
             [self.metadata['data_rows'], self.metadata['Nwells']])
 
-        # Only fit waveforms in the primary channel
+        # Amps, Taus, q-shift
+        bounds = [[.1, 1000*np.max(self.ordinate)]] * \
+            ncomponents + [[1, 100]]*ncomponents + [[-1, 1]]
+
+        # Only fit waveforms in the primary channel, rotate so one full waveform per row
         waveforms = self.ordinate[:,
-                                  self.primary_channel::self.metadata['nchannels']]
-        for i, waveform in enumerate(waveforms.T):
+                                  self.primary_channel::self.metadata['nchannels']].T
+        for i, self.waveform in enumerate(waveforms):
 
             # Check to see if there is any signal
             # If signal is too low, results in lifetime/delta lifetime of NaN
             # Whether or not these should not be fit (they can be), should be deterimined
             # likely a problem well, though, so NAN serves as a good way to flag these.
-            if np.max(waveform[self.fit_range]) < 10:
+            if np.max(self.waveform[self.fit_range]) < 10:
                 continue
 
-            # Perform the minimization
-            def fit_func(x): return self.lifetime_fit(x, waveform)
+            if method == 'differential-evolution':
+                # NOTE: takes 5min per plate for 1 component for no apparent benefit in lifetime
+                # But q-shifts are different
+                def fit_func(lifetime_coeff): return chi_sq(
+                    lifetime_coeff)  # convolve and return chi-sq
+                fitresult = differential_evolution(fit_func, bounds)['x']
 
-            # don't fit if it was an empty well
+            elif method == 'lm':
+                def fit_func(lifetime_coeff): return (self.convolve(
+                    lifetime_coeff)-self.waveform)[self.fit_range]  # convolve and return residual
 
-            if ~np.isnan(waveform).all():
-                # NEED to define initialCondtiions and bounds
-                results = minimize(
-                    fit_func, initialConditions, bounds=mybounds)
-                self.fitresults[:, i] = results.x  # [amp1, tau1, amp2, tau2]
-                self.lifetimesim[:, i] = self.lifetime_sim(results.x)
+                guess = [max(self.waveform)]*ncomponents + \
+                        [15]*ncomponents+[0]
+                fitresult = least_squares(fit_func, x0=guess, method='lm').x
 
-        amps = self.fitresults[::2, :]
-        taus = self.fitresults[1::2, :]
+            elif method == 'minimize':
+                # Perform the minimization
+                def fit_func(lifetime_coeff): return chi_sq(
+                    lifetime_coeff)
+                guess = [max(self.waveform)]*ncomponents + \
+                        [15]*ncomponents+[0]
+                fitresult = minimize(
+                    fit_func, x0=guess, bounds=bounds).x
+
+            else:
+                raise ValueError('Method \''+method+'\' not recognized')
+
+            self.fitresults[:, i] = fitresult[:-1]  # [amps...,taus...]
+            self.qshifts[i] = fitresult[-1]
+            self.lifetimesim[:, i] = self.convolve(fitresult)
+
+        amps = self.fitresults[:ncomponents, :]
+        taus = self.fitresults[ncomponents:, :]
         norm_coeff = np.sum(amps*taus, axis=0)
         with np.errstate(divide='ignore', invalid='ignore'):
             a_normed = amps*taus/norm_coeff
@@ -190,74 +212,50 @@ class lifetime(mvmfile):
 
         return self
 
-    def laser_interpolate(self):
+    def convolve(self, lifetime_coeff):
+        '''
+        Application of the Trapezoid approximation for convolution of directly measured IRF
+        Adapted from Talbot et al. J. Fluoresc (2015) 25:1169-1182 Equation 10a
+        https://link.springer.com/article/10.1007/s10895-015-1583-4
 
-        # IRF interpolation, a better way should be found for this.
-        # Can be accomplished easily using scipy shift
-        N = len(self.irf)
-        FullShift = np.zeros(N)
+        Attempts to compute equation 10(a) from above article by first separating out exponential
+        term and computing cumsum (very fast). This may fail though due to overflow,
+        usually at np.exp(1.e03). When it fails, must keep exponential term together and more
+        exaustively compute the summation, which includes computation of matrix diagionals
+        of an outer product.
 
-        FullShift[2:N-1] = self.irf[1:N-2]
+        Fast computation of sum of matrix diagonals adapted from
+        https://stackoverflow.com/questions/35066820/direct-way-to-generate-sum-of-all-parallel-diagonals-in-numpy-pandas/35067193
+        Using a shifted trace is slower than some of the other options but seems faster when
+        dealing with larger arrays.
+        '''
+        ncomponents = len(lifetime_coeff[:-1])//2
+        amps, taus = np.split(lifetime_coeff[:ncomponents*2], 2)
+        qshift = lifetime_coeff[-1]
+        shifted_irf = shift(self.irf/np.max(self.irf), qshift)
 
-        # Interpolate using Bessel's formula to find the points halfway between the
-        # measured points.  This is based off of the shifted waveform.
-        b1 = 3./256.
-        b2 = -25./256.
-        b3 = 150./256.
-        HalfShift = np.zeros(N)
+        c1IRF = (taus*(taus/self.dt*(np.exp(self.dt/taus)-1)-1)
+                 )[:, None] * shifted_irf
+        c2IRF = (taus*(np.exp(self.dt/taus) - taus/self.dt*(np.exp(self.dt/taus)-1))
+                 )[:, None] * np.concatenate((shifted_irf[1:], shifted_irf[:1]))
+        IRF = (c1IRF + c2IRF)/2
 
-        HalfShift[2:N-3] = (b1*(FullShift[5:N]+FullShift[:N-5]) +
-                            b2*(FullShift[4:N-1]+FullShift[1:N-4]) +
-                            b3*(FullShift[3:N-2]+FullShift[2:N-3]))
+        exponent = self.time/taus[:, None]
+        with np.errstate(over='raise'):
+            try:
+                convolution_components = np.exp(-exponent) * \
+                    np.cumsum(np.exp(exponent) * IRF, axis=1)
 
-        ShiftedLaser = np.concatenate((FullShift[1:], [0]))
-        # Fullshift is IRF shifted right one index
-        # halfshift is interpolated values at the half interval (between indicies)
-        # shfited laser is just the original IRF
+            except FloatingPointError:
 
-        return [FullShift, HalfShift, ShiftedLaser]
+                # compute outer product
+                outer = IRF[:, :, None] * \
+                    np.exp(-np.arange(len(self.waveform)) *
+                           self.dt/taus[:, None])[:, None, :]
+                # sum diagonals of outer product
+                convolution_components = np.array([np.trace(np.rot90(outer, axes=(
+                    1, 2)), offset=i, axis1=1, axis2=2)
+                    for i in range(self.waveform.size-1, -1, -1)]).T
 
-    def convolute(self, exp_components):
-        """
-        Args:
-            exp_components: 1d Vector of form [a1,tau1,a2,tau2, etc.]
-        """
-        amps = exp_components[::2]
-        taus = exp_components[1::2]
-
-        # Scatter and Shift capabilities could be added here
-
-        def fluor_decay(dt, tau, laserprofile):
-            [FullShift, HalfShift, ShiftedLaser] = laserprofile
-
-            a = np.exp(-dt/tau)
-            b = dt/6
-            c = np.exp(-dt/(2*tau))
-
-            e = b*(a*FullShift+4.*HalfShift*c+ShiftedLaser)
-            f = lfilter(a**np.arange(0, len(FullShift)-2+1),
-                        1, np.concatenate(([0], e[1:])))
-
-            return f
-
-        A = np.array([amp for amp in amps])
-
-        F = np.stack([fluor_decay(self.dt, tau, self.laser) for tau in taus])
-
-        # Create full decay profile
-        convolution = np.dot(A, F)
-        return convolution, A, F
-
-    def lifetime_fit(self, exp_components, waveform):
-
-        convolution, A, F = self.convolute(exp_components)
-        residual = convolution - waveform
-        chisquared = np.sum((residual[self.fit_range]**2))
-
-        return chisquared
-
-    def lifetime_sim(self, exp_components):
-
-        convolution, A, F = self.convolute(exp_components)
-
+        convolution = np.dot(amps, convolution_components)
         return convolution

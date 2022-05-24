@@ -47,13 +47,19 @@ def process_screen(files, platemap, control_wells, tool_wells):
             solution, how='outer', on=['Row', 'Col', 'Plate']))
     screen.reset_index(inplace=True)
 
+    # NOTE: Compute z-scores for interfering metrics on a screen wide basis per construct/conditon
+    # TODO: Does not currently account for tool wells
     if 'Ch1/Ch2 ratio%' in screen.columns:
-        screen['Ch1/Ch2 Z'] = (screen['Ch1/Ch2 ratio%'] - screen['Ch1/Ch2 ratio%'].median()
-                               ) / robust.mad(screen['Ch1/Ch2 ratio%'].dropna())
+        for condition, group in screen.groupby(list(iterables[iterables != 'Plate'])):
+
+            screen.loc[group.index, 'Ch1/Ch2 Z'] = (group['Ch1/Ch2 ratio%'] -
+                                                    group['Ch1/Ch2 ratio%'].median()) / \
+                                                        robust.mad(group['Ch1/Ch2 ratio%'].dropna())
 
     if 'SI' in screen.columns:
-        screen['SI Z'] = (screen['SI'] - screen['SI'].median()
-                          ) / robust.mad(screen['SI'].dropna())
+        for condition, group in screen.groupby(list(iterables[iterables != 'Plate'])):
+            screen.loc[group.index, 'SI Z'] = (group['SI'] - group['SI'].median()) / \
+                                                robust.mad(group['SI'].dropna())
         screen['Hit Flag'] = screen['Delta Lifetime Z']/screen['SI Z']
 
     return screen

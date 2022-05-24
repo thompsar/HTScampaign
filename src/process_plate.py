@@ -42,7 +42,8 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
 
         metrics.update({'Moment': lifetimeData.moment,
                         'Lifetime': lifetimeData.lifetime,
-                        'Ch1/Ch2 ratio': lifetimeData.ratio})
+                        'Ch1/Ch2 ratio': lifetimeData.ratio,
+                        'Qshift': lifetimeData.qshifts})
     except FileNotFoundError:
         pass
 
