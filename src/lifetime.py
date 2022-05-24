@@ -147,7 +147,7 @@ class lifetime(mvmfile):
             # If signal is too low, results in lifetime/delta lifetime of NaN
             # Whether or not these should not be fit (they can be), should be deterimined
             # likely a problem well, though, so NAN serves as a good way to flag these.
-            if np.max(self.waveform[self.fit_range]) < 10:
+            if np.max(self.waveform[self.fit_range]) < 15:  # was 10, let it some bad scans
                 continue
 
             if method == 'differential-evolution':
