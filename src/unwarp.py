@@ -39,13 +39,16 @@ def unwarp(df):
         platedata.loc[scan_order, metric] = (
             values.values - medians.values)+dmso_medians.median()
 
+        # Compute Z-scores
+        plate_mad = robust.mad(platedata['Delta ' + metric].dropna())
+        # Don't need to compute median for z-score since it is zero for Delta values
+        platedata.loc[:, 'Delta ' + metric +
+                      ' Z'] = platedata['Delta ' + metric]/plate_mad
+
         # Save results back to original df
         df.loc[:, 'Delta ' + metric] = platedata.loc[:, 'Delta ' + metric].values
+        df.loc[:, 'Delta ' + metric + ' Z'] = platedata.loc[:,
+                                                            'Delta ' + metric + ' Z'].values
         df.loc[:, metric] = platedata.loc[:, metric].values
-
-        # Compute Z-scores
-        plate_mad = robust.mad(platedata[metric].dropna())
-        # Don't need to compute median for z-score since it is zero for Delta values
-        platedata.loc[:, 'Delta '+metric+' Z'] = df[metric]/plate_mad
 
     return df
