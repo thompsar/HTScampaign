@@ -91,7 +91,7 @@ class lifetime(mvmfile):
         self.moment = self.moment - \
             self.params[6+self.primary_channel:, np.newaxis]
 
-    def fit(self, irf, ncomponents=1, method='lm'):
+    def fit(self, irf, ncomponents=1, method='lm', fit_qshift=False):
         """
         irf (mvm oject): pre-loaded IRF MVMfile object OR path to IRF
         ncomponents: number of exponentials to fit with
@@ -104,10 +104,12 @@ class lifetime(mvmfile):
         """
 
         def chi_sq(lifetime_coeff):
-            convolution = self.convolve(lifetime_coeff)
-            residual = convolution - self.waveform
-
-            chi_sq = np.sum(residual[self.fit_range]**2)
+            # NOTE: technically residual sum of squares, FLTPR fit does not perform well
+            # when using actual chi-square equation, which is technically just RSS of the
+            # pearson residual. FLT data is not poisson(?), so this is probably why.
+            convolution = self.convolve(lifetime_coeff, fit_qshift=fit_qshift)
+            residual = (convolution - self.waveform)[self.fit_range]
+            chi_sq = np.sum((residual**2))
             return chi_sq
 
         # Check to see if irf is path or mvm, load mvm if path
@@ -134,9 +136,22 @@ class lifetime(mvmfile):
         self.lifetimesim = np.zeros(
             [self.metadata['data_rows'], self.metadata['Nwells']])
 
-        # Amps, Taus, q-shift
-        bounds = [[.1, 1000*np.max(self.ordinate)]] * \
-            ncomponents + [[1, 100]]*ncomponents + [[-1, 1]]
+        if fit_qshift:
+
+            # Amps, Taus, q-shift
+            bounds = [[.1, 10*np.nanmedian(self.peak)]] * \
+                ncomponents + [[1, 10]]*ncomponents + [[0, 2]]
+
+            # NOTE: initial conditions cruicial for LM algorithm. Below seem to work well
+        # for 1 and 2 component fits of af488 and for screens whereas setting
+        # tau to 2 and q to 0 did not work in some screen testing.
+            guess = [np.nanmedian(self.peak)]*ncomponents + \
+                [2.]*ncomponents+[0.87]
+        else:
+            # Amps, Taus
+            bounds = [[.1, 10*np.nanmedian(self.peak)]] * \
+                ncomponents + [[1, 10]]*ncomponents
+            guess = [np.nanmedian(self.peak)]*ncomponents + [2.]*ncomponents
 
         # Only fit waveforms in the primary channel, rotate so one full waveform per row
         waveforms = self.ordinate[:,
@@ -147,7 +162,8 @@ class lifetime(mvmfile):
             # If signal is too low, results in lifetime/delta lifetime of NaN
             # Whether or not these should not be fit (they can be), should be deterimined
             # likely a problem well, though, so NAN serves as a good way to flag these.
-            if np.max(self.waveform[self.fit_range]) < 15:  # was 10, let it some bad scans
+
+            if (self.peak[i] < 15) | np.isnan(self.peak[i]):  # was 10, let it some bad scans
                 continue
 
             if method == 'differential-evolution':
@@ -160,39 +176,34 @@ class lifetime(mvmfile):
             elif method == 'lm':
                 def fit_func(lifetime_coeff): return (self.convolve(
                     lifetime_coeff)-self.waveform)[self.fit_range]  # convolve and return residual
-
-                guess = [max(self.waveform)]*ncomponents + \
-                        [15]*ncomponents+[0]
                 fitresult = least_squares(fit_func, x0=guess, method='lm').x
 
             elif method == 'minimize':
-                # Perform the minimization
                 def fit_func(lifetime_coeff): return chi_sq(
                     lifetime_coeff)
-                guess = [max(self.waveform)]*ncomponents + \
-                        [15]*ncomponents+[0]
                 fitresult = minimize(
                     fit_func, x0=guess, bounds=bounds).x
 
             else:
                 raise ValueError('Method \''+method+'\' not recognized')
 
-            self.fitresults[:, i] = fitresult[:-1]  # [amps...,taus...]
-            self.qshifts[i] = fitresult[-1]
+            # [amps...,taus...], ensure positive
+            self.fitresults[:, i] = np.abs(fitresult[:self.ncomponents*2])
+            if fit_qshift:
+                self.qshifts[i] = fitresult[-1]
+            else:
+                self.qshifts[i] = 0
             self.lifetimesim[:, i] = self.convolve(fitresult)
 
         amps = self.fitresults[:ncomponents, :]
         taus = self.fitresults[ncomponents:, :]
-        norm_coeff = np.sum(amps*taus, axis=0)
+        # Compute intensity weighted average lifetime
         with np.errstate(divide='ignore', invalid='ignore'):
-            a_normed = amps*taus/norm_coeff
-        avgtau = np.sum(a_normed*taus, axis=0)
-
-        self.lifetime = avgtau
+            self.lifetime = np.sum(amps*taus**2, axis=0) / \
+                np.sum(amps*taus, axis=0)
 
         # Moment Adjustment
         # Subtract the moment of the irf from the raw moment
-
         self.moment = self.raw_moment - np.median(irf.raw_moment)
 
         # make other metrics match lifetime where data was not fit (not to say that there wasnt)
@@ -212,7 +223,7 @@ class lifetime(mvmfile):
 
         return self
 
-    def convolve(self, lifetime_coeff):
+    def convolve(self, lifetime_coeff, fit_qshift=False):
         '''
         Application of the Trapezoid approximation for convolution of directly measured IRF
         Adapted from Talbot et al. J. Fluoresc (2015) 25:1169-1182 Equation 10a
@@ -229,10 +240,14 @@ class lifetime(mvmfile):
         Using a shifted trace is slower than some of the other options but seems faster when
         dealing with larger arrays.
         '''
-        ncomponents = len(lifetime_coeff[:-1])//2
-        amps, taus = np.split(lifetime_coeff[:ncomponents*2], 2)
-        qshift = lifetime_coeff[-1]
-        shifted_irf = shift(self.irf/np.max(self.irf), qshift)
+        ncomponents = self.ncomponents
+        # take abs to ensure no negative components in fit routines without bounds (lm)
+        amps, taus = np.abs(np.split(lifetime_coeff[:ncomponents*2], 2))
+        if fit_qshift:
+            qshift = lifetime_coeff[-1]
+            shifted_irf = shift(self.irf/np.max(self.irf), qshift)
+        else:
+            shifted_irf = self.irf/np.max(self.irf)
 
         c1IRF = (taus*(taus/self.dt*(np.exp(self.dt/taus)-1)-1)
                  )[:, None] * shifted_irf
@@ -247,15 +262,20 @@ class lifetime(mvmfile):
                     np.cumsum(np.exp(exponent) * IRF, axis=1)
 
             except FloatingPointError:
+                # Below if mathematically true way to solve problem but in practice only happens
+                # for very short taus (i.e. 0.1, usually at boundary conditions). In these cases
+                # convolution components ends up effectively being zero. Way faster to just do that!
 
-                # compute outer product
-                outer = IRF[:, :, None] * \
-                    np.exp(-np.arange(len(self.waveform)) *
-                           self.dt/taus[:, None])[:, None, :]
-                # sum diagonals of outer product
-                convolution_components = np.array([np.trace(np.rot90(outer, axes=(
-                    1, 2)), offset=i, axis1=1, axis2=2)
-                    for i in range(self.waveform.size-1, -1, -1)]).T
+                # # compute outer product
+                # outer = IRF[:, :, None] * \
+                #     np.exp(-np.arange(len(self.waveform)) *
+                #            self.dt/taus[:, None])[:, None, :]
+                # # sum diagonals of outer product
+                # convolution_components = np.array([np.trace(np.rot90(outer, axes=(
+                #     1, 2)), offset=i, axis1=1, axis2=2)
+                #     for i in range(self.waveform.size-1, -1, -1)]).T
+
+                convolution_components = exponent*0
 
         convolution = np.dot(amps, convolution_components)
         return convolution
