@@ -1,24 +1,38 @@
 from src.lifetime import lifetime
-from src.legacy_lifetime import legacy_lifetime
 import numpy as np
 
 irf_path = 'data/raw/irf/IRF_example.mvm'
 lt_path = 'data/raw/lifetime/20min_plate1_lifetime_example.mvm'
 
-legacy = legacy_lifetime(lt_path).fit(irf_path)
-current = lifetime(lt_path).fit(irf_path, fit_qshift=True)
+# Create Backup
+# from src.legacy_lifetime import legacy_lifetime
+# import pickle
+# legacy = legacy_lifetime(lt_path).fit(irf_path)
+# with open('data/raw/lifetime/20min_plate1_lifetime_example.dat', 'wb') as outfile:
+#     pickle.dump(legacy.__dict__, outfile, protocol=pickle.HIGHEST_PROTOCOL)
+
+# Load Backup
+legacy_archive = np.load(
+    'data/raw/lifetime/20min_plate1_lifetime_example.dat', allow_pickle=True)
+legacy = lifetime(legacy_archive['path'])
+for attr, value in legacy_archive.items():
+    legacy.__setattr__(attr, value)
 
 
-def test_peak():
-    assert np.allclose(legacy.peak, current.peak)
+current = lifetime(lt_path).fit(irf_path)
 
 
-def test_params():
-    assert np.all(legacy.params == current.params)
+def test_arrays():
+    attr_list = ['raw_data', 'abcissa', 'ordinate', 'params', 'peak', 'intensity',
+                 'moment', 'ratio', 'fit_range', 'raw_moment']
+    for attr in attr_list:
+        assert np.allclose(legacy.__getattribute__(
+            attr), current.__getattribute__(attr))
 
 
-def test_ordinate():
-    assert np.all(legacy.ordinate == current.ordinate)
+def test_irf():
+    assert np.allclose((legacy.irf/legacy.irf.max())
+                       [legacy.fit_range], current.irf)
 
 
 def test_lifetime():
