@@ -6,14 +6,19 @@ from src.mvmfile import mvmfile
 
 
 class lifetime(mvmfile):
+    """Class for loading and processing lifetime .mvm files
+    """
+
     def __init__(self, path, params=None, **kwargs):
-        """Instantiate lifetime plate
-        Args:
-            path (str): full path to lifetime mvm
-            params: parameters for parsing lifetime data, np.array expected
-
-        Known issues:
-
+        """
+        Parameters
+        ----------
+        path : str
+            Path to lifetime mvm file
+        params : np.array, optional
+            Customize fit parameters, see structure below, by default None
+        kwargs: {save: False}
+            For saving results of fit to .npz (to be deprecated)
         """
         # process lifetime MVMfile using MVMFile class
         super().__init__(path)
@@ -40,15 +45,36 @@ class lifetime(mvmfile):
         else:
             self.primary_channel = 0
 
+        # initialize primary metrics
         self.peak = np.zeros(self.metadata['Nwells'])
         self.intensity = np.zeros(self.metadata['Nwells'])
         self.moment = np.zeros(self.metadata['Nwells'])
         self.ratio = np.zeros(self.metadata['Nwells'])
-        self.time = self.abcissa
-
         self.compute_metrics()
 
+        self.time = self.abcissa[self.fit_range]
+        self.npts = self.time.size
+        self.dt = np.median(np.diff(self.time))
+
+        # components for convolution
+        self.idxs = np.arange(self.npts)
+        self.tri = np.zeros((self.npts, self.npts))
+        self.ones_tri = np.zeros((self.npts, self.npts))
+        for i in range(self.npts):
+            np.fill_diagonal(self.tri[i:, :], self.idxs[i])
+
+        self.ones_tri[np.tril_indices(self.npts)] = 1
+
+        # components for storing fit results. Consider ditching lifetimesim for convolution
+        # on the fly at the very least rename waveformfits, fitresults is a bad name too
+        self.lifetimesim = np.zeros((self.npts, self.metadata['Nwells']))
+        # default is 1 component fit
+        self.fitresults = np.zeros((2, self.metadata['Nwells']))
+        self.qshifts = np.zeros(self.metadata['Nwells'])
+        self.scatters = np.zeros(self.metadata['Nwells'])
+
     def compute_metrics(self):
+
         # If maximal value of first two columns is > 40ns and 2 channels,
         # primary channel is ch2 (idx 1). Only care about the data in the primary channel.
         #
@@ -65,6 +91,7 @@ class lifetime(mvmfile):
                           np.arange(xindex[2], xindex[3]+1)]  # ch2
         # +1 to make end inclusive in range
         self.fit_range = np.arange(xindex[4], xindex[5]+1)
+        self.channel_ranges = channel_ranges
 
         # Recall that in 2 channel data ordinate has 2 channels per well, so step over
         # secondary channel as needed with primary_channel::nchannels
@@ -91,30 +118,41 @@ class lifetime(mvmfile):
         self.moment = self.moment - \
             self.params[6+self.primary_channel:, np.newaxis]
 
-    def fit(self, irf, ncomponents=1, method='lm', fit_qshift=False):
+    def fit(self, irf, ncomponents=1, method='lm', fit_qshift=False,
+            fit_scatter=False, fixed_qshift=None, fixed_scatter=None):
+        """_summary_
+
+        Parameters
+        ----------
+        irf : mvm oject or path string
+            pre-loaded IRF MVMfile object OR path to IRF
+        ncomponents : int, optional
+             number of exponentials to fit with, by default 1
+        method : str, optional
+            lm: (default) Levenberg-Marquardt, fast, dont fit scatter w/o fit_qshift
+            differential-evolution: Robust, considerably slower
+            minimize: alternative to lm, but slower
+        fit_qshift : bool, optional
+            fits qshift otherwise defaults to 0 (original irf), by default False
+        fit_scatter : bool, optional
+            adds light scatter to waveform in form of (shifted) irf, by default False
+        fixed_qshift : float, optional
+            Fractions of time bin width with which to fix q-shift to (from say DMSO fit),
+            by default None
+        fixed_scatter : float, optional
+            float in range (0,1), NOT YET IMPLEMENTED, by default None
+
+        Returns
+        -------
+        _type_
+            _description_
         """
-        irf (mvm oject): pre-loaded IRF MVMfile object OR path to IRF
-        ncomponents: number of exponentials to fit with
-        fit_params: None to use defaults, otherwise must be of form XXX and match ncomponents
-
-
-        Known issues:
-
-
-        """
-
-        def chi_sq(lifetime_coeff):
-            # NOTE: technically residual sum of squares, FLTPR fit does not perform well
-            # when using actual chi-square equation, which is technically just RSS of the
-            # pearson residual. FLT data is not poisson(?), so this is probably why.
-            convolution = self.convolve(lifetime_coeff, fit_qshift=fit_qshift)
-            residual = (convolution - self.waveform)[self.fit_range]
-            chi_sq = np.sum((residual**2))
-            return chi_sq
 
         # Check to see if irf is path or mvm, load mvm if path
         if not isinstance(irf, lifetime):
             irf = lifetime(irf)
+        if np.all(irf.abcissa != self.abcissa):
+            raise ValueError('IRF and Data abcissa dont match')
 
         # recompute metrics if irf shows need for channel flip
         if self.primary_channel != irf.primary_channel:
@@ -122,78 +160,143 @@ class lifetime(mvmfile):
             self.compute_metrics()
 
         self.irf = np.mean(irf.ordinate, axis=1)
-
-        if len(self.irf) != len(self.abcissa):
-            raise ValueError('IRF and Data dont match in size')
-
-        self.dt = np.median(np.diff(irf.abcissa))
-        self.ncomponents = ncomponents
-
-        self.fitresults = np.zeros(
-            [ncomponents*2, self.metadata['Nwells']])
-        self.qshifts = np.zeros(self.metadata['Nwells'])
-
-        self.lifetimesim = np.zeros(
-            [self.metadata['data_rows'], self.metadata['Nwells']])
-
-        if fit_qshift:
-
-            # Amps, Taus, q-shift
-            bounds = [[.1, 10*np.nanmedian(self.peak)]] * \
-                ncomponents + [[1, 10]]*ncomponents + [[0, 2]]
-
-            # NOTE: initial conditions cruicial for LM algorithm. Below seem to work well
-        # for 1 and 2 component fits of af488 and for screens whereas setting
-        # tau to 2 and q to 0 did not work in some screen testing.
-            guess = [np.nanmedian(self.peak)]*ncomponents + \
-                [2.]*ncomponents+[0.87]
+        self.irf = self.irf[self.fit_range]
+        self.irf = self.irf/np.max(self.irf)
+        if (fixed_qshift is not None) & fit_qshift:
+            raise ValueError(
+                'Cant fix q-shift and fit it, set fit_qshift=False')
+        elif fixed_qshift is not None:
+            self.shifted_irf = shift(self.irf, fixed_qshift)
         else:
-            # Amps, Taus
-            bounds = [[.1, 10*np.nanmedian(self.peak)]] * \
-                ncomponents + [[1, 10]]*ncomponents
-            guess = [np.nanmedian(self.peak)]*ncomponents + [2.]*ncomponents
+            self.shifted_irf = self.irf
+
+        if (fixed_scatter is not None) & fit_scatter:
+            raise ValueError(
+                'Cant fix scatter and fit it, set fit_scatter=False')
+
+        if self.fitresults.shape[0] != ncomponents*2:
+            self.fitresults = np.zeros(
+                [ncomponents*2, self.metadata['Nwells']])
+
+        self.ncomponents = ncomponents
+        self.convolution_components = np.zeros((ncomponents, self.npts))
 
         # Only fit waveforms in the primary channel, rotate so one full waveform per row
-        waveforms = self.ordinate[:,
-                                  self.primary_channel::self.metadata['nchannels']].T
-        for i, self.waveform in enumerate(waveforms):
+        self.waveforms = self.ordinate[self.fit_range,
+                                       self.primary_channel::self.metadata['nchannels']].T
 
+        self.mask = ~np.isnan(self.waveforms[:, 0])
+        self.waveforms = self.waveforms[self.mask, :]
+        self.well_idxs = self.mask*np.arange(self.metadata['Nwells'])
+        self.well_idxs = self.well_idxs[self.mask]
+
+        def convolution(fit_coeff):
+            lifetime_coeff = fit_coeff[:ncomponents*2]
+            return self.convolve(lifetime_coeff)
+
+        def chi_sq(compute_residual):
+            def wrapper(fit_coeff):
+                return np.sum(compute_residual(fit_coeff)**2)
+            return wrapper
+
+        def compute_chi_sq(chi_sq, condition):
+            def decorator(compute_residual):
+                if not condition:
+                    # Return the function unchanged, not decorated.
+                    return compute_residual
+                return chi_sq(compute_residual)
+            return decorator
+
+        def apply_qshift(convolution):
+            def wrapper(fit_coeff):
+                # position of q-shift in fit_coeff is either -2 or -1
+                qshift = fit_coeff[-(fit_qshift+fit_scatter)]
+                self.shifted_irf = shift(self.irf, qshift)
+                return convolution(fit_coeff)
+            return wrapper
+
+        def apply_scatter(convolution):
+            def wrapper(fit_coeff):
+                scatter = fit_coeff[-1]
+                return convolution(fit_coeff)+scatter*self.shifted_irf
+            return wrapper
+
+        def compute_residual(convolution):
+            def wrapper(fit_coeff):
+                return convolution(fit_coeff)*self.waveform_max - self.waveform
+            return wrapper
+
+        # Amps, Taus
+        bounds = [[0, 2]] * ncomponents + [[.5, 6]] * ncomponents
+        guess = [1]*ncomponents + [2.]*ncomponents
+        # NOTE: initial conditions cruicial for LM algorithm. Below seem to work well
+        # for 1 and 2 component fits of af488 and for screens whereas setting
+        # tau to 2 and q to 0 did not work in some screen testing.
+        if fit_qshift & fit_scatter:
+            bounds = bounds+[[0, 4]]+[[0, 2]]
+            guess = guess+[0.87]+[.01]
+            @compute_chi_sq(chi_sq, method != 'lm')
+            @compute_residual
+            @apply_scatter
+            @apply_qshift
+            def fit_func(fit_coeff): return convolution(fit_coeff)
+
+        elif fit_qshift:
+            bounds = bounds+[[0, 4]]
+            guess = guess+[0.87]
+            @compute_chi_sq(chi_sq, method != 'lm')
+            @compute_residual
+            @apply_qshift
+            def fit_func(fit_coeff): return convolution(fit_coeff)
+
+        elif fit_scatter:
+            bounds = bounds+[[0, 2]]
+            guess = guess+[.01]
+            @compute_chi_sq(chi_sq, method != 'lm')
+            @compute_residual
+            @apply_scatter
+            def fit_func(fit_coeff): return convolution(fit_coeff)
+
+        else:
+            @compute_chi_sq(chi_sq, method != 'lm')
+            @compute_residual
+            def fit_func(fit_coeff): return convolution(fit_coeff)
+
+        for i, self.waveform in zip(self.well_idxs, self.waveforms):
+            self.waveform_max = self.peak[i]
             # Check to see if there is any signal
             # If signal is too low, results in lifetime/delta lifetime of NaN
             # Whether or not these should not be fit (they can be), should be deterimined
             # likely a problem well, though, so NAN serves as a good way to flag these.
 
-            if (self.peak[i] < 15) | np.isnan(self.peak[i]):  # was 10, let it some bad scans
+            # was 10, let it some bad scans
+            if (self.waveform_max < 15) | np.isnan(self.waveform_max):
                 continue
 
             if method == 'differential-evolution':
-                # NOTE: takes 5min per plate for 1 component for no apparent benefit in lifetime
-                # But q-shifts are different
-                def fit_func(lifetime_coeff): return chi_sq(
-                    lifetime_coeff)  # convolve and return chi-sq
+                # warnings.simplefilter("error", OptimizeWarning)
                 fitresult = differential_evolution(fit_func, bounds)['x']
-
             elif method == 'lm':
-                def fit_func(lifetime_coeff): return (self.convolve(
-                    lifetime_coeff)-self.waveform)[self.fit_range]  # convolve and return residual
-                fitresult = least_squares(fit_func, x0=guess, method='lm').x
-
+                fitresult = np.abs(least_squares(
+                    fit_func, x0=guess, method='lm').x)
             elif method == 'minimize':
-                def fit_func(lifetime_coeff): return chi_sq(
-                    lifetime_coeff)
-                fitresult = minimize(
-                    fit_func, x0=guess, bounds=bounds).x
-
+                fitresult = minimize(fit_func, x0=guess, bounds=bounds).x
             else:
                 raise ValueError('Method \''+method+'\' not recognized')
 
             # [amps...,taus...], ensure positive
-            self.fitresults[:, i] = np.abs(fitresult[:self.ncomponents*2])
+            self.fitresults[:, i] = np.abs(fitresult[:ncomponents*2])
             if fit_qshift:
-                self.qshifts[i] = fitresult[-1]
+                self.qshifts[i] = fitresult[-(fit_qshift+fit_scatter)]
+            elif fixed_qshift is not None:
+                self.qshifts[i] = fixed_qshift
             else:
                 self.qshifts[i] = 0
-            self.lifetimesim[:, i] = self.convolve(fitresult)
+            if fit_scatter:
+                self.scatters[i] = fitresult[-1]
+            else:
+                self.scatters[i] = 0
+            # self.lifetimesim[:, i] = self.convolve(fitresult)*self.waveform_max
 
         amps = self.fitresults[:ncomponents, :]
         taus = self.fitresults[ncomponents:, :]
@@ -223,59 +326,64 @@ class lifetime(mvmfile):
 
         return self
 
-    def convolve(self, lifetime_coeff, fit_qshift=False):
-        '''
-        Application of the Trapezoid approximation for convolution of directly measured IRF
+    def convolve(self, lifetime_coeff):
+        """Application of the Trapezoid approximation for convolution of directly measured IRF
         Adapted from Talbot et al. J. Fluoresc (2015) 25:1169-1182 Equation 10a
         https://link.springer.com/article/10.1007/s10895-015-1583-4
 
         Attempts to compute equation 10(a) from above article by first separating out exponential
         term and computing cumsum (very fast). This may fail though due to overflow,
         usually at np.exp(1.e03). When it fails, must keep exponential term together and more
-        exaustively compute the summation, which includes computation of matrix diagionals
-        of an outer product.
+        exaustively compute the summation using self.tri for collecting appropriate components.
 
-        Fast computation of sum of matrix diagonals adapted from
-        https://stackoverflow.com/questions/35066820/direct-way-to-generate-sum-of-all-parallel-diagonals-in-numpy-pandas/35067193
-        Using a shifted trace is slower than some of the other options but seems faster when
-        dealing with larger arrays.
-        '''
-        ncomponents = self.ncomponents
+        Extrememly short lifetimes may also cause overflow in c1IRF and c2IRF, usually due to
+        distance kernel having unrealizitically short distances.
+        Adjust kernel boundaries and try again.
+        NOTE: add proper exception handling to screen for this!
+
+        Parameters
+        ----------
+        lifetime_coeff : 1d np.array
+            array must be in form of amps, taus
+
+        Returns
+        -------
+        np.array
+            convolution of IRF and n-exponential decays
+        """
+
+        # TODO: This is a temporary fix to handle when jumping between multiple component fits
+        # might be able to eliminate by getting rid of need to split up components by shrinking
+        # window where convolution occurs
+        if self.convolution_components.shape[0] != self.ncomponents:
+            self.convolution_components = np.zeros(
+                (self.ncomponents, self.npts))
         # take abs to ensure no negative components in fit routines without bounds (lm)
-        amps, taus = np.abs(np.split(lifetime_coeff[:ncomponents*2], 2))
-        if fit_qshift:
-            qshift = lifetime_coeff[-1]
-            shifted_irf = shift(self.irf/np.max(self.irf), qshift)
-        else:
-            shifted_irf = self.irf/np.max(self.irf)
+        amps, taus = np.abs(lifetime_coeff.reshape(2, -1))
 
         c1IRF = (taus*(taus/self.dt*(np.exp(self.dt/taus)-1)-1)
-                 )[:, None] * shifted_irf
+                 )[:, None] * self.shifted_irf
         c2IRF = (taus*(np.exp(self.dt/taus) - taus/self.dt*(np.exp(self.dt/taus)-1))
-                 )[:, None] * np.concatenate((shifted_irf[1:], shifted_irf[:1]))
+                 )[:, None] * np.concatenate((self.shifted_irf[1:], self.shifted_irf[:1]))
         IRF = (c1IRF + c2IRF)/2
 
         exponent = self.time/taus[:, None]
-        with np.errstate(over='raise'):
-            try:
-                convolution_components = np.exp(-exponent) * \
-                    np.cumsum(np.exp(exponent) * IRF, axis=1)
+        # breaking it into a for loop costs a few microseconds (~4) when operiating with
+        # the fast method on 2 components but allows the fast method to be used when mixing
+        # very short lifetimes with long ones (the very short ones use the triangle method)
+        # Can (and should) map when the slow method needs to be used to make it even more
+        # streamlined (i.e. use array broadcasting and fast method most of the time)
+        for idx, tau in enumerate(taus):
+            with np.errstate(over='raise'):
+                try:
+                    self.convolution_components[idx] = np.exp(-exponent[idx]) * \
+                        np.cumsum(np.exp(exponent[idx]) * IRF[idx])
 
-            except FloatingPointError:
-                # Below if mathematically true way to solve problem but in practice only happens
-                # for very short taus (i.e. 0.1, usually at boundary conditions). In these cases
-                # convolution components ends up effectively being zero. Way faster to just do that!
+                except FloatingPointError:
+                    self.convolution_components[idx, :] = np.sum(IRF[idx] *
+                                                                 np.exp(-self.tri*self.dt/tau) *
+                                                                 self.ones_tri, axis=1)
 
-                # # compute outer product
-                # outer = IRF[:, :, None] * \
-                #     np.exp(-np.arange(len(self.waveform)) *
-                #            self.dt/taus[:, None])[:, None, :]
-                # # sum diagonals of outer product
-                # convolution_components = np.array([np.trace(np.rot90(outer, axes=(
-                #     1, 2)), offset=i, axis1=1, axis2=2)
-                #     for i in range(self.waveform.size-1, -1, -1)]).T
+        convolution = np.dot(amps, self.convolution_components)
 
-                convolution_components = exponent*0
-
-        convolution = np.dot(amps, convolution_components)
         return convolution
