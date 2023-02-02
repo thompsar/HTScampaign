@@ -118,8 +118,7 @@ class lifetime(mvmfile):
         self.moment = self.moment - \
             self.params[6+self.primary_channel:, np.newaxis]
 
-    def fit(self, irf, ncomponents=1, method='lm', fit_qshift=False,
-            fit_scatter=False, fixed_qshift=None, fixed_scatter=None):
+    def fit(self, irf, ncomponents=1, method='lm', qshift=False, scatter=False):
         """_summary_
 
         Parameters
@@ -132,15 +131,19 @@ class lifetime(mvmfile):
             lm: (default) Levenberg-Marquardt, fast, dont fit scatter w/o fit_qshift
             differential-evolution: Robust, considerably slower
             minimize: alternative to lm, but slower
-        fit_qshift : bool, optional
-            fits qshift otherwise defaults to 0 (original irf), by default False
-        fit_scatter : bool, optional
-            adds light scatter to waveform in form of (shifted) irf, by default False
-        fixed_qshift : float, optional
-            Fractions of time bin width with which to fix q-shift to (from say DMSO fit),
-            by default None
-        fixed_scatter : float, optional
-            float in range (0,1), NOT YET IMPLEMENTED, by default None
+        qshift : bool, int, float, optional
+            case bool
+            Fits qshift otherwise defaults to 0 (original irf)
+            case int | float
+            Fractions of time bin width with which to fix q-shift to (from say DMSO fit)
+            by defualt False
+        scatter : bool, int, float, optional
+            case bool
+            Adds light scatter to waveform in form of (shifted) irf, by default False
+            case int | float
+            Add fixed light scatter in range (0,1) # NOTE: Implement test for this!
+            by defualt False
+
 
         Returns
         -------
@@ -162,17 +165,16 @@ class lifetime(mvmfile):
         self.irf = np.mean(irf.ordinate, axis=1)
         self.irf = self.irf[self.fit_range]
         self.irf = self.irf/np.max(self.irf)
-        if (fixed_qshift is not None) & fit_qshift:
-            raise ValueError(
-                'Cant fix q-shift and fit it, set fit_qshift=False')
-        elif fixed_qshift is not None:
-            self.shifted_irf = shift(self.irf, fixed_qshift)
-        else:
-            self.shifted_irf = self.irf
 
-        if (fixed_scatter is not None) & fit_scatter:
-            raise ValueError(
-                'Cant fix scatter and fit it, set fit_scatter=False')
+        if type(qshift) in (float, int):
+            self.shifted_irf = shift(self.irf, qshift)
+        else:
+            # either no q-shift or it is later fit when qshift is bool
+            self.shifted_irf = self.irf
+            if (type(qshift) is bool) & (type(scatter) is bool):
+                # position of q-shift in fit_coeff is either -2 or -1
+                # depending on if scatter is fit (scatter always -1)
+                qshift_loc = -(qshift+scatter)
 
         if self.fitresults.shape[0] != ncomponents*2:
             self.fitresults = np.zeros(
@@ -209,17 +211,20 @@ class lifetime(mvmfile):
 
         def apply_qshift(convolution):
             def wrapper(fit_coeff):
-                # position of q-shift in fit_coeff is either -2 or -1
-                qshift = fit_coeff[-(fit_qshift+fit_scatter)]
-                self.shifted_irf = shift(self.irf, qshift)
+                self.shifted_irf = shift(self.irf, fit_coeff[qshift_loc])
                 return convolution(fit_coeff)
             return wrapper
 
-        def apply_scatter(convolution):
-            def wrapper(fit_coeff):
-                scatter = fit_coeff[-1]
-                return convolution(fit_coeff)+scatter*self.shifted_irf
-            return wrapper
+        if type(scatter) in (float, int):
+            def apply_scatter(convolution):
+                def wrapper(fit_coeff):
+                    return convolution(fit_coeff)+scatter*self.shifted_irf
+                return wrapper
+        else:
+            def apply_scatter(convolution):
+                def wrapper(fit_coeff):
+                    return convolution(fit_coeff)+fit_coeff[-1]*self.shifted_irf
+                return wrapper
 
         def compute_residual(convolution):
             def wrapper(fit_coeff):
@@ -232,34 +237,70 @@ class lifetime(mvmfile):
         # NOTE: initial conditions cruicial for LM algorithm. Below seem to work well
         # for 1 and 2 component fits of af488 and for screens whereas setting
         # tau to 2 and q to 0 did not work in some screen testing.
-        if fit_qshift & fit_scatter:
-            bounds = bounds+[[0, 4]]+[[0, 2]]
-            guess = guess+[0.87]+[.01]
-            @compute_chi_sq(chi_sq, method != 'lm')
-            @compute_residual
-            @apply_scatter
-            @apply_qshift
-            def fit_func(fit_coeff): return convolution(fit_coeff)
 
-        elif fit_qshift:
-            bounds = bounds+[[0, 4]]
-            guess = guess+[0.87]
-            @compute_chi_sq(chi_sq, method != 'lm')
-            @compute_residual
-            @apply_qshift
-            def fit_func(fit_coeff): return convolution(fit_coeff)
+        if ((type(qshift) is bool) & (type(scatter) is bool)):
+            if qshift & scatter:
+                bounds = bounds+[[0, 4]]+[[0, 2]]
+                guess = guess+[0.87]+[.01]
+                @compute_chi_sq(chi_sq, method != 'lm')
+                @compute_residual
+                @apply_scatter
+                @apply_qshift
+                def fit_func(fit_coeff): return convolution(fit_coeff)
+            elif qshift:
+                bounds = bounds+[[0, 4]]
+                guess = guess+[0.87]
+                @compute_chi_sq(chi_sq, method != 'lm')
+                @compute_residual
+                @apply_qshift
+                def fit_func(fit_coeff): return convolution(fit_coeff)
+            elif scatter:
+                bounds = bounds+[[0, 2]]
+                guess = guess+[.01]
+                @compute_chi_sq(chi_sq, method != 'lm')
+                @compute_residual
+                @apply_scatter
+                def fit_func(fit_coeff): return convolution(fit_coeff)
+            else:
+                @compute_chi_sq(chi_sq, method != 'lm')
+                @compute_residual
+                def fit_func(fit_coeff): return convolution(fit_coeff)
 
-        elif fit_scatter:
-            bounds = bounds+[[0, 2]]
-            guess = guess+[.01]
-            @compute_chi_sq(chi_sq, method != 'lm')
-            @compute_residual
-            @apply_scatter
-            def fit_func(fit_coeff): return convolution(fit_coeff)
+        elif (type(qshift) is bool):
+            if qshift:
+                bounds = bounds+[[0, 4]]
+                guess = guess+[0.87]
+                @compute_chi_sq(chi_sq, method != 'lm')
+                @compute_residual
+                @apply_scatter  # scatter will be a float or int
+                @apply_qshift
+                def fit_func(fit_coeff): return convolution(fit_coeff)
+            else:
+                @compute_chi_sq(chi_sq, method != 'lm')
+                @compute_residual
+                @apply_scatter  # scatter will be a float or int
+                def fit_func(fit_coeff): return convolution(fit_coeff)
+
+        elif (type(scatter) is bool):
+            if scatter:
+                # qshift will have already been applied
+                bounds = bounds+[[0, 2]]
+                guess = guess+[.01]
+                @compute_chi_sq(chi_sq, method != 'lm')
+                @compute_residual
+                @apply_scatter
+                def fit_func(fit_coeff): return convolution(fit_coeff)
+            else:
+                # no scatter at all
+                @compute_chi_sq(chi_sq, method != 'lm')
+                @compute_residual
+                def fit_func(fit_coeff): return convolution(fit_coeff)
 
         else:
+            # qshift and scatter are both numeric
             @compute_chi_sq(chi_sq, method != 'lm')
             @compute_residual
+            @apply_scatter
             def fit_func(fit_coeff): return convolution(fit_coeff)
 
         for i, self.waveform in zip(self.well_idxs, self.waveforms):
@@ -286,14 +327,22 @@ class lifetime(mvmfile):
 
             # [amps...,taus...], ensure positive
             self.fitresults[:, i] = np.abs(fitresult[:ncomponents*2])
-            if fit_qshift:
-                self.qshifts[i] = fitresult[-(fit_qshift+fit_scatter)]
-            elif fixed_qshift is not None:
-                self.qshifts[i] = fixed_qshift
+            if (type(qshift) is bool):
+                if qshift:
+                    self.qshifts[i] = fitresult[qshift_loc]
+                else:
+                    self.qshifts[i] = 0
+            elif type(qshift) in (float, int):
+                self.qshifts[i] = qshift
             else:
                 self.qshifts[i] = 0
-            if fit_scatter:
-                self.scatters[i] = fitresult[-1]
+            if (type(scatter) is bool):
+                if scatter:
+                    self.scatters[i] = fitresult[-1]
+                else:
+                    self.scatters[i] = 0
+            elif type(scatter) in (float, int):
+                self.scatters[i] = scatter
             else:
                 self.scatters[i] = 0
             # self.lifetimesim[:, i] = self.convolve(fitresult)*self.waveform_max
