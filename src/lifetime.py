@@ -188,7 +188,7 @@ class lifetime(mvmfile):
 
         # Amps, Taus
         self.flt_bounds = [[0, 2]] * ncomponents + [[.5, 6]] * ncomponents
-        self.flt_guess = [1]*ncomponents + [2.]*ncomponents
+        self.flt_guess = [1/ncomponents]*ncomponents + [2.]*ncomponents
         # NOTE: initial conditions cruicial for LM algorithm. Below seem to work well
         # for 1 and 2 component fits of af488 and for screens whereas setting
         # tau to 2 and q to 0 did not work in some screen testing.
@@ -221,20 +221,14 @@ class lifetime(mvmfile):
 
             # [amps...,taus...], ensure positive
             self.fitresults[:, i] = np.abs(fitresult[:ncomponents*2])
-            if (type(qshift) is bool):
-                if qshift:
-                    self.qshifts[i] = fitresult[self.qshift_loc]
-                else:
-                    self.qshifts[i] = 0
+            if (type(qshift) is bool) and qshift:
+                self.qshifts[i] = fitresult[self.qshift_loc]
             elif type(qshift) in (float, int, np.float64, np.int64):
                 self.qshifts[i] = qshift
             else:
                 self.qshifts[i] = 0
-            if (type(scatter) is bool):
-                if scatter:
-                    self.scatters[i] = fitresult[-1]
-                else:
-                    self.scatters[i] = 0
+            if (type(scatter) is bool) and scatter:
+                self.scatters[i] = fitresult[-1]
             elif type(scatter) in (float, int, np.float64, np.int64):
                 self.scatters[i] = scatter
             else:
@@ -318,7 +312,6 @@ class lifetime(mvmfile):
                     self.convolution_components[idx] = np.sum(IRF[idx] *
                                                               np.exp(-self.tri*self.dt/tau) *
                                                               self.ones_tri, axis=1)
-
         convolution = np.dot(amps, self.convolution_components)
 
         return convolution
