@@ -124,6 +124,7 @@ dmypy.json
 .pyre/
 
 #Other
+devolopment/
 development.ipynb
 screen_overview.html
 BasisConstruction.ipynb
