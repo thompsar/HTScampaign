@@ -16,8 +16,8 @@ class lifetime(mvmfile):
             Path to lifetime mvm file
         params : np.array, optional
             Customize fit parameters, see structure below, by default None
-        kwargs: {save: False}
-            For saving results of fit to .npz (to be deprecated)
+        kwargs:
+            None currently implemented
         """
         # process lifetime MVMfile using MVMFile class
         super().__init__(path)
@@ -314,13 +314,6 @@ class lifetime(mvmfile):
 
         return convolution
 
-    def well_sim(self, well_idx):
-        self.shifted_irf = shift(self.irf, self.qshifts[well_idx])
-        convolution = self.convolve(self.fitresults[:, well_idx])
-        convolution = convolution+self.scatters[well_idx]*self.shifted_irf
-        convolution = convolution*self.peak[well_idx]
-        return convolution
-
     def build_fit_func(self, ncomponents, method, qshift, scatter):
         if (type(qshift) is bool) and qshift:
             if (type(scatter) is bool) and scatter:
@@ -385,3 +378,24 @@ class lifetime(mvmfile):
         def fit_func(fit_coeff): return convolution(fit_coeff)
 
         return fit_func
+
+    def well_sim(self, well_idx):
+        """Simulates waveform of given well once fit
+
+        Parameters
+        ----------
+        well_idx : int
+            ID of well to be simulated (zero index)
+            i.e. 1536 well plate has wells from 0-1535
+
+        Returns
+        -------
+        np.array
+            Simulated waveform of well
+        """
+
+        self.shifted_irf = shift(self.irf, self.qshifts[well_idx])
+        convolution = self.convolve(self.fitresults[:, well_idx])
+        convolution = convolution+self.scatters[well_idx]*self.shifted_irf
+        convolution = convolution*self.peak[well_idx]
+        return convolution
