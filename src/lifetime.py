@@ -113,7 +113,7 @@ class lifetime(mvmfile):
         self.moment = self.moment - \
             self.params[6+self.primary_channel:, np.newaxis]
 
-    def fit(self, irf, ncomponents=1, method='lm', qshift=False, scatter=False):
+    def fit(self, irf, ncomponents=1, method='lm', qshift=False, scatter=False, fitfunc=1):
         """Fits all waveforms to n(components) lifetime decays
 
         Parameters
@@ -138,7 +138,6 @@ class lifetime(mvmfile):
             case int | float
             Add fixed light scatter in range (0,1) # NOTE: Implement test for this!
             by defualt False
-
 
         Returns
         -------
@@ -193,8 +192,11 @@ class lifetime(mvmfile):
         # NOTE: initial conditions cruicial for LM algorithm. Below seem to work well
         # for 1 and 2 component fits of af488 and for screens whereas setting
         # tau to 2 and q to 0 did not work in some screen testing.
+        if fitfunc == 1:
 
-        fit_func = self.build_fit_func(ncomponents, method, qshift, scatter)
+            fit_func = self.build_fit_func(ncomponents, method, qshift, scatter)
+        else:
+            fit_func = self.build_fit_func2(ncomponents, method, qshift, scatter)
 
         for i, self.waveform in zip(self.well_idxs, self.waveforms):
             self.waveform_max = self.peak[i]
@@ -308,8 +310,6 @@ class lifetime(mvmfile):
         # breaking it into a for loop costs a few microseconds (~4) when operiating with
         # the fast method on 2 components but allows the fast method to be used when mixing
         # very short lifetimes with long ones (the very short ones use the triangle method)
-        # Can (and should) map when the slow method needs to be used to make it even more
-        # streamlined (i.e. use array broadcasting and fast method most of the time)
         for idx, tau in enumerate(taus):
             with np.errstate(over='raise'):
                 try:
@@ -437,5 +437,70 @@ class lifetime(mvmfile):
             @compute_residual
             @apply_scatter
             def fit_func(fit_coeff): return convolution(fit_coeff)
+
+        return fit_func
+
+    def build_fit_func2(self, ncomponents, method, qshift, scatter):
+        if (type(qshift) is bool) and qshift:
+            if (type(scatter) is bool) and scatter:
+                self.qshift_loc = -2
+                self.flt_bounds = self.flt_bounds+[[0, 4]]+[[0, 2]]
+                self.flt_guess = self.flt_guess+[0.87]+[.01]
+            else:
+                self.qshift_loc = -1
+                self.flt_bounds = self.flt_bounds+[[0, 4]]
+                self.flt_guess = self.flt_guess+[0.87]
+        elif (type(scatter) is bool) and scatter:
+            self.flt_bounds = self.flt_bounds+[[0, 2]]
+            self.flt_guess = self.flt_guess+[.01]
+
+        # Decorator factories for applying qshift, scatter and computer error of fit
+        def compute_error_func(method):
+            def decorator(convolution):
+                def wrapper(fit_coeff):
+                    residual = convolution(fit_coeff)*self.waveform_max - self.waveform
+                    if method == 'lm':
+                        return residual
+                    else:
+                        return np.sum(residual**2)
+                return wrapper
+            return decorator
+
+        def fit_scatter(scatter):
+            def decorator(convolution):
+                if (type(scatter) is bool) and scatter:
+                    def wrapper(fit_coeff):
+                        return convolution(fit_coeff)+fit_coeff[-1]*self.shifted_irf
+                elif type(scatter) in (float, int, np.float64, np.int64):
+                    def wrapper(fit_coeff):
+                        return convolution(fit_coeff)+scatter*self.shifted_irf
+                # Otherwise do nothing
+                else:
+                    def wrapper(fit_coeff):
+                        return convolution(fit_coeff)
+                return wrapper
+            return decorator
+
+        def fit_qshift(qshift):
+            def decorator(convolution):
+                if (type(qshift) is bool) and qshift:
+                    def wrapper(fit_coeff):
+                        self.shifted_irf = shift(self.irf, fit_coeff[self.qshift_loc])
+                        return convolution(fit_coeff)
+                else:
+                    # Otherwise do nothing, q-shift already applied in head of self.fit()
+                    def wrapper(fit_coeff):
+                        return convolution(fit_coeff)
+                return wrapper
+            return decorator
+
+        def convolution(fit_coeff):
+            lifetime_coeff = fit_coeff[:ncomponents*2]
+            return self.convolve(lifetime_coeff)
+
+        @compute_error_func(method)
+        @fit_scatter(scatter)
+        @fit_qshift(qshift)
+        def fit_func(fit_coeff): return convolution(fit_coeff)
 
         return fit_func
