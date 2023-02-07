@@ -113,7 +113,7 @@ class lifetime(mvmfile):
         self.moment = self.moment - \
             self.params[6+self.primary_channel:, np.newaxis]
 
-    def fit(self, irf, ncomponents=1, method='lm', qshift=False, scatter=False, fitfunc=1):
+    def fit(self, irf, ncomponents=1, method='lm', qshift=False, scatter=False):
         """Fits all waveforms to n(components) lifetime decays
 
         Parameters
@@ -192,11 +192,8 @@ class lifetime(mvmfile):
         # NOTE: initial conditions cruicial for LM algorithm. Below seem to work well
         # for 1 and 2 component fits of af488 and for screens whereas setting
         # tau to 2 and q to 0 did not work in some screen testing.
-        if fitfunc == 1:
 
-            fit_func = self.build_fit_func(ncomponents, method, qshift, scatter)
-        else:
-            fit_func = self.build_fit_func2(ncomponents, method, qshift, scatter)
+        fit_func = self.build_fit_func(ncomponents, method, qshift, scatter)
 
         for i, self.waveform in zip(self.well_idxs, self.waveforms):
             self.waveform_max = self.peak[i]
@@ -334,113 +331,6 @@ class lifetime(mvmfile):
         return convolution
 
     def build_fit_func(self, ncomponents, method, qshift, scatter):
-        def convolution(fit_coeff):
-            lifetime_coeff = fit_coeff[:ncomponents*2]
-            return self.convolve(lifetime_coeff)
-
-        def chi_sq(compute_residual):
-            def wrapper(fit_coeff):
-                return np.sum(compute_residual(fit_coeff)**2)
-            return wrapper
-
-        def compute_chi_sq(chi_sq, condition):
-            def decorator(compute_residual):
-                if not condition:
-                    # Return the function unchanged, not decorated.
-                    return compute_residual
-                return chi_sq(compute_residual)
-            return decorator
-
-        def apply_qshift(convolution):
-            def wrapper(fit_coeff):
-                self.shifted_irf = shift(self.irf, fit_coeff[self.qshift_loc])
-                return convolution(fit_coeff)
-            return wrapper
-
-        if type(scatter) in (float, int, np.float64, np.int64):
-            def apply_scatter(convolution):
-                def wrapper(fit_coeff):
-                    return convolution(fit_coeff)+scatter*self.shifted_irf
-                return wrapper
-        else:
-            def apply_scatter(convolution):
-                def wrapper(fit_coeff):
-                    return convolution(fit_coeff)+fit_coeff[-1]*self.shifted_irf
-                return wrapper
-
-        def compute_residual(convolution):
-            def wrapper(fit_coeff):
-                return convolution(fit_coeff)*self.waveform_max - self.waveform
-            return wrapper
-
-        if ((type(qshift) is bool) & (type(scatter) is bool)):
-            if qshift & scatter:
-                self.flt_bounds = self.flt_bounds+[[0, 4]]+[[0, 2]]
-                self.flt_guess = self.flt_guess+[0.87]+[.01]
-                @compute_chi_sq(chi_sq, method != 'lm')
-                @compute_residual
-                @apply_scatter
-                @apply_qshift
-                def fit_func(fit_coeff): return convolution(fit_coeff)
-            elif qshift:
-                self.flt_bounds = self.flt_bounds+[[0, 4]]
-                self.flt_guess = self.flt_guess+[0.87]
-                @compute_chi_sq(chi_sq, method != 'lm')
-                @compute_residual
-                @apply_qshift
-                def fit_func(fit_coeff): return convolution(fit_coeff)
-            elif scatter:
-                self.flt_bounds = self.flt_bounds+[[0, 2]]
-                self.flt_guess = self.flt_guess+[.01]
-                @compute_chi_sq(chi_sq, method != 'lm')
-                @compute_residual
-                @apply_scatter
-                def fit_func(fit_coeff): return convolution(fit_coeff)
-            else:
-                @compute_chi_sq(chi_sq, method != 'lm')
-                @compute_residual
-                def fit_func(fit_coeff): return convolution(fit_coeff)
-
-        elif (type(qshift) is bool):
-            if qshift:
-                self.flt_bounds = self.flt_bounds+[[0, 4]]
-                self.flt_guess = self.flt_guess+[0.87]
-                @compute_chi_sq(chi_sq, method != 'lm')
-                @compute_residual
-                @apply_scatter  # scatter will be a float or int
-                @apply_qshift
-                def fit_func(fit_coeff): return convolution(fit_coeff)
-            else:
-                @compute_chi_sq(chi_sq, method != 'lm')
-                @compute_residual
-                @apply_scatter  # scatter will be a float or int
-                def fit_func(fit_coeff): return convolution(fit_coeff)
-
-        elif (type(scatter) is bool):
-            if scatter:
-                # qshift will have already been applied
-                self.flt_bounds = self.flt_bounds+[[0, 2]]
-                self.flt_guess = self.flt_guess+[.01]
-                @compute_chi_sq(chi_sq, method != 'lm')
-                @compute_residual
-                @apply_scatter
-                def fit_func(fit_coeff): return convolution(fit_coeff)
-            else:
-                # no scatter at all
-                @compute_chi_sq(chi_sq, method != 'lm')
-                @compute_residual
-                def fit_func(fit_coeff): return convolution(fit_coeff)
-
-        else:
-            # qshift and scatter are both numeric
-            @compute_chi_sq(chi_sq, method != 'lm')
-            @compute_residual
-            @apply_scatter
-            def fit_func(fit_coeff): return convolution(fit_coeff)
-
-        return fit_func
-
-    def build_fit_func2(self, ncomponents, method, qshift, scatter):
         if (type(qshift) is bool) and qshift:
             if (type(scatter) is bool) and scatter:
                 self.qshift_loc = -2
