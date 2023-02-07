@@ -136,7 +136,7 @@ class lifetime(mvmfile):
             case bool
             Adds light scatter to waveform in form of (shifted) irf, by default False
             case int | float
-            Add fixed light scatter in range (0,1) # NOTE: Implement test for this!
+            Adds fixed light scatter in range (0,1) # NOTE: Implement test for this!
             by defualt False
 
         Returns
