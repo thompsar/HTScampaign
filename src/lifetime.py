@@ -187,11 +187,9 @@ class lifetime(mvmfile):
         self.well_idxs = self.well_idxs[self.mask]
 
         # Amps, Taus
+        # NOTE: initial conditions cruicial for LM algorithm
         self.flt_bounds = [[0, 2]] * ncomponents + [[.5, 6]] * ncomponents
         self.flt_guess = [1/ncomponents]*ncomponents + [2.]*ncomponents
-        # NOTE: initial conditions cruicial for LM algorithm. Below seem to work well
-        # for 1 and 2 component fits of af488 and for screens whereas setting
-        # tau to 2 and q to 0 did not work in some screen testing.
 
         fit_func = self.build_fit_func(ncomponents, method, qshift, scatter)
 
