@@ -1,3 +1,4 @@
+import os
 import numpy as np
 from scipy.optimize import minimize, differential_evolution, least_squares
 from scipy.ndimage import shift
@@ -16,8 +17,8 @@ class lifetime(mvmfile):
             Path to lifetime mvm file
         params : np.array, optional
             Customize fit parameters, see structure below, by default None
-        kwargs:
-            None currently implemented
+        kwargs: {save: False}
+            For saving results of fit to .npz (to be deprecated?)
         """
         # process lifetime MVMfile using MVMFile class
         super().__init__(path)
@@ -64,9 +65,10 @@ class lifetime(mvmfile):
 
         self.ones_tri[np.tril_indices(self.npts)] = 1
         # default is 1 component fit
-        self.fitresults = np.zeros((2, self.metadata['Nwells']))
+        self.flt_components = np.zeros((2, self.metadata['Nwells']))
         self.qshifts = np.zeros(self.metadata['Nwells'])
         self.scatters = np.zeros(self.metadata['Nwells'])
+        self.flt_fit = np.zeros((self.npts, self.metadata['Nwells']))
 
     def compute_metrics(self):
 
@@ -171,8 +173,8 @@ class lifetime(mvmfile):
             elif (type(qshift) is bool):
                 self.qshift_loc = -1
 
-        if self.fitresults.shape[0] != ncomponents*2:
-            self.fitresults = np.zeros(
+        if self.flt_components.shape[0] != ncomponents*2:
+            self.flt_components = np.zeros(
                 [ncomponents*2, self.metadata['Nwells']])
 
         self.convolution_components = np.zeros((ncomponents, self.npts))
@@ -218,7 +220,7 @@ class lifetime(mvmfile):
                 raise ValueError('Method \''+method+'\' not recognized')
 
             # [amps...,taus...], ensure positive
-            self.fitresults[:, i] = np.abs(fitresult[:ncomponents*2])
+            self.flt_components[:, i] = np.abs(fitresult[:ncomponents*2])
             if (type(qshift) is bool) and qshift:
                 self.qshifts[i] = fitresult[self.qshift_loc]
             elif type(qshift) in (float, int, np.float64, np.int64):
@@ -232,8 +234,10 @@ class lifetime(mvmfile):
             else:
                 self.scatters[i] = 0
 
-        amps = self.fitresults[:ncomponents, :]
-        taus = self.fitresults[ncomponents:, :]
+            self.flt_fit[:, i] = self.well_sim(i)
+
+        amps = self.flt_components[:ncomponents, :]
+        taus = self.flt_components[ncomponents:, :]
         # Compute intensity weighted average lifetime
         with np.errstate(divide='ignore', invalid='ignore'):
             self.lifetime = np.sum(amps*taus**2, axis=0) / \
@@ -247,6 +251,13 @@ class lifetime(mvmfile):
         # data there from the empty well, but it clutters things in the screen readout
         for metric in [self.moment, self.raw_moment, self.peak, self.intensity, self.ratio]:
             metric[np.isnan(self.lifetime)] = np.nan
+
+        if self.kwargs.get('save', False):
+            np.savez(os.path.join('data', 'processed',
+                     os.path.basename(self.path).split('.')[0]+'.npz'),
+                     x=self.time,
+                     y=self.waveforms.T,  # change this everywhere? to get rid of need for T
+                     fit=self.flt_fit)
 
         return self
 
@@ -332,7 +343,8 @@ class lifetime(mvmfile):
         def compute_error_func(method):
             def decorator(convolution):
                 def wrapper(fit_coeff):
-                    residual = convolution(fit_coeff)*self.waveform_max - self.waveform
+                    residual = convolution(fit_coeff) * \
+                        self.waveform_max - self.waveform
                     if method == 'lm':
                         return residual
                     else:
@@ -359,7 +371,8 @@ class lifetime(mvmfile):
             def decorator(convolution):
                 if (type(qshift) is bool) and qshift:
                     def wrapper(fit_coeff):
-                        self.shifted_irf = shift(self.irf, fit_coeff[self.qshift_loc])
+                        self.shifted_irf = shift(
+                            self.irf, fit_coeff[self.qshift_loc])
                         return convolution(fit_coeff)
                 else:
                     # Otherwise do nothing, q-shift already applied in head of self.fit()
@@ -395,7 +408,7 @@ class lifetime(mvmfile):
         """
 
         self.shifted_irf = shift(self.irf, self.qshifts[well_idx])
-        convolution = self.convolve(self.fitresults[:, well_idx])
+        convolution = self.convolve(self.flt_components[:, well_idx])
         convolution = convolution+self.scatters[well_idx]*self.shifted_irf
         convolution = convolution*self.peak[well_idx]
         return convolution
