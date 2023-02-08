@@ -35,7 +35,13 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
         irffile = os.path.join('data', 'raw', 'irf', file_subset.IRF.values[0])
         lifetimefile = os.path.join(
             'data', 'raw', 'lifetime', file_subset.Lifetime.values[0])
-        lifetimeData = lifetime(lifetimefile, **kwargs).fit(irffile)
+        lifetimeData = lifetime(lifetimefile, **kwargs)
+        lifetimeData = lifetimeData.fit(irffile,
+                                        ncomponents=kwargs.get(
+                                            'ncomponents', 1),
+                                        method=kwargs.get('method', 'lm'),
+                                        qshift=kwargs.get('qshift', True),
+                                        scatter=kwargs.get('scatter', False))
         platedata['Peak'] = lifetimeData.peak
 
         metrics.update({'Moment': lifetimeData.moment,
@@ -66,6 +72,7 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
             with np.errstate(divide='ignore', invalid='ignore'):
                 platedata[metric+'%'] = (value -
                                          control_ratio)/control_ratio*100
+            # Note Ch1/Ch2 Z is computed screen wide in process_screen.py
         else:
             platedata[metric] = value
             # Exclude tool compounds from median/mad computations
@@ -74,13 +81,17 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
 
             plate_mad = robust.mad(platedata.loc[~tools, metric].dropna())
 
-            if ~np.all(value == plate_median):
-                platedata.loc[:, 'Delta '+metric] = value - plate_median
-
-                platedata.loc[:, 'Delta '+metric +
-                              ' Z'] = (value - plate_median)/plate_mad
+            if (metric == 'Qshift') and (kwargs.get('qshift') is not True):
+                continue
+            if (metric == 'Scatter') and (kwargs.get('scatter') is not True):
+                continue
+            delta_label = 'Delta '+metric
+            platedata.loc[:, delta_label] = value - plate_median
+            zscore_label = delta_label+' Z'
+            platedata.loc[:, zscore_label] = (value - plate_median)/plate_mad
 
     if 'Spectralr' in metrics:
         platedata['SI'] = spectralData.si
+        # Note SI Z is computed screen wide in process_screen.py
 
     return platedata

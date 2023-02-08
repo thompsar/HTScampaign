@@ -7,7 +7,7 @@ from statsmodels import robust
 from src.process_plate import process_plate
 
 
-def process_screen(files, platemap, control_wells, tool_wells):
+def process_screen(files, platemap, control_wells, tool_wells, **kwargs):
     '''
     Loads and processes each plate in a screen utilizing all available cores
     '''
@@ -15,6 +15,7 @@ def process_screen(files, platemap, control_wells, tool_wells):
         ['IRF', 'Lifetime', 'Spectral', 'Basis', 'Notes'])].values
     plate_loc = np.argwhere(iterables == 'Plate')[0][0]
     platesize = int(platemap.shape[0]/platemap.Plate.max())
+    kwargs.update({'platesize': platesize})
 
     progress = tqdm(total=files.shape[0])
 
@@ -31,7 +32,7 @@ def process_screen(files, platemap, control_wells, tool_wells):
                                        ) - (names[plate_loc]-1)*platesize,
                                       (tool_wells[tool_wells.Plate == names[plate_loc]].index
                                        ) - (names[plate_loc]-1)*platesize),
-                                kwds={'save': True, 'platesize': platesize},
+                                kwds=kwargs,
                                 callback=update_progress)
                for names, file_subset in files.groupby(list(iterables))]
 
