@@ -124,9 +124,16 @@ dmypy.json
 .pyre/
 
 #Other
+devolopment/*
+development/
+development/irf
+development/lifetime
 development.ipynb
 screen_overview.html
 BasisConstruction.ipynb
 pinwiseFunc.ipynb
 src/comparison_ui-Copy1.py
 .vscode/settings.json
+development/Algorithm_benchmarks.ipynb
+development/irf/IRF_ND4_atten340top_Ch1PMT500_5GSPS_473ex.mvm
+development/lifetime/AF488_ND4_atten30top_Ch1PMT500_5GSPS_473ex.mvm

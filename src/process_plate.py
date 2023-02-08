@@ -1,4 +1,3 @@
-import warnings
 import numpy as np
 from statsmodels import robust
 import os
@@ -6,7 +5,6 @@ import os
 from src.lifetime import lifetime
 from src.spectral import spectral
 from src.hts_plate import hts_plate
-from src.cutoff_point import cutoff_point
 
 
 def process_plate(file_subset, control_wells, tool_wells, **kwargs):
@@ -37,12 +35,21 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
         irffile = os.path.join('data', 'raw', 'irf', file_subset.IRF.values[0])
         lifetimefile = os.path.join(
             'data', 'raw', 'lifetime', file_subset.Lifetime.values[0])
-        lifetimeData = lifetime(lifetimefile, **kwargs).fit(irffile)
+        lifetimeData = lifetime(lifetimefile, **kwargs)
+        lifetimeData = lifetimeData.fit(irffile,
+                                        ncomponents=kwargs.get(
+                                            'ncomponents', 1),
+                                        method=kwargs.get('method', 'lm'),
+                                        qshift=kwargs.get('qshift', True),
+                                        scatter=kwargs.get('scatter', False))
         platedata['Peak'] = lifetimeData.peak
 
         metrics.update({'Moment': lifetimeData.moment,
                         'Lifetime': lifetimeData.lifetime,
-                        'Ch1/Ch2 ratio': lifetimeData.ratio})
+                        'Ch1/Ch2 ratio': lifetimeData.ratio,
+                        'Qshift': lifetimeData.qshifts,
+                        'Scatter': lifetimeData.scatters})
+
     except FileNotFoundError:
         pass
 
@@ -65,42 +72,26 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
             with np.errstate(divide='ignore', invalid='ignore'):
                 platedata[metric+'%'] = (value -
                                          control_ratio)/control_ratio*100
+            # Note Ch1/Ch2 Z is computed screen wide in process_screen.py
         else:
             platedata[metric] = value
             # Exclude tool compounds from median/mad computations
             tools = platedata.index.isin(tool_wells)
             plate_median = platedata.loc[~tools, metric].median()
+
             plate_mad = robust.mad(platedata.loc[~tools, metric].dropna())
 
-            platedata.loc[:, 'Delta '+metric] = value - plate_median
-
-            platedata.loc[:, 'Delta '+metric +
-                          ' Z'] = (value - plate_median)/plate_mad
-
-    if 'Lifetime' in metrics:
-        # create residual flag
-        np.seterr(divide='ignore', invalid='ignore')
-        data = lifetimeData.ordinate
-        data = data[:, lifetimeData.primary_channel::lifetimeData.metadata['nchannels']]
-        data = data/np.trapz(data, axis=0)
-
-        fit = lifetimeData.lifetimesim
-        fit = fit/np.trapz(fit, axis=0)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", category=RuntimeWarning)
-            residual = np.sqrt(
-                np.nanmean(((data - fit)**2)[lifetimeData.fit_range], axis=0))
-            # if the fit failed, there will be some occurances of nan due to normalization
-        residual[~np.isfinite(residual)] = 1
-
-        platedata['rmsd'] = residual
-        nrmsd = (residual - np.nanmedian(residual))/np.nanmedian(residual)
-        platedata['nRMSD'] = nrmsd
-        __, center, wing_edge = cutoff_point(
-            nrmsd[~np.isnan(lifetimeData.lifetime)], cutoff_limit=7)
-        platedata['Residual'] = (np.abs(nrmsd-center) >= wing_edge)*1
+            if (metric == 'Qshift') and (kwargs.get('qshift') is not True):
+                continue
+            if (metric == 'Scatter') and (kwargs.get('scatter') is not True):
+                continue
+            delta_label = 'Delta '+metric
+            platedata.loc[:, delta_label] = value - plate_median
+            zscore_label = delta_label+' Z'
+            platedata.loc[:, zscore_label] = (value - plate_median)/plate_mad
 
     if 'Spectralr' in metrics:
         platedata['SI'] = spectralData.si
+        # Note SI Z is computed screen wide in process_screen.py
 
     return platedata

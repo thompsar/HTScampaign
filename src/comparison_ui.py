@@ -115,7 +115,8 @@ class ComparisonUI():
                     tt=plot.hover[0], tt_opts=tooltips)
 
         plate_slider_code = '(source.data[\'Plate\'][i] == slider.value)'
-        extra_conditionals = (' && ').join(['(source.data[\''+condition+'\'][i] == subset.value.split(\',\')['+str(idx)+'])'
+        extra_conditionals = (' && ').join(['(source.data[\''+condition+'\'][i] ==' +
+                                            'subset.value.split(\',\')['+str(idx)+'])'
                                             for idx, condition in enumerate(self.conditions)])
 
         code = '''

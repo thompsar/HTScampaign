@@ -5,25 +5,7 @@ from scipy import optimize
 from statsmodels import robust
 import os
 import re
-
-# dependency conda install -c conda-forge matplotlib-venn
-from matplotlib_venn import venn2, venn2_circles
-
-
-def compound_V(a, b, set_labels=['', ''], title=''):
-
-    fig, ax = plt.subplots(1, 1, figsize=(8, 6), facecolor='white')
-    venn_sets = [set(a), set(b)]
-    vennfill = venn2(venn_sets, set_labels=set_labels,
-                     set_colors=('blue', '#F39C12'))
-    venn2_circles(venn_sets, linewidth=1.0)
-
-    for text in vennfill.set_labels:
-        text.set_fontsize(20)
-    for text in vennfill.subset_labels:
-        text.set_fontsize(14)
-    ax.set_title(title, fontsize=20, fontname='Helvetica')
-    return fig, ax
+# from matplotlib_venn import venn2, venn2_circles
 
 
 def justify(series_string):
@@ -68,10 +50,10 @@ def inspector(location, files, screen):
         fig, axs = plt.subplots(1, 2, figsize=(16, 8))
         for i, path in enumerate(paths):
             data = np.load(path)
-            axs[i].plot(data['abcissa'], data['ordinate']
+            axs[i].plot(data['x'], data['y']
                         [:, index], label='Data')
-            axs[i].plot(data['abcissa'], data['fit'][:, index], label='Fit')
-            axs[i].set_xlim(*(data['fit_range']+offset[i]))
+            axs[i].plot(data['x'], data['fit'][:, index], label='Fit')
+            # axs[i].set_xlim(*(data['fit_range']+offset[i]))
             axs[i].tick_params(axis='both', which='major', labelsize=14)
             axs[i].set_xlabel(xlabels[i], fontsize=20, fontname='Helvetica')
             axs[i].legend(prop={'size': 14, 'family': 'Helvetica'})
@@ -88,9 +70,9 @@ def inspector(location, files, screen):
         data = np.load(paths[exists[0]])
         offset = offset[exists[0]]
         fig, axs = plt.subplots(1, 1, figsize=(8, 8))
-        axs.plot(data['abcissa'], data['ordinate'][:, index], label='Data')
-        axs.plot(data['abcissa'], data['fit'][:, index], label='Fit')
-        axs.set_xlim(*(data['fit_range']+offset))
+        axs.plot(data['x'], data['y'][:, index], label='Data')
+        axs.plot(data['x'], data['fit'][:, index], label='Fit')
+        # axs.set_xlim(*(data['fit_range']+offset))
         axs.tick_params(axis='both', which='major', labelsize=14)
         axs.set_xlabel(xlabels[exists[0]], fontsize=20, fontname='Helvetica')
         axs.legend(prop={'size': 14, 'family': 'Helvetica'})
@@ -102,9 +84,11 @@ def inspector(location, files, screen):
         axs.text(.62, .12, my_string, transform=axs.transAxes, ha='left',
                  linespacing=1.4, fontdict={'family': 'monospace'},
                  bbox=dict(boxstyle="square,pad=0.5", fc='white', ec="k", lw=.1))
+    return fig, axs
 
 
-def quad_plot(df, hit_sd=3, metric='Lifetime', flagging='Ch1/Ch2', xlim=[-1, 1], ylim=[0, .002*1.1], title=''):
+def quad_plot(df, hit_sd=3, metric='Lifetime', flagging='Ch1/Ch2',
+              xlim=[-1, 1], ylim=[0, .002*1.1], title=''):
     cutoff = df[df.Residual == 0]['Delta RMSD'].max()
 
     total_exclude = df[df.Residual == 1].Compound.shape[0]
@@ -149,7 +133,8 @@ def quad_plot(df, hit_sd=3, metric='Lifetime', flagging='Ch1/Ch2', xlim=[-1, 1],
         ax.text(0.95, 0.95, labels[i][j], ha="right", va="top",
                 transform=ax.transAxes, fontsize=20, fontname='Helvetica')
         ax.text(0.05, 0.95, 'n = ' + str(subset(i, j, 1).Compound.shape[0]), ha="left", va="top",
-                transform=ax.transAxes, fontsize=24, fontname='Helvetica', color=zone_colors.reshape(2, 2, 4)[i][j])
+                transform=ax.transAxes, fontsize=24, fontname='Helvetica',
+                color=zone_colors.reshape(2, 2, 4)[i][j])
         ax.text(0.05, 0.12, 'n = ' + str(subset(i, j, 0).Compound.shape[0]), ha="left",
                 va="top", transform=ax.transAxes, fontsize=24, fontname='Helvetica', color='gray')
         ax.tick_params(axis='both', which='major', labelsize=20)
@@ -178,7 +163,8 @@ def quad_plot(df, hit_sd=3, metric='Lifetime', flagging='Ch1/Ch2', xlim=[-1, 1],
     explode = np.array([0.1, 0.01, 0.01, 0.01])[mask]
 
     ax1.pie(sizes, explode=explode, labels=pie_labels, autopct='%d%%',
-            shadow=False, startangle=220, frame=False, colors=zone_colors[mask], textprops={'fontsize': 20})
+            shadow=False, startangle=220, frame=False, colors=zone_colors[mask],
+            textprops={'fontsize': 20})
     # Equal aspect ratio ensures that pie is drawn as a circle.
     ax1.axis('equal')
     for patch in ax1.patches:
@@ -219,7 +205,8 @@ def screen_plot(dataframe, metric='Delta Lifetime', title=None, sort=True):
 
     for plate in screendf.Plate.drop_duplicates().values:
         if sort:
-            indexsort = screendf[(screendf.Plate == plate) & (screendf.Compound == 'DMSO')].index.append(
+            indexsort = screendf[(screendf.Plate == plate) &
+                                 (screendf.Compound == 'DMSO')].index.append(
                 screendf[(screendf.Plate == plate) & (screendf.Compound != 'DMSO')].index)
             platedf = screendf.iloc[indexsort].set_index(
                 pd.RangeIndex((plate-1)*platesize, plate*platesize))
@@ -272,7 +259,9 @@ def histo_plot(dataset, xlabel='', threshold=3.5, show_cutoff=True):
             fit, __ = optimize.curve_fit(gaussian,
                                          folded_centers,
                                          folded_counts,
-                                         p0=[np.median(dataset), robust.mad(dataset), np.max(counts)])
+                                         p0=[np.median(dataset),
+                                             robust.mad(dataset),
+                                             np.max(counts)])
 
             if np.argmax(centers) != 0:
                 print(
@@ -365,94 +354,6 @@ def plate_plot(dataframe, metric, label, fitresults=None, zoverride=None):
     return fig, ax, zrange
 
 
-def comp_plot(subdf, metrics, title='', xlabel='', ylabel='', axes=(-1, 1), highlight=None):
-    """
-    Expectcs a subdf of filtered hits from two different means (e.g Lifetime vs spectral) and a metrics dict of the form
-    metrics = {
-           'flag': 'SI Z',
-           'x': 'Delta Lifetime',
-           'y': 'Delta Spectralr',
-           'Threshold': '4SD'}
-
-    Generic version is best suited to comparison above but code can be modified to compare constructs, dates etc for comparison.
-    Returns fig, axs and hitlists (dict of x-y hits)
-    """
-
-    colors = {'x': '#F39C12',
-              'y': 'blue'}
-    z_order = {'x': 1,
-               'y': 2}
-
-    hitlists = {}
-    fig, axs = plt.subplots(1, 2, figsize=(16, 8))
-    for axis in ['x', 'y']:
-
-        hitlist = subdf[(subdf[(metrics['Threshold']+' '+metrics[axis].split()[1])] == 1)
-                        & (subdf[metrics['flag']] == 0)].Compound.drop_duplicates().values
-
-        hitlists[axis] = hitlist
-
-        agg = subdf[subdf.Compound.isin(hitlist)].groupby(
-            ['Compound'])[[metrics['x'], metrics['y']]].agg(['mean', 'std'])
-        agg = agg.fillna(0).reset_index()
-
-        axs[0].errorbar(x=agg[metrics['x']]['mean'].values,
-                        y=agg[metrics['y']]['mean'].values,
-                        xerr=agg[metrics['x']]['std'].values,
-                        yerr=agg[metrics['y']]['std'].values,
-
-                        color=colors[axis], marker='o', linestyle='', alpha=0.4, zorder=z_order[axis], label=metrics[axis]+' hits')
-
-    axs[0].errorbar(x=[], y=[], xerr=[], yerr=[], color='#836ab8',
-                    marker='o', linestyle='', alpha=0.8, label='Overlapping hit')
-
-    if highlight is not None:
-        items = highlight[list(highlight)[0]]
-        overlap = np.union1d(np.intersect1d(hitlists['x'], items),
-                             np.intersect1d(hitlists['y'], items))
-
-        if len(overlap) > 0:
-            agg = subdf[subdf.Compound.isin(overlap)].groupby(['Compound', metrics['metric']])[
-                metrics['measure']].agg(['mean']).reset_index()
-
-            axs[0].plot(agg[agg[metrics['metric']] == metrics['x']]['mean'].values,
-                        agg[agg[metrics['metric']] ==
-                            metrics['y']]['mean'].values,
-
-                        color='red', marker='*', linestyle='', alpha=1, zorder=10, label=list(highlight)[0])
-
-    # Venn Plot
-    venn_tally = [set(hitlists['x']), set(hitlists['y'])]
-    vennfill = venn2(venn_tally, set_labels=(
-        metrics['x'], metrics['y']), set_colors=('#F39C12', 'blue'))
-    venn2_circles(venn_tally, linewidth=1.0)
-    for text in vennfill.set_labels:
-        text.set_fontsize(20)
-    for x in range(len(vennfill.subset_labels)):
-        if vennfill.subset_labels[x] is not None:
-            vennfill.subset_labels[x].set_fontsize(14)
-
-    axs[1].set_title('Hit Overlap', fontsize=20, fontname='Helvetica')
-    ########
-
-    diagonal = np.linspace(*axes)
-    axs[0].plot(diagonal, diagonal, 'k--', linewidth=0.2, zorder=0)
-    axs[0].plot(diagonal, -diagonal, 'k--', linewidth=0.2, zorder=0)
-    axs[0].plot(diagonal*0, diagonal, 'k', linewidth=0.3, zorder=0)
-    axs[0].plot(diagonal, diagonal*0, 'k', linewidth=0.3, zorder=0)
-
-    axs[0].tick_params(axis='both', which='major', labelsize=14)
-    axs[0].set_xlabel(xlabel, fontsize=20, fontname='Helvetica')
-    axs[0].set_ylabel(ylabel, fontsize=20, fontname='Helvetica')
-    axs[0].set_title(title, fontsize=20, fontname='Helvetica')
-    axs[0].legend()
-    axs[0].legend(prop={'size': 14})
-    axs[0].set_xlim(*axes)
-    axs[0].set_ylim(*axes)
-    axs[0].set_aspect('equal')
-    return fig, axs, hitlists
-
-
 def radial_annotation(x, y, offset=0.05, x_trans=1, y_trans=1):
     """
     Comptutes text coridnates for radial annotation of points given
@@ -477,3 +378,114 @@ def radial_annotation(x, y, offset=0.05, x_trans=1, y_trans=1):
     text_y = text_y + y_trans
 
     return (text_x, text_y)
+
+# legacy plots below
+# dependency conda install -c conda-forge matplotlib-venn
+
+
+# def compound_V(a, b, set_labels=['', ''], title=''):
+
+#     fig, ax = plt.subplots(1, 1, figsize=(8, 6), facecolor='white')
+#     venn_sets = [set(a), set(b)]
+#     vennfill = venn2(venn_sets, set_labels=set_labels,
+#                      set_colors=('blue', '#F39C12'))
+#     venn2_circles(venn_sets, linewidth=1.0)
+
+#     for text in vennfill.set_labels:
+#         text.set_fontsize(20)
+#     for text in vennfill.subset_labels:
+#         text.set_fontsize(14)
+#     ax.set_title(title, fontsize=20, fontname='Helvetica')
+#     return fig, ax
+
+
+# def comp_plot(subdf, metrics, title='', xlabel='', ylabel='', axes=(-1, 1), highlight=None):
+#     """
+#     Expectcs a subdf of filtered hits from two different means (e.g Lifetime vs spectral) and a
+#     metrics dict of the form
+#     metrics = {
+#            'flag': 'SI Z',
+#            'x': 'Delta Lifetime',
+#            'y': 'Delta Spectralr',
+#            'Threshold': '4SD'}
+
+#     Generic version is best suited to comparison above but code can be modified to compare
+#     constructs, dates etc for comparison.
+#     Returns fig, axs and hitlists (dict of x-y hits)
+#     """
+
+#     colors = {'x': '#F39C12',
+#               'y': 'blue'}
+#     z_order = {'x': 1,
+#                'y': 2}
+
+#     hitlists = {}
+#     fig, axs = plt.subplots(1, 2, figsize=(16, 8))
+#     for axis in ['x', 'y']:
+
+#         hitlist = subdf[(subdf[(metrics['Threshold']+' '+metrics[axis].split()[1])] == 1)
+#                         & (subdf[metrics['flag']] == 0)].Compound.drop_duplicates().values
+
+#         hitlists[axis] = hitlist
+
+#         agg = subdf[subdf.Compound.isin(hitlist)].groupby(
+#             ['Compound'])[[metrics['x'], metrics['y']]].agg(['mean', 'std'])
+#         agg = agg.fillna(0).reset_index()
+
+#         axs[0].errorbar(x=agg[metrics['x']]['mean'].values,
+#                         y=agg[metrics['y']]['mean'].values,
+#                         xerr=agg[metrics['x']]['std'].values,
+#                         yerr=agg[metrics['y']]['std'].values,
+
+#                         color=colors[axis], marker='o', linestyle='', alpha=0.4,
+#                         zorder=z_order[axis], label=metrics[axis]+' hits')
+
+#     axs[0].errorbar(x=[], y=[], xerr=[], yerr=[], color='#836ab8',
+#                     marker='o', linestyle='', alpha=0.8, label='Overlapping hit')
+
+#     if highlight is not None:
+#         items = highlight[list(highlight)[0]]
+#         overlap = np.union1d(np.intersect1d(hitlists['x'], items),
+#                              np.intersect1d(hitlists['y'], items))
+
+#         if len(overlap) > 0:
+#             agg = subdf[subdf.Compound.isin(overlap)].groupby(['Compound', metrics['metric']])[
+#                 metrics['measure']].agg(['mean']).reset_index()
+
+#             axs[0].plot(agg[agg[metrics['metric']] == metrics['x']]['mean'].values,
+#                         agg[agg[metrics['metric']] ==
+#                             metrics['y']]['mean'].values,
+
+#                         color='red', marker='*', linestyle='', alpha=1,
+#                         zorder=10, label=list(highlight)[0])
+
+#     # Venn Plot
+#     venn_tally = [set(hitlists['x']), set(hitlists['y'])]
+#     vennfill = venn2(venn_tally, set_labels=(
+#         metrics['x'], metrics['y']), set_colors=('#F39C12', 'blue'))
+#     venn2_circles(venn_tally, linewidth=1.0)
+#     for text in vennfill.set_labels:
+#         text.set_fontsize(20)
+#     for x in range(len(vennfill.subset_labels)):
+#         if vennfill.subset_labels[x] is not None:
+#             vennfill.subset_labels[x].set_fontsize(14)
+
+#     axs[1].set_title('Hit Overlap', fontsize=20, fontname='Helvetica')
+#     ########
+
+#     diagonal = np.linspace(*axes)
+#     axs[0].plot(diagonal, diagonal, 'k--', linewidth=0.2, zorder=0)
+#     axs[0].plot(diagonal, -diagonal, 'k--', linewidth=0.2, zorder=0)
+#     axs[0].plot(diagonal*0, diagonal, 'k', linewidth=0.3, zorder=0)
+#     axs[0].plot(diagonal, diagonal*0, 'k', linewidth=0.3, zorder=0)
+
+#     axs[0].tick_params(axis='both', which='major', labelsize=14)
+#     axs[0].set_xlabel(xlabel, fontsize=20, fontname='Helvetica')
+#     axs[0].set_ylabel(ylabel, fontsize=20, fontname='Helvetica')
+#     axs[0].set_title(title, fontsize=20, fontname='Helvetica')
+#     axs[0].legend()
+#     axs[0].legend(prop={'size': 14})
+#     axs[0].set_xlim(*axes)
+#     axs[0].set_ylim(*axes)
+#     axs[0].set_aspect('equal')
+#     return fig, axs, hitlists
