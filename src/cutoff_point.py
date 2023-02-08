@@ -45,7 +45,7 @@ def cutoff_point(data, kind='gaussian', cutoff_limit=3.5):
             if np.argmax(centers) != 0:
                 warnings.warn(
                     'Warning! Folding dataset to determine threshold may be innapropriate here!')
-#                 print('Warning! Folding dataset to determine threshold may be innapropriate here!')
+
         cutoff = fit[0]+cutoff_limit*np.abs(fit[1])
         center = fit[0]
         wing_edge = cutoff_limit*np.abs(fit[1])
