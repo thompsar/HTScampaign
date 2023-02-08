@@ -129,6 +129,7 @@ development/
 development/irf
 development/lifetime
 development.ipynb
+Algorithm_benchmarks.ipynb
 screen_overview.html
 BasisConstruction.ipynb
 pinwiseFunc.ipynb
