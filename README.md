@@ -10,7 +10,6 @@
     
  
 2. The following **dependancies must be installed** prior to running HTScampaign (do this by launching the `CMD.exe Prompt` from the Anaconda launcher, type the following commands and follow the prompts):
-    - For Matplotlib-venn type: `conda install -c conda-forge matplotlib-venn`
     - For tqdm type: `conda install -c conda-forge tqdm`
     - For ipywidgets type: `conda install -c conda-forge ipywidgets`
     - For bokeh type: `conda install -c conda-forge bokeh`
