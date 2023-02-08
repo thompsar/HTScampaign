@@ -1,4 +1,3 @@
-import warnings
 import numpy as np
 from statsmodels import robust
 import os
@@ -6,7 +5,6 @@ import os
 from src.lifetime import lifetime
 from src.spectral import spectral
 from src.hts_plate import hts_plate
-from src.cutoff_point import cutoff_point
 
 
 def process_plate(file_subset, control_wells, tool_wells, **kwargs):
@@ -43,7 +41,9 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
         metrics.update({'Moment': lifetimeData.moment,
                         'Lifetime': lifetimeData.lifetime,
                         'Ch1/Ch2 ratio': lifetimeData.ratio,
-                        'Qshift': lifetimeData.qshifts})
+                        'Qshift': lifetimeData.qshifts,
+                        'Scatter': lifetimeData.scatters})
+
     except FileNotFoundError:
         pass
 
@@ -71,35 +71,14 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
             # Exclude tool compounds from median/mad computations
             tools = platedata.index.isin(tool_wells)
             plate_median = platedata.loc[~tools, metric].median()
+
             plate_mad = robust.mad(platedata.loc[~tools, metric].dropna())
 
-            platedata.loc[:, 'Delta '+metric] = value - plate_median
+            if ~np.all(value == plate_median):
+                platedata.loc[:, 'Delta '+metric] = value - plate_median
 
-            platedata.loc[:, 'Delta '+metric +
-                          ' Z'] = (value - plate_median)/plate_mad
-
-    if 'Lifetime' in metrics:
-        # create residual flag
-        np.seterr(divide='ignore', invalid='ignore')
-        data = lifetimeData.ordinate
-        data = data[:, lifetimeData.primary_channel::lifetimeData.metadata['nchannels']]
-        data = data/np.trapz(data, axis=0)
-
-        fit = lifetimeData.lifetimesim
-        fit = fit/np.trapz(fit, axis=0)
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore", category=RuntimeWarning)
-            residual = np.sqrt(
-                np.nanmean(((data - fit)**2)[lifetimeData.fit_range], axis=0))
-            # if the fit failed, there will be some occurances of nan due to normalization
-        residual[~np.isfinite(residual)] = 1
-
-        platedata['rmsd'] = residual
-        nrmsd = (residual - np.nanmedian(residual))/np.nanmedian(residual)
-        platedata['nRMSD'] = nrmsd
-        __, center, wing_edge = cutoff_point(
-            nrmsd[~np.isnan(lifetimeData.lifetime)], cutoff_limit=7)
-        platedata['Residual'] = (np.abs(nrmsd-center) >= wing_edge)*1
+                platedata.loc[:, 'Delta '+metric +
+                              ' Z'] = (value - plate_median)/plate_mad
 
     if 'Spectralr' in metrics:
         platedata['SI'] = spectralData.si
