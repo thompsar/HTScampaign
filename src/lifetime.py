@@ -113,7 +113,7 @@ class lifetime(mvmfile):
         self.moment = self.moment - \
             self.params[6+self.primary_channel:, np.newaxis]
 
-    def fit(self, irf, ncomponents=1, method='lm', qshift=False, scatter=False):
+    def fit(self, irf, ncomponents=1, method='lm', qshift=False, scatter=False, global_mask=[]):
         """Fits all waveforms to n(components) lifetime decays
 
         Parameters
@@ -138,10 +138,12 @@ class lifetime(mvmfile):
             case int | float
             Adds fixed light scatter in range (0,1) # NOTE: Implement test for this!
             by defualt False
+        global_mask: list, optional NOT YET IMPLEMENTED
+            Fit corresponding waveforms (according to matrix position) globally
 
         Returns
         -------
-        lifetime object
+        lifetime object with flt_components, flt_fits, qshifts and scatters populated
         """
 
         # Check to see if irf is path or mvm, load mvm if path
@@ -177,23 +179,25 @@ class lifetime(mvmfile):
 
         self.mask = ~np.isnan(self.waveforms[:, 0])
         self.waveforms = self.waveforms[self.mask, :]
+        # Normalize waveform peak intensity to 1
+        self.waveforms = self.waveforms/self.peak[self.mask][:, None]
+
         self.well_idxs = self.mask*np.arange(self.metadata['Nwells'])
         self.well_idxs = self.well_idxs[self.mask]
 
-        for i, waveform in zip(self.well_idxs, self.waveforms):
-            peak = self.peak[i]
+        for well_idx, waveform in zip(self.well_idxs, self.waveforms):
             # Check to see if there is any signal
             # If signal is too low, results in lifetime/delta lifetime of NaN
             # Whether or not these should not be fit (they can be), should be deterimined
             # likely a problem well, though, so NAN serves as a good way to flag these.
 
-            # was 10, let it some bad scans
-            if (peak < 15) | np.isnan(peak):
-                continue
+            # # was 10, let it some bad scans
+            # if (peak < 15) | np.isnan(peak):
+            #     continue
 
             fit_elements = self.build_fit_func(ncomponents, method,
                                                qshift, scatter,
-                                               waveform, peak)
+                                               waveform)
             fit_func, flt_bounds, flt_guess, qshift_loc = fit_elements
 
             if method == 'differential-evolution':
@@ -210,21 +214,21 @@ class lifetime(mvmfile):
                 raise ValueError('Method \''+method+'\' not recognized')
 
             # [amps...,taus...], ensure positive
-            self.flt_components[:, i] = np.abs(fitresult[:ncomponents*2])
+            self.flt_components[:, well_idx] = np.abs(fitresult[:ncomponents*2])
             if (type(qshift) is bool) and qshift:
-                self.qshifts[i] = fitresult[qshift_loc]
+                self.qshifts[well_idx] = fitresult[qshift_loc]
             elif type(qshift) in (float, int, np.float64, np.int64):
-                self.qshifts[i] = qshift
+                self.qshifts[well_idx] = qshift
             else:
-                self.qshifts[i] = 0
+                self.qshifts[well_idx] = 0
             if (type(scatter) is bool) and scatter:
-                self.scatters[i] = fitresult[-1]
+                self.scatters[well_idx] = fitresult[-1]
             elif type(scatter) in (float, int, np.float64, np.int64):
-                self.scatters[i] = scatter
+                self.scatters[well_idx] = scatter
             else:
-                self.scatters[i] = 0
-
-            self.flt_fit[:, i] = self.well_sim(i)
+                self.scatters[well_idx] = 0
+            # well_sim below is already rescaled by peak
+            self.flt_fit[:, well_idx] = self.well_sim(well_idx)
 
         amps = self.flt_components[:ncomponents, :]
         taus = self.flt_components[ncomponents:, :]
@@ -242,11 +246,13 @@ class lifetime(mvmfile):
         for metric in [self.moment, self.raw_moment, self.peak, self.intensity, self.ratio]:
             metric[np.isnan(self.lifetime)] = np.nan
 
+        # NOTE need for transpose in waveforms below
+        # change data loading so its always 1 waveform per row?
         if self.kwargs.get('save', False):
             np.savez(os.path.join('data', 'processed',
                      os.path.basename(self.path).split('.')[0]+'.npz'),
                      x=self.time,
-                     y=self.waveforms.T,  # change this everywhere? to get rid of need for T
+                     y=(self.waveforms*self.peak[self.mask][:, None]).T,
                      fit=self.flt_fit)
 
         return self
@@ -315,7 +321,7 @@ class lifetime(mvmfile):
 
         return convolution
 
-    def build_fit_func(self, ncomponents, method, qshift, scatter, waveform, peak):
+    def build_fit_func(self, ncomponents, method, qshift, scatter, waveform):
         # Amps, Taus
         flt_bounds = [[0, 2]] * ncomponents + [[.5, 6]] * ncomponents
         # NOTE: initial conditions cruicial for LM algorithm
@@ -339,7 +345,7 @@ class lifetime(mvmfile):
         def compute_error_func(method):
             def decorator(convolution):
                 def wrapper(fit_coeff):
-                    residual = convolution(fit_coeff) * peak - waveform
+                    residual = convolution(fit_coeff) - waveform
                     if method == 'lm':
                         return residual
                     else:
