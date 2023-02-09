@@ -95,9 +95,7 @@ class lifetime(mvmfile):
         data_window = self.ordinate[channel_ranges[self.primary_channel],
                                     self.primary_channel::nchannels]
         self.peak = np.max(data_window, axis=0)
-
         self.intensity = np.sum(data_window, axis=0)
-
         self.moment = np.dot(self.abcissa[channel_ranges[self.primary_channel]],
                              data_window) / np.sum(data_window, axis=0)
 
@@ -166,12 +164,6 @@ class lifetime(mvmfile):
         else:
             # either no q-shift or it is later fit when qshift is bool
             self.shifted_irf = self.irf
-            if (type(qshift) is bool) & (type(scatter) is bool):
-                # position of q-shift in fit_coeff is either -2 or -1
-                # depending on if scatter is fit (scatter always -1)
-                self.qshift_loc = -(qshift+scatter)
-            elif (type(qshift) is bool):
-                self.qshift_loc = -1
 
         if self.flt_components.shape[0] != ncomponents*2:
             self.flt_components = np.zeros(
@@ -188,41 +180,39 @@ class lifetime(mvmfile):
         self.well_idxs = self.mask*np.arange(self.metadata['Nwells'])
         self.well_idxs = self.well_idxs[self.mask]
 
-        # Amps, Taus
-        # NOTE: initial conditions cruicial for LM algorithm
-        self.flt_bounds = [[0, 2]] * ncomponents + [[.5, 6]] * ncomponents
-        self.flt_guess = [1/ncomponents]*ncomponents + [2.]*ncomponents
-
-        fit_func = self.build_fit_func(ncomponents, method, qshift, scatter)
-
-        for i, self.waveform in zip(self.well_idxs, self.waveforms):
-            self.waveform_max = self.peak[i]
+        for i, waveform in zip(self.well_idxs, self.waveforms):
+            peak = self.peak[i]
             # Check to see if there is any signal
             # If signal is too low, results in lifetime/delta lifetime of NaN
             # Whether or not these should not be fit (they can be), should be deterimined
             # likely a problem well, though, so NAN serves as a good way to flag these.
 
             # was 10, let it some bad scans
-            if (self.waveform_max < 15) | np.isnan(self.waveform_max):
+            if (peak < 15) | np.isnan(peak):
                 continue
+
+            fit_elements = self.build_fit_func(ncomponents, method,
+                                               qshift, scatter,
+                                               waveform, peak)
+            fit_func, flt_bounds, flt_guess, qshift_loc = fit_elements
 
             if method == 'differential-evolution':
                 # warnings.simplefilter("error", OptimizeWarning)
                 fitresult = differential_evolution(
-                    fit_func, self.flt_bounds)['x']
+                    fit_func, flt_bounds)['x']
             elif method == 'lm':
                 fitresult = np.abs(least_squares(
-                    fit_func, x0=self.flt_guess, method='lm').x)
+                    fit_func, x0=flt_guess, method='lm').x)
             elif method == 'minimize':
                 fitresult = minimize(
-                    fit_func, x0=self.flt_guess, bounds=self.flt_bounds).x
+                    fit_func, x0=flt_guess, bounds=flt_bounds).x
             else:
                 raise ValueError('Method \''+method+'\' not recognized')
 
             # [amps...,taus...], ensure positive
             self.flt_components[:, i] = np.abs(fitresult[:ncomponents*2])
             if (type(qshift) is bool) and qshift:
-                self.qshifts[i] = fitresult[self.qshift_loc]
+                self.qshifts[i] = fitresult[qshift_loc]
             elif type(qshift) in (float, int, np.float64, np.int64):
                 self.qshifts[i] = qshift
             else:
@@ -325,26 +315,31 @@ class lifetime(mvmfile):
 
         return convolution
 
-    def build_fit_func(self, ncomponents, method, qshift, scatter):
+    def build_fit_func(self, ncomponents, method, qshift, scatter, waveform, peak):
+        # Amps, Taus
+        flt_bounds = [[0, 2]] * ncomponents + [[.5, 6]] * ncomponents
+        # NOTE: initial conditions cruicial for LM algorithm
+        flt_guess = [1/ncomponents]*ncomponents + [2.]*ncomponents
+        qshift_loc = None
+
         if (type(qshift) is bool) and qshift:
             if (type(scatter) is bool) and scatter:
-                self.qshift_loc = -2
-                self.flt_bounds = self.flt_bounds+[[0, 4]]+[[0, 2]]
-                self.flt_guess = self.flt_guess+[0.87]+[.01]
+                qshift_loc = -2
+                flt_bounds = flt_bounds+[[0, 4]]+[[0, 2]]
+                flt_guess = flt_guess+[0.87]+[.01]
             else:
-                self.qshift_loc = -1
-                self.flt_bounds = self.flt_bounds+[[0, 4]]
-                self.flt_guess = self.flt_guess+[0.87]
+                qshift_loc = -1
+                flt_bounds = flt_bounds+[[0, 4]]
+                flt_guess = flt_guess+[0.87]
         elif (type(scatter) is bool) and scatter:
-            self.flt_bounds = self.flt_bounds+[[0, 2]]
-            self.flt_guess = self.flt_guess+[.01]
+            flt_bounds = flt_bounds+[[0, 2]]
+            flt_guess = flt_guess+[.01]
 
         # Decorator factories for applying qshift, scatter and computer error of fit
         def compute_error_func(method):
             def decorator(convolution):
                 def wrapper(fit_coeff):
-                    residual = convolution(fit_coeff) * \
-                        self.waveform_max - self.waveform
+                    residual = convolution(fit_coeff) * peak - waveform
                     if method == 'lm':
                         return residual
                     else:
@@ -372,7 +367,7 @@ class lifetime(mvmfile):
                 if (type(qshift) is bool) and qshift:
                     def wrapper(fit_coeff):
                         self.shifted_irf = shift(
-                            self.irf, fit_coeff[self.qshift_loc])
+                            self.irf, fit_coeff[qshift_loc])
                         return convolution(fit_coeff)
                 else:
                     # Otherwise do nothing, q-shift already applied in head of self.fit()
@@ -390,7 +385,7 @@ class lifetime(mvmfile):
         @fit_qshift(qshift)
         def fit_func(fit_coeff): return convolution(fit_coeff)
 
-        return fit_func
+        return fit_func, flt_bounds, flt_guess, qshift_loc
 
     def well_sim(self, well_idx):
         """Simulates waveform of given well once fit
