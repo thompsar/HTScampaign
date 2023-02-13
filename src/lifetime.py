@@ -229,7 +229,7 @@ class lifetime(mvmfile):
                 raise ValueError('Method \''+method+'\' not recognized')
 
             # [amps...,taus...], ensure positive
-            # NOTE: value and runtime errors are there to catch when doing global analysis and 
+            # NOTE: value and runtime errors are there to catch when doing global analysis and
             # well_idx is an array of waveforms to fit globally. Better to code this explicitly
             # as if else instead of try except?
             try:
