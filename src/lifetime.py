@@ -229,9 +229,12 @@ class lifetime(mvmfile):
                 raise ValueError('Method \''+method+'\' not recognized')
 
             # [amps...,taus...], ensure positive
+            # NOTE: value and runtime errors are there to catch when doing global analysis and 
+            # well_idx is an array of waveforms to fit globally. Better to code this explicitly
+            # as if else instead of try except?
             try:
                 self.flt_components[:, well_idx] = np.abs(fitresult[:ncomponents*2])
-            except ValueError:
+            except (ValueError, RuntimeError):
                 self.flt_components[:, well_idx] = np.abs(fitresult[:ncomponents*2])[:, None]
             if (type(qshift) is bool) and qshift:
                 self.qshifts[well_idx] = fitresult[qshift_loc]
@@ -248,7 +251,7 @@ class lifetime(mvmfile):
             # well_sim below is already rescaled by peak
             try:
                 self.flt_fit[:, well_idx] = self.well_sim(well_idx)
-            except RuntimeError:
+            except (ValueError, RuntimeError):
                 for well in well_idx:
                     self.flt_fit[:, well] = self.well_sim(well)
 
