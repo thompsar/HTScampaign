@@ -113,7 +113,7 @@ class lifetime(mvmfile):
         self.moment = self.moment - \
             self.params[6+self.primary_channel:, np.newaxis]
 
-    def fit(self, irf, ncomponents=1, method='lm', qshift=False, scatter=False, global_mask=[]):
+    def fit(self, irf, ncomponents=1, method='lm', qshift=False, scatter=False, global_masks=[]):
         """Fits all waveforms to n(components) lifetime decays
 
         Parameters
@@ -138,8 +138,9 @@ class lifetime(mvmfile):
             case int | float
             Adds fixed light scatter in range (0,1) # NOTE: Implement test for this!
             by defualt False
-        global_mask: list, optional NOT YET IMPLEMENTED
-            Fit corresponding waveforms (according to matrix position) globally
+        global_mask: np.array (n, Nwells)
+            Fit corresponding waveforms (according to matrix position) globally, can stack
+            multiple different masks vertically to handle multiple combinations
 
         Returns
         -------
@@ -178,14 +179,28 @@ class lifetime(mvmfile):
                                        self.primary_channel::self.metadata['nchannels']].T
 
         self.mask = ~np.isnan(self.waveforms[:, 0])
-        self.waveforms = self.waveforms[self.mask, :]
-        # Normalize waveform peak intensity to 1
-        self.waveforms = self.waveforms/self.peak[self.mask][:, None]
+        if len(global_masks) > 0:
+            # enforce dims of n,Nwells
+            if global_masks.ndim == 1:
+                global_masks = global_masks[None, :]
 
-        self.well_idxs = self.mask*np.arange(self.metadata['Nwells'])
-        self.well_idxs = self.well_idxs[self.mask]
+            self.waveform_sets = [self.waveforms[np.logical_and(mask, self.mask), :] /
+                                  self.peak[np.logical_and(mask, self.mask)][:, None]
+                                  for mask in global_masks]
 
-        for well_idx, waveform in zip(self.well_idxs, self.waveforms):
+            self.well_idxs = [(np.logical_and(mask, self.mask) *
+                              np.arange(self.metadata['Nwells']))[np.logical_and(mask, self.mask)]
+                              for mask in global_masks]
+
+        else:
+            self.waveform_sets = self.waveforms[self.mask, :]
+            # Normalize waveform peak intensity to 1
+            self.waveform_sets = self.waveform_sets/self.peak[self.mask][:, None]
+
+            self.well_idxs = self.mask*np.arange(self.metadata['Nwells'])
+            self.well_idxs = self.well_idxs[self.mask]
+
+        for well_idx, waveform in zip(self.well_idxs, self.waveform_sets):
             # Check to see if there is any signal
             # If signal is too low, results in lifetime/delta lifetime of NaN
             # Whether or not these should not be fit (they can be), should be deterimined
@@ -214,7 +229,10 @@ class lifetime(mvmfile):
                 raise ValueError('Method \''+method+'\' not recognized')
 
             # [amps...,taus...], ensure positive
-            self.flt_components[:, well_idx] = np.abs(fitresult[:ncomponents*2])
+            try:
+                self.flt_components[:, well_idx] = np.abs(fitresult[:ncomponents*2])
+            except ValueError:
+                self.flt_components[:, well_idx] = np.abs(fitresult[:ncomponents*2])[:, None]
             if (type(qshift) is bool) and qshift:
                 self.qshifts[well_idx] = fitresult[qshift_loc]
             elif type(qshift) in (float, int, np.float64, np.int64):
@@ -228,7 +246,11 @@ class lifetime(mvmfile):
             else:
                 self.scatters[well_idx] = 0
             # well_sim below is already rescaled by peak
-            self.flt_fit[:, well_idx] = self.well_sim(well_idx)
+            try:
+                self.flt_fit[:, well_idx] = self.well_sim(well_idx)
+            except RuntimeError:
+                for well in well_idx:
+                    self.flt_fit[:, well] = self.well_sim(well)
 
         amps = self.flt_components[:ncomponents, :]
         taus = self.flt_components[ncomponents:, :]
@@ -252,7 +274,7 @@ class lifetime(mvmfile):
             np.savez(os.path.join('data', 'processed',
                      os.path.basename(self.path).split('.')[0]+'.npz'),
                      x=self.time,
-                     y=(self.waveforms*self.peak[self.mask][:, None]).T,
+                     y=self.waveforms.T,
                      fit=self.flt_fit)
 
         return self
@@ -347,7 +369,10 @@ class lifetime(mvmfile):
                 def wrapper(fit_coeff):
                     residual = convolution(fit_coeff) - waveform
                     if method == 'lm':
-                        return residual
+                        if residual.ndim > 1:
+                            return residual.flatten()
+                        else:
+                            return residual
                     else:
                         return np.sum(residual**2)
                 return wrapper
