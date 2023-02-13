@@ -36,12 +36,37 @@ def process_plate(file_subset, control_wells, tool_wells, **kwargs):
         lifetimefile = os.path.join(
             'data', 'raw', 'lifetime', file_subset.Lifetime.values[0])
         lifetimeData = lifetime(lifetimefile, **kwargs)
-        lifetimeData = lifetimeData.fit(irffile,
-                                        ncomponents=kwargs.get(
-                                            'ncomponents', 1),
-                                        method=kwargs.get('method', 'lm'),
-                                        qshift=kwargs.get('qshift', True),
-                                        scatter=kwargs.get('scatter', False))
+        if kwargs.get('qshift') == 'DMSO':
+            global_masks = np.full(platedata.shape[0], False)
+            global_masks[control_wells] = True
+            try:
+                lifetimeData = lifetimeData.fit(irffile,
+                                                ncomponents=kwargs.get(
+                                                    'ncomponents', 1),
+                                                method=kwargs.get('method', 'lm'),
+                                                qshift=True,
+                                                scatter=kwargs.get('scatter', False),
+                                                global_masks=global_masks)
+                qshift = lifetimeData.qshifts[global_masks][0]
+            except Exception as e:
+                print(e)
+            try:
+                lifetimeData = lifetime(lifetimefile, **kwargs)
+                lifetimeData = lifetimeData.fit(irffile,
+                                                ncomponents=kwargs.get(
+                                                    'ncomponents', 1),
+                                                method=kwargs.get('method', 'lm'),
+                                                qshift=qshift,
+                                                scatter=kwargs.get('scatter', False))
+            except Exception as e:
+                print(e)
+        else:
+            lifetimeData = lifetimeData.fit(irffile,
+                                            ncomponents=kwargs.get(
+                                                'ncomponents', 1),
+                                            method=kwargs.get('method', 'lm'),
+                                            qshift=kwargs.get('qshift', True),
+                                            scatter=kwargs.get('scatter', False))
         platedata['Peak'] = lifetimeData.peak
 
         metrics.update({'Moment': lifetimeData.moment,
