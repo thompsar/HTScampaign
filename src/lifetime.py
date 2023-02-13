@@ -266,11 +266,6 @@ class lifetime(mvmfile):
         # Subtract the moment of the irf from the raw moment
         self.moment = self.raw_moment - np.median(irf.raw_moment)
 
-        # make other metrics match lifetime where data was not fit (not to say that there wasnt)
-        # data there from the empty well, but it clutters things in the screen readout
-        for metric in [self.moment, self.raw_moment, self.peak, self.intensity, self.ratio]:
-            metric[np.isnan(self.lifetime)] = np.nan
-
         # NOTE need for transpose in waveforms below
         # change data loading so its always 1 waveform per row?
         if self.kwargs.get('save', False):
