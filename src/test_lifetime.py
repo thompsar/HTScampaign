@@ -11,7 +11,7 @@ lt_path = 'data/raw/lifetime/20min_plate1_lifetime_example.mvm'
 # with open('data/raw/lifetime/20min_plate1_lifetime_example_legacy.dat', 'wb') as outfile:
 #     pickle.dump(legacy.__dict__, outfile, protocol=pickle.HIGHEST_PROTOCOL)
 
-# lifetime_deployed = lifetime(lt_path).fit(irf_path)
+# lifetime_deployed = lifetime(lt_path).fit(irf_path, qshift=False)
 # with open('data/raw/lifetime/20min_plate1_lifetime_example_deployed.dat', 'wb') as outfile:
 #     pickle.dump(lifetime_deployed.__dict__, outfile, protocol=pickle.HIGHEST_PROTOCOL)
 
@@ -29,7 +29,7 @@ for attr, value in deployed_archive.items():
     deployed.__setattr__(attr, value)
 
 
-current = lifetime(lt_path).fit(irf_path)
+current = lifetime(lt_path).fit(irf_path, qshift=False)
 
 
 def test_arrays():
