@@ -582,7 +582,7 @@ class lifetime(mvmfile):
         self.r = np.linspace(self.rmin, self.rmax, self.dimensions)
         self.donly_fracs = np.zeros(self.metadata['Nwells'])
 
-    def build_kernel(self, flt_components, qshift=0, weighting='amplitude'):
+    def build_kernel(self, flt_components, qshift=0, tau_rad=None, weighting='amplitude'):
 
         try:
             # NOTE: Need to add some sort of catch for if init_kernel
@@ -607,10 +607,22 @@ class lifetime(mvmfile):
             amps, taus = np.abs(flt_components.reshape(2, -1))
             if weighting == 'amplitude':
                 # amplitude weighted average for computing scaled R0
+                # See Agafonov et al 2009 supplementary info for partial derivation
                 tau_avg = np.sum(amps*taus)/np.sum(amps)
             elif weighting == 'intensity':
                 # intensity weighted average for computing scaled R0
+                # Not able to find this in use anywhere, but provides results similar
+                # to radiative weighted average
                 tau_avg = np.sum(amps*taus**2)/np.sum(amps*taus)
+            elif weighting == 'radiative':
+                # radiative lifetime weighted average for computing scaled R0
+                # radiative lifetime for donor can be determined from quantum yeild and lifetime
+                # so for Alexa 488 QY = 0.92 and lifetime is 4.1 ns
+                # therefore tau_rad = 4.1 ns / 0.92 = 4.456 ns
+                if tau_rad is None:
+                    raise ValueError(
+                        'Must provide radiative lifetime (tau_rad keyword) for weighting')
+                tau_avg = tau_rad
             else:
                 tau_avg = taus
 
