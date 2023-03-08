@@ -241,8 +241,10 @@ class lifetime(mvmfile):
                 fitresult = np.abs(least_squares(
                     fit_func, x0=guess, method='lm').x)
             elif method == 'minimize':
-                fitresult = minimize(
-                    fit_func, x0=guess, bounds=bounds).x
+                min_result = minimize(
+                    fit_func, x0=guess, bounds=bounds)
+                fitresult = min_result.x
+                self.min_result = min_result
             else:
                 raise ValueError('Method \''+method+'\' not recognized')
 
@@ -483,7 +485,7 @@ class lifetime(mvmfile):
         elif fit_type == 'fret-distance':
             # distance, sigma, amplitude, donly, scatter
             fret_bounds = [[self.rmin, self.rmax]] * ncomponents + \
-                          [[np.diff(self.r)[0], 1.5]] * ncomponents + \
+                          [[np.diff(self.r)[0], 5/2.355]] * ncomponents + \
                           [[0.999, 1]] * ncomponents
             fret_guess = list(np.mean(fret_bounds, axis=1))
             donly_loc = None
