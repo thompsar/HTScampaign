@@ -1,7 +1,7 @@
 import numpy as np
 
 
-class mvmfile():
+class mvmfile:
     """Class that loads and parses .mvm files for lifetime and spectral data
         Parameters
         ----------
