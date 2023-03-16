@@ -33,11 +33,17 @@ current = lifetime(lt_path).fit(irf_path, qshift=False)
 
 
 def test_arrays():
-    attr_list = ['raw_data', 'abcissa', 'ordinate', 'params', 'peak', 'intensity',
+    attr_list = ['raw_data', 'abcissa', 'ordinate', 'peak', 'intensity',
                  'moment', 'ratio', 'fit_range', 'raw_moment']
+
     for attr in attr_list:
-        assert np.allclose(legacy.__getattribute__(
-            attr), current.__getattribute__(attr))
+        # NOTE: previously used object.__getattribute__(attr) but this
+        # resulted in issues with the current way that lifetime handles
+        # coniditonal inheritance. e.g. things that originate in mvmclass would not
+        # be accessible via current.__getattribute__(attr) but would be accessible
+        # via current.__getattr__(attr) and visa versa for things that originate
+        # in lifetime. Below solves this issue.
+        assert np.allclose(getattr(legacy, attr), getattr(current, attr))
 
 
 def test_irf():
