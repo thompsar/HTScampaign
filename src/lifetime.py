@@ -3,43 +3,62 @@ import numpy as np
 from scipy.optimize import minimize, differential_evolution, least_squares
 from scipy.ndimage import shift
 from src.mvmfile import mvmfile
+from src.fargofile import fargofile
 import scipy.integrate as integrate
 
 
-class lifetime(mvmfile):
+class lifetime:
     """Class for loading and processing lifetime .mvm files
     """
 
-    def __init__(self, path, params=None, **kwargs):
+    def __getattr__(self, name):
+        # assume it is implemented by self.instance
+        return self.instance.__getattribute__(name)
+
+    def get_range(self, endpoints):
+        return np.where((self.abcissa >= endpoints[0]) & (self.abcissa <= endpoints[1]))[0]
+
+    def __init__(self, path, **kwargs):
         """
         Parameters
         ----------
         path : str
-            Path to lifetime mvm file
-        params : np.array, optional
-            Customize fit parameters, see structure below, by default None
+            Path to lifetime mvm (fltpr) or csv (fargoland) file
         kwargs: {save: False}
             For saving results of fit to .npz (to be deprecated?)
         """
-        # process lifetime MVMfile using MVMFile class
-        super().__init__(path)
+
+        file_extension = os.path.splitext(path)[1]
+
+        if file_extension == '.mvm':
+            self.instance = mvmfile(path)
+            # Units in ns
+            self.data_ranges = {'ch1': {'Data Range': [5, 30],
+                                        'Fit Range': [0, 50],
+                                        'Moment Offset': 12},
+                                'ch2': {'Data Range': [50, 80],
+                                        'Fit Range': [50, 100],
+                                        'Moment Offset': 61}
+                                }
+
+        elif file_extension == '.csv':
+            self.instance = fargofile(path)
+            self.data_ranges = {'ch1': {'Data Range': [10, 50],
+                                        'Fit Range': [5, 55],
+                                        'Moment Offset': 12},
+                                'ch2': {'Data Range': [50, 80],
+                                        'Fit Range': [50, 100],
+                                        'Moment Offset': 61}
+                                }
+        else:
+            raise ValueError('File type not supported')
+
         assert (self.type == 'Lifetime') | (self.type ==
                                             'IRF'), 'mvm is not a lifetime/IRF file'
         self.__dict__.update(**kwargs)
         self.kwargs = kwargs
 
-        if params is None:
-            params = np.zeros(8)
-            params[0] = 5  # Ch1 Low: Time (ns)
-            params[1] = 30  # Ch1 High: Time (ns)
-            params[2] = 50  # Ch2 Low: Time (ns)
-            params[3] = 80  # Ch2 High: Time (ns)
-            params[4] = 0  # Lifetime Fit Low: Time (ns)
-            params[5] = 50  # Lifetime Fit High: Time (ns)
-            params[6] = 12  # Ch1 Offset
-            params[7] = 61  # Ch2 Offset
-
-        self.params = params
+        # NOTE: fargoland files dont have a 2 channels but below holds true
         if self.type == 'IRF':
             self.primary_channel = (
                 self.abcissa[self.ordinate[:, 0].argmax()] > 40) * 1
@@ -47,10 +66,11 @@ class lifetime(mvmfile):
             self.primary_channel = 0
 
         # initialize primary metrics
-        self.peak = np.zeros(self.metadata['Nwells'])
-        self.intensity = np.zeros(self.metadata['Nwells'])
-        self.moment = np.zeros(self.metadata['Nwells'])
-        self.ratio = np.zeros(self.metadata['Nwells'])
+        nwells = self.metadata['Nwells']
+        self.peak = np.zeros(nwells)
+        self.intensity = np.zeros(nwells)
+        self.moment = np.zeros(nwells)
+        self.ratio = np.zeros(nwells)
         self.compute_metrics()
 
         self.time = self.abcissa[self.fit_range]
@@ -66,38 +86,33 @@ class lifetime(mvmfile):
 
         self.ones_tri[np.tril_indices(self.npts)] = 1
         # default is 1 component fit
-        self.flt_components = np.zeros((2, self.metadata['Nwells']))
-        self.fret_components = np.zeros((3, self.metadata['Nwells']))
-        self.qshifts = np.zeros(self.metadata['Nwells'])
-        self.scatters = np.zeros(self.metadata['Nwells'])
-        self.donly_fracs = np.zeros(self.metadata['Nwells'])
-        self.waveform_fits = np.zeros((self.npts, self.metadata['Nwells']))
+        self.flt_components = np.zeros((2, nwells))
+        self.fret_components = np.zeros((3, nwells))
+        self.qshifts = np.zeros(nwells)
+        self.scatters = np.zeros(nwells)
+        self.donly_fracs = np.zeros(nwells)
+        self.waveform_fits = np.zeros((self.npts, nwells))
 
     def compute_metrics(self):
 
         # If maximal value of first two columns is > 40ns and 2 channels,
         # primary channel is ch2 (idx 1). Only care about the data in the primary channel.
-        #
+
         nchannels = self.metadata['nchannels']
 
-        if self.primary_channel:
-            self.params[4] = 50  # Lifetime Fit Low: Time (ns)
-            self.params[5] = 100  # Lifetime Fit High: Time (ns)
-
-        # Find the index position of the nearest points on x-axis to the selected params
-        xindex = np.abs(np.floor(self.abcissa) -
-                        self.params[:, np.newaxis]).argmin(axis=1)
-        channel_ranges = [np.arange(xindex[0], xindex[1]+1),  # ch1,
-                          np.arange(xindex[2], xindex[3]+1)]  # ch2
+        # Find the index position of the nearest points on x-axis to the selected data ranges
+        channel_ranges = [self.get_range(self.data_ranges[channel]['Data Range'])
+                          for channel in ['ch1', 'ch2']]
         # +1 to make end inclusive in range
-        self.fit_range = np.arange(xindex[4], xindex[5]+1)
-        self.channel_ranges = channel_ranges
+        # self.fit_range = np.arange(xindex[4], xindex[5]+1)
+        fit_channel = 'ch' + str(self.primary_channel + 1)
+        self.fit_range = self.get_range(self.data_ranges[fit_channel]['Fit Range'])
 
         # Store portion of ordinate we are interested in fitting,
         # rotate so one full waveform per row for iteration purposes
         # NOTE: should change ordinate so that it is already in this format
         self.waveforms = self.ordinate[self.fit_range,
-                                       self.primary_channel::self.metadata['nchannels']].T
+                                       self.primary_channel::nchannels].T
 
         # Create mask corresponding to empty wells, which are NaNs
         self.mask = ~np.isnan(self.waveforms[:, 0])
@@ -109,7 +124,7 @@ class lifetime(mvmfile):
         self.peak = np.max(data_window, axis=0)
         self.intensity = np.sum(data_window, axis=0)
         self.moment = np.dot(self.abcissa[channel_ranges[self.primary_channel]],
-                             data_window) / np.sum(data_window, axis=0)
+                             data_window) / self.intensity
 
         # if 2 channel calculate ratio
         if(nchannels == 2):
@@ -123,7 +138,7 @@ class lifetime(mvmfile):
         self.raw_moment = self.moment  # save for perfomring IRF corrected moment
         # correct moment for inherent offset
         self.moment = self.moment - \
-            self.params[6+self.primary_channel:, np.newaxis]
+            self.data_ranges[fit_channel]['Moment Offset']
 
     def fit(self, irf, fit_type='flt', ncomponents=1, method='lm', qshift=True,
             scatter=False, donly=False, global_masks=[]):
