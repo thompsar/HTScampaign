@@ -127,7 +127,7 @@ class lifetime:
                              data_window) / self.intensity
 
         # if 2 channel calculate ratio
-        if(nchannels == 2):
+        if (nchannels == 2):
             self.ratio = np.max(self.ordinate[channel_ranges[0], 0::2], axis=0) /\
                 np.max(self.ordinate[channel_ranges[1], 1::2], axis=0)
 
@@ -334,9 +334,7 @@ class lifetime:
         exaustively compute the summation using self.tri for collecting appropriate components.
 
         Extrememly short lifetimes may also cause overflow in c1IRF and c2IRF, usually due to
-        distance kernel having unrealizitically short distances.
-        Adjust kernel boundaries and try again.
-        NOTE: add proper exception handling to screen for this!
+        distance kernel having short distances.
 
         Parameters
         ----------
