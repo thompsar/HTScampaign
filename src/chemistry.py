@@ -15,6 +15,19 @@ def get_structure(compound_id):
     return molfile
 
 
+def get_smiles(compound_id):
+    try:
+        with open('data/chem_structures/'+str(compound_id)+'_structure.txt', 'r') as text_file:
+            molfile = text_file.read()
+
+    except FileNotFoundError:
+        print('Loading strucutre from ChemBridge')
+        molfile = get_structure(compound_id)
+
+    m = Chem.MolFromMolBlock(molfile)
+    return Chem.MolToSmiles(m)
+
+
 def draw_compound(compound_id):
 
     try:
