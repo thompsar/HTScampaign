@@ -96,7 +96,7 @@ class ComparisonUI():
             ('Compound', '@Compound'),
             (metric, '@{'+metric+'}')] for metric in self.metric_Select.options}
 
-        plot = figure(y_range=(-.5, .5), plot_height=400,
+        plot = figure(y_range=(-.5, .5), height=400,
                       tooltips=tooltips[self.metric_Select.value])
         glyphs = {label: plot.circle(x='index', y=metric, fill_color=color, line_color=None,
                                      fill_alpha=0.6, legend_label=label, source=source, view=view)
