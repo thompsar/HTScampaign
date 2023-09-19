@@ -23,13 +23,14 @@ def compute_cvs(df, iterables, metric='Lifetime', control='DMSO', pinwise=False,
     if pinwise:
         pinRows = rows.reshape(pins, int(rows.shape[0]/pins))
 
-        pincv = pd.DataFrame()
+        pincv = []
         for pin, pinRow in enumerate(pinRows, start=1):
             cvs = df[(df.Compound == 'DMSO') & df.Row.isin(pinRow)].groupby(
                 list(iterables))[metric].describe()[['mean', 'std']]
             cvs['%CV'] = cvs['std']/cvs['mean']*100
             cvs['Pin'] = pin
-            pincv = pincv.append(cvs)
+            pincv.append(cvs)
+        pincv = pd.concat(pincv)
         cvs = pincv.pivot_table(
             values=['%CV'], index=list(iterables), columns='Pin')
 
