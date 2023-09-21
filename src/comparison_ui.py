@@ -98,8 +98,9 @@ class ComparisonUI():
 
         plot = figure(y_range=(-.5, .5), height=400,
                       tooltips=tooltips[self.metric_Select.value])
-        glyphs = {label: plot.circle(x='index', y=metric, fill_color=color, line_color=None,
-                                     fill_alpha=0.6, legend_label=label, source=source, view=view)
+        glyphs = {label: plot.circle(x='index', y=metric, fill_color=color,
+                                     line_color=None, fill_alpha=0.6,
+                                     legend_label=label, source=source, view=view)
                   for view, color, label in zip(views, colors, labels)}
 
         plot.xaxis.axis_label = 'Well #'
