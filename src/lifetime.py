@@ -199,7 +199,7 @@ class lifetime:
         self.irf = self.irf/np.max(self.irf)
 
         if fit_type == 'flt':
-            if type(qshift) in (float, int, np.float64, np.int64):
+            if isinstance(qshift, (float, int, np.float64, np.int64)):
                 self.shifted_irf = shift(self.irf, qshift)
 
             else:
@@ -285,13 +285,13 @@ class lifetime:
             except (ValueError, RuntimeError):
                 fit_components[:, well_idx] = np.abs(
                     fitresult[:ncomponents*fit_dims])[:, None]
-            if (type(param) is bool) and param:
+            if isinstance(param, bool) and param:
                 param_storage[well_idx] = fitresult[param_loc]
             elif type(param) in (float, int, np.float64, np.int64):
                 param_storage[well_idx] = param
             else:
                 param_storage[well_idx] = 0
-            if (type(scatter) is bool) and scatter:
+            if isinstance(scatter, bool) and scatter:
                 self.scatters[well_idx] = fitresult[-1]
             elif type(scatter) in (float, int, np.float64, np.int64):
                 self.scatters[well_idx] = scatter
@@ -408,10 +408,10 @@ class lifetime:
 
         def fit_scatter(scatter):
             def decorator(fit_func):
-                if (type(scatter) is bool) and scatter:
+                if isinstance(scatter, bool) and scatter:
                     def wrapper(fit_coeff):
                         return fit_func(fit_coeff)+fit_coeff[-1]*self.shifted_irf
-                elif type(scatter) in (float, int, np.float64, np.int64):
+                elif isinstance(scatter, (float, int, np.float64, np.int64)):
                     def wrapper(fit_coeff):
                         return fit_func(fit_coeff)+scatter*self.shifted_irf
                 # Otherwise do nothing
@@ -423,7 +423,7 @@ class lifetime:
 
         def fit_qshift(qshift):
             def decorator(fit_func):
-                if (type(qshift) is bool) and qshift:
+                if isinstance(qshift, bool) and qshift:
                     def wrapper(fit_coeff):
                         self.shifted_irf = shift(
                             self.irf, fit_coeff[qshift_loc])
@@ -442,10 +442,10 @@ class lifetime:
 
         def fit_donly(donly):
             def decorator(fit_func):
-                if (type(donly) is bool) and donly:
+                if isinstance(donly, bool) and donly:
                     def wrapper(fit_coeff):
                         return fit_func(fit_coeff) + fit_coeff[donly_loc]*self.donly_sim
-                elif type(donly) in (float, int, np.float64, np.int64):
+                elif isinstance(donly, (float, int, np.float64, np.int64)):
                     def wrapper(fit_coeff):
                         return fit_func(fit_coeff)+donly*self.donly_sim
                 # Otherwise do nothing
@@ -475,8 +475,8 @@ class lifetime:
             flt_guess = [1/ncomponents] * ncomponents + [2.] * ncomponents
             qshift_loc = None
 
-            if (type(qshift) is bool) and qshift:
-                if (type(scatter) is bool) and scatter:
+            if isinstance(qshift, bool) and qshift:
+                if isinstance(scatter, bool) and scatter:
                     qshift_loc = -2
                     flt_bounds = flt_bounds+[[0, 4]]+[[0, 2]]
                     flt_guess = flt_guess+[0.87]+[.01]
@@ -484,7 +484,7 @@ class lifetime:
                     qshift_loc = -1
                     flt_bounds = flt_bounds+[[0, 4]]
                     flt_guess = flt_guess+[0.87]
-            elif (type(scatter) is bool) and scatter:
+            elif isinstance(scatter, bool) and scatter:
                 flt_bounds = flt_bounds+[[0, 2]]
                 flt_guess = flt_guess+[.01]
 
@@ -503,8 +503,8 @@ class lifetime:
             fret_guess = list(np.mean(fret_bounds, axis=1))
             donly_loc = None
 
-            if (type(donly) is bool) and donly:
-                if (type(scatter) is bool) and scatter:
+            if isinstance(donly, bool) and donly:
+                if isinstance(scatter, bool) and scatter:
                     donly_loc = -2
                     fret_bounds = fret_bounds+[[0, 1]]+[[0, 1]]
                     fret_guess = fret_guess+[0.01]+[.01]
@@ -512,7 +512,7 @@ class lifetime:
                     donly_loc = -1
                     fret_bounds = fret_bounds+[[0, 1]]
                     fret_guess = fret_guess+[0.01]
-            elif (type(scatter) is bool) and scatter:
+            elif isinstance(scatter, bool) and scatter:
                 fret_bounds = fret_bounds+[[0, 1]]
                 fret_guess = fret_guess+[.01]
 
