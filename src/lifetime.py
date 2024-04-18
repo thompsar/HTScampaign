@@ -459,11 +459,12 @@ class lifetime:
             gauss_coeffs = np.abs(fit_coeff[:ncomponents*3].reshape(-1, 3))
 
             # NOTE normalize gaussians?
-            peaks = (gauss_coeffs[:, 2] *
+            peaks = ((gauss_coeffs[:, 2]/(gauss_coeffs[:, 1]*np.sqrt(2*np.pi))) *
                      np.exp(-((self.r[:, None] -
                                gauss_coeffs[:, 0])**2/(2*gauss_coeffs[:, 1]**2)))).T
             distribution = np.sum(peaks, axis=0)
-            distribution = distribution/integrate.trapz(distribution)
+            # if performing a trapz be sure to set dx!!
+            # distribution = distribution/integrate.trapz(distribution)
             projection = np.dot(self.kernel, distribution)
 
             return projection
@@ -560,11 +561,12 @@ class lifetime:
         elif fit_type == 'fret-distance':
             gaussian_coeffs = np.abs(
                 self.fret_components[:, fitresult_loc].reshape(-1, 3))
-            peaks = (gaussian_coeffs[:, 2] *
+            peaks = ((gaussian_coeffs[:, 2]/(gaussian_coeffs[:, 1]*np.sqrt(2*np.pi))) *
                      np.exp(-((self.r[:, None] -
                                gaussian_coeffs[:, 0])**2/(2*gaussian_coeffs[:, 1]**2)))).T
             distribution = np.sum(peaks, axis=0)
-            distribution = distribution/integrate.trapz(distribution)
+            ## NOTE: Should the distance disitrib be normalized here?
+            # distribution = distribution/integrate.trapz(distribution)
             projection = np.dot(self.kernel, distribution)
             # TODO: donly_sim gets created at build_kernel time, but this may not be the case
             # if the kernel is not being genrated and just want to simulate a fit
@@ -591,6 +593,7 @@ class lifetime:
             self.rmax = 2 * r0
         else:
             self.rmin = 0.3 * r0
+            # self.rmin = 1.0
             self.rmax = 4 * r0
 
         # distance axis in nm
@@ -650,11 +653,15 @@ class lifetime:
             # modify lifetimes with fret components, i.e. calculate tau -> tau fret
             nd_coeff[:, ncomponents:ncomponents*2] = nd_coeff[:,
                                                               ncomponents:ncomponents*2] * frets
-
+            ## NOTE: Should the kernel components be normalized? Quite possibly (likely) not, since the amplitude
+            # in the absence of fret should be greater than the presence of fret due to the fact that
+            # some of the absorption is being transferred to the acceptor non-radiatively. 
+            # Normalizing produced similar looking results to fargofit but not normalizing produces spot on results 
+            # for the narrower distributions. 
             for idx, coeff in enumerate(nd_coeff):
                 self.kernel[:, idx] = self.convolve(coeff)
-                self.kernel[:, idx] = self.kernel[:, idx] / \
-                    (self.kernel[:, idx].max())
+                # self.kernel[:, idx] = self.kernel[:, idx] / \
+                #     (self.kernel[:, idx].max())
 
         except Exception as e:
 
