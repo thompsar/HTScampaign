@@ -7,15 +7,16 @@ from src.fargofile import fargofile
 
 
 class lifetime:
-    """Class for loading and processing lifetime .mvm files
-    """
+    """Class for loading and processing lifetime .mvm files"""
 
     def __getattr__(self, name):
         # assume it is implemented by self.instance
         return self.instance.__getattribute__(name)
 
     def get_range(self, endpoints):
-        return np.where((self.abcissa >= endpoints[0]) & (self.abcissa <= endpoints[1]))[0]
+        return np.where(
+            (self.abcissa >= endpoints[0]) & (self.abcissa <= endpoints[1])
+        )[0]
 
     def __init__(self, path, **kwargs):
         """
@@ -32,35 +33,45 @@ class lifetime:
         if file_extension == '.mvm':
             self.instance = mvmfile(path)
             # Units in ns
-            self.data_ranges = {'ch1': {'Data Range': [5, 30],
-                                        'Fit Range': [0, 50],
-                                        'Moment Offset': 12},
-                                'ch2': {'Data Range': [50, 80],
-                                        'Fit Range': [50, 100],
-                                        'Moment Offset': 61}
-                                }
+            self.data_ranges = {
+                'ch1': {
+                    'Data Range': [5, 30],
+                    'Fit Range': [0, 50],
+                    'Moment Offset': 12,
+                },
+                'ch2': {
+                    'Data Range': [50, 80],
+                    'Fit Range': [50, 100],
+                    'Moment Offset': 61,
+                },
+            }
 
         elif file_extension == '.csv':
             self.instance = fargofile(path)
-            self.data_ranges = {'ch1': {'Data Range': [10, 50],
-                                        'Fit Range': [5, 55],
-                                        'Moment Offset': 12},
-                                'ch2': {'Data Range': [50, 80],
-                                        'Fit Range': [50, 100],
-                                        'Moment Offset': 61}
-                                }
+            self.data_ranges = {
+                'ch1': {
+                    'Data Range': [10, 50],
+                    'Fit Range': [5, 55],
+                    'Moment Offset': 12,
+                },
+                'ch2': {
+                    'Data Range': [50, 80],
+                    'Fit Range': [50, 100],
+                    'Moment Offset': 61,
+                },
+            }
         else:
             raise ValueError('File type not supported')
 
-        assert (self.type == 'Lifetime') | (self.type ==
-                                            'IRF'), 'mvm is not a lifetime/IRF file'
+        assert (self.type == 'Lifetime') | (
+            self.type == 'IRF'
+        ), 'mvm is not a lifetime/IRF file'
         self.__dict__.update(**kwargs)
         self.kwargs = kwargs
 
         # NOTE: fargoland files dont have a 2 channels but below holds true
         if self.type == 'IRF':
-            self.primary_channel = (
-                self.abcissa[self.ordinate[:, 0].argmax()] > 40) * 1
+            self.primary_channel = (self.abcissa[self.ordinate[:, 0].argmax()] > 40) * 1
         else:
             self.primary_channel = 0
 
@@ -100,8 +111,10 @@ class lifetime:
         nchannels = self.metadata['nchannels']
 
         # Find the index position of the nearest points on x-axis to the selected data ranges
-        channel_ranges = [self.get_range(self.data_ranges[channel]['Data Range'])
-                          for channel in ['ch1', 'ch2']]
+        channel_ranges = [
+            self.get_range(self.data_ranges[channel]['Data Range'])
+            for channel in ['ch1', 'ch2']
+        ]
         # +1 to make end inclusive in range
         # self.fit_range = np.arange(xindex[4], xindex[5]+1)
         fit_channel = 'ch' + str(self.primary_channel + 1)
@@ -110,37 +123,50 @@ class lifetime:
         # Store portion of ordinate we are interested in fitting,
         # rotate so one full waveform per row for iteration purposes
         # NOTE: should change ordinate so that it is already in this format
-        self.waveforms = self.ordinate[self.fit_range,
-                                       self.primary_channel::nchannels].T
+        self.waveforms = self.ordinate[
+            self.fit_range, self.primary_channel :: nchannels
+        ].T
 
         # Create mask corresponding to empty wells, which are NaNs
         self.mask = ~np.isnan(self.waveforms[:, 0])
 
         # Recall that in 2 channel data ordinate has 2 channels per well, so step over
         # secondary channel as needed with primary_channel::nchannels
-        data_window = self.ordinate[channel_ranges[self.primary_channel],
-                                    self.primary_channel::nchannels]
+        data_window = self.ordinate[
+            channel_ranges[self.primary_channel], self.primary_channel :: nchannels
+        ]
         self.peak = np.max(data_window, axis=0)
         self.intensity = np.sum(data_window, axis=0)
-        self.moment = np.dot(self.abcissa[channel_ranges[self.primary_channel]],
-                             data_window) / self.intensity
+        self.moment = (
+            np.dot(self.abcissa[channel_ranges[self.primary_channel]], data_window)
+            / self.intensity
+        )
 
         # if 2 channel calculate ratio
-        if (nchannels == 2):
-            self.ratio = np.max(self.ordinate[channel_ranges[0], 0::2], axis=0) /\
-                np.max(self.ordinate[channel_ranges[1], 1::2], axis=0)
+        if nchannels == 2:
+            self.ratio = np.max(
+                self.ordinate[channel_ranges[0], 0::2], axis=0
+            ) / np.max(self.ordinate[channel_ranges[1], 1::2], axis=0)
 
             # invert if primary channel is ch2
             if self.primary_channel:
-                self.ratio = 1/self.ratio
+                self.ratio = 1 / self.ratio
 
         self.raw_moment = self.moment  # save for perfomring IRF corrected moment
         # correct moment for inherent offset
-        self.moment = self.moment - \
-            self.data_ranges[fit_channel]['Moment Offset']
+        self.moment = self.moment - self.data_ranges[fit_channel]['Moment Offset']
 
-    def fit(self, irf, fit_type='flt', ncomponents=1, method='lm', qshift=True,
-            scatter=False, donly=False, global_masks=[]):
+    def fit(
+        self,
+        irf,
+        fit_type='flt',
+        ncomponents=1,
+        method='lm',
+        qshift=True,
+        scatter=False,
+        donly=False,
+        global_masks=[],
+    ):
         """Fits all waveforms to n(components) lifetime decays
 
         Parameters
@@ -195,7 +221,7 @@ class lifetime:
         # TODO: remove IRF initialization from fit!!
         self.irf = np.mean(irf.ordinate, axis=1)
         self.irf = self.irf[self.fit_range]
-        self.irf = self.irf/np.max(self.irf)
+        self.irf = self.irf / np.max(self.irf)
 
         if fit_type == 'flt':
             if isinstance(qshift, (float, int, np.float64, np.int64)):
@@ -205,15 +231,17 @@ class lifetime:
                 # either no q-shift or it is later fit when qshift is bool
                 self.shifted_irf = self.irf
 
-            if self.flt_components.shape[0] != ncomponents*2:
+            if self.flt_components.shape[0] != ncomponents * 2:
                 self.flt_components = np.zeros(
-                    [ncomponents*2, self.metadata['Nwells']])
+                    [ncomponents * 2, self.metadata['Nwells']]
+                )
 
             self.convolution_components = np.zeros((ncomponents, self.npts))
         elif fit_type == 'fret-distance':
-            if self.fret_components.shape[0] != ncomponents*3:
+            if self.fret_components.shape[0] != ncomponents * 3:
                 self.fret_components = np.zeros(
-                    [ncomponents*3, self.metadata['Nwells']])
+                    [ncomponents * 3, self.metadata['Nwells']]
+                )
 
         else:
             raise ValueError('fit_type must be flt or fret-distance')
@@ -224,43 +252,43 @@ class lifetime:
                 global_masks = global_masks[None, :]
 
             # list of ndarrays of waveforms to be globally fit
-            self.waveform_sets = [self.waveforms[np.logical_and(mask, self.mask), :] /
-                                  self.peak[np.logical_and(
-                                      mask, self.mask)][:, None]
-                                  for mask in global_masks]
+            self.waveform_sets = [
+                self.waveforms[np.logical_and(mask, self.mask), :]
+                / self.peak[np.logical_and(mask, self.mask)][:, None]
+                for mask in global_masks
+            ]
 
-            self.well_idxs = [(np.logical_and(mask, self.mask) *
-                               np.arange(self.metadata['Nwells']))[np.logical_and(mask, self.mask)]
-                              for mask in global_masks]
+            self.well_idxs = [
+                (np.logical_and(mask, self.mask) * np.arange(self.metadata['Nwells']))[
+                    np.logical_and(mask, self.mask)
+                ]
+                for mask in global_masks
+            ]
 
         else:
             self.waveform_sets = self.waveforms[self.mask, :]
             # Normalize waveform peak intensity to 1
-            self.waveform_sets = self.waveform_sets / \
-                self.peak[self.mask][:, None]
+            self.waveform_sets = self.waveform_sets / self.peak[self.mask][:, None]
 
-            self.well_idxs = self.mask*np.arange(self.metadata['Nwells'])
+            self.well_idxs = self.mask * np.arange(self.metadata['Nwells'])
             self.well_idxs = self.well_idxs[self.mask]
         for well_idx, waveform in zip(self.well_idxs, self.waveform_sets):
-            fit_elements = self.build_fit_func(fit_type, ncomponents, method,
-                                               qshift, scatter, donly,
-                                               waveform)
+            fit_elements = self.build_fit_func(
+                fit_type, ncomponents, method, qshift, scatter, donly, waveform
+            )
             fit_func, bounds, guess, param_loc = fit_elements
 
             if method == 'differential-evolution':
                 # warnings.simplefilter("error", OptimizeWarning)
-                fitresult = differential_evolution(
-                    fit_func, bounds, polish=True)['x']
+                fitresult = differential_evolution(fit_func, bounds, polish=True)['x']
             elif method == 'lm':
-                fitresult = np.abs(least_squares(
-                    fit_func, x0=guess, method='lm').x)
+                fitresult = np.abs(least_squares(fit_func, x0=guess, method='lm').x)
             elif method == 'minimize':
-                min_result = minimize(
-                    fit_func, x0=guess, bounds=bounds)
+                min_result = minimize(fit_func, x0=guess, bounds=bounds)
                 fitresult = min_result.x
                 self.min_result = min_result
             else:
-                raise ValueError('Method \''+method+'\' not recognized')
+                raise ValueError('Method \'' + method + '\' not recognized')
 
             # [amps...,taus...], ensure positive
             # NOTE: value and runtime errors are there to catch when doing global analysis and
@@ -280,10 +308,12 @@ class lifetime:
                 raise ValueError('fit_type must be flt or fret-distance')
             try:
                 fit_components[:, well_idx] = np.abs(
-                    fitresult[:ncomponents*fit_dims])
+                    fitresult[: ncomponents * fit_dims]
+                )
             except (ValueError, RuntimeError):
                 fit_components[:, well_idx] = np.abs(
-                    fitresult[:ncomponents*fit_dims])[:, None]
+                    fitresult[: ncomponents * fit_dims]
+                )[:, None]
             if isinstance(param, bool) and param:
                 param_storage[well_idx] = fitresult[param_loc]
             elif type(param) in (float, int, np.float64, np.int64):
@@ -304,8 +334,9 @@ class lifetime:
             taus = self.flt_components[ncomponents:, :]
             # Compute intensity weighted average lifetime
             with np.errstate(divide='ignore', invalid='ignore'):
-                self.lifetime = np.sum(amps*taus**2, axis=0) / \
-                    np.sum(amps*taus, axis=0)
+                self.lifetime = np.sum(amps * taus**2, axis=0) / np.sum(
+                    amps * taus, axis=0
+                )
 
             # Moment Adjustment
             # Subtract the moment of the irf from the raw moment
@@ -314,11 +345,16 @@ class lifetime:
         # NOTE need for transpose in waveforms below
         # change data loading so its always 1 waveform per row?
         if self.kwargs.get('save', False):
-            np.savez(os.path.join('data', 'processed',
-                                  os.path.basename(self.path).split('.')[0]+'.npz'),
-                     x=self.time,
-                     y=self.waveforms.T,
-                     fit=self.waveform_fits)
+            np.savez(
+                os.path.join(
+                    'data',
+                    'processed',
+                    os.path.basename(self.path).split('.')[0] + '.npz',
+                ),
+                x=self.time,
+                y=self.waveforms.T,
+                fit=self.waveform_fits,
+            )
 
         return self
 
@@ -346,44 +382,50 @@ class lifetime:
             convolution of IRF and n-exponential decays
         """
         try:
-            ncomponents = lifetime_coeff.size//2
+            ncomponents = lifetime_coeff.size // 2
         except AttributeError:
             lifetime_coeff = np.array(lifetime_coeff)
-            ncomponents = lifetime_coeff.size//2
+            ncomponents = lifetime_coeff.size // 2
         # TODO: This is a temporary fix to handle when jumping between multiple component fits
         # might be able to eliminate by getting rid of need to split up components by shrinking
         # window where convolution occurs
         if self.convolution_components.shape[0] != ncomponents:
-            self.convolution_components = np.zeros(
-                (ncomponents, self.npts))
+            self.convolution_components = np.zeros((ncomponents, self.npts))
         # take abs to ensure no negative components in fit routines without bounds (lm)
         amps, taus = np.abs(lifetime_coeff.reshape(2, -1))
 
-        c1IRF = (taus*(taus/self.dt*(np.exp(self.dt/taus)-1)-1)
-                 )[:, None] * self.shifted_irf
-        c2IRF = (taus*(np.exp(self.dt/taus) - taus/self.dt*(np.exp(self.dt/taus)-1))
-                 )[:, None] * np.concatenate((self.shifted_irf[1:], self.shifted_irf[:1]))
-        IRF = (c1IRF + c2IRF)/2
+        c1IRF = (taus * (taus / self.dt * (np.exp(self.dt / taus) - 1) - 1))[
+            :, None
+        ] * self.shifted_irf
+        c2IRF = (
+            taus
+            * (np.exp(self.dt / taus) - taus / self.dt * (np.exp(self.dt / taus) - 1))
+        )[:, None] * np.concatenate((self.shifted_irf[1:], self.shifted_irf[:1]))
+        IRF = (c1IRF + c2IRF) / 2
 
-        exponent = self.time/taus[:, None]
+        exponent = self.time / taus[:, None]
         # breaking it into a for loop costs a few microseconds (~4) when operiating with
         # the fast method on 2 components but allows the fast method to be used when mixing
         # very short lifetimes with long ones (the very short ones use the triangle method)
         for idx, tau in enumerate(taus):
             with np.errstate(over='raise'):
                 try:
-                    self.convolution_components[idx] = np.exp(-exponent[idx]) * \
-                        np.cumsum(np.exp(exponent[idx]) * IRF[idx])
+                    self.convolution_components[idx] = np.exp(
+                        -exponent[idx]
+                    ) * np.cumsum(np.exp(exponent[idx]) * IRF[idx])
 
                 except FloatingPointError:
 
-                    self.convolution_components[idx] = np.sum(IRF[idx] *
-                                                              np.exp(-self.tri*self.dt/tau) *
-                                                              self.ones_tri, axis=1)
+                    self.convolution_components[idx] = np.sum(
+                        IRF[idx] * np.exp(-self.tri * self.dt / tau) * self.ones_tri,
+                        axis=1,
+                    )
         convolution = np.dot(amps, self.convolution_components)
         return convolution
 
-    def build_fit_func(self, fit_type, ncomponents, method, qshift, scatter, donly, waveform):
+    def build_fit_func(
+        self, fit_type, ncomponents, method, qshift, scatter, donly, waveform
+    ):
 
         # Decorator factories for applying qshift, scatter and compute error of fit
         def compute_error_func(method):
@@ -391,7 +433,7 @@ class lifetime:
                 def wrapper(fit_coeff):
                     fit = fit_func(fit_coeff)
                     if fit_type == 'fret-distance':
-                        fit = fit/fit.max()
+                        fit = fit / fit.max()
                     residual = fit - waveform
                     if method == 'lm':
                         if residual.ndim > 1:
@@ -402,61 +444,82 @@ class lifetime:
                         return fit
                     else:
                         return np.sum(residual**2)
+
                 return wrapper
+
             return decorator
 
         def fit_scatter(scatter):
             def decorator(fit_func):
                 if isinstance(scatter, bool) and scatter:
+
                     def wrapper(fit_coeff):
-                        return fit_func(fit_coeff)+fit_coeff[-1]*self.shifted_irf
+                        return fit_func(fit_coeff) + fit_coeff[-1] * self.shifted_irf
+
                 elif isinstance(scatter, (float, int, np.float64, np.int64)):
+
                     def wrapper(fit_coeff):
-                        return fit_func(fit_coeff)+scatter*self.shifted_irf
+                        return fit_func(fit_coeff) + scatter * self.shifted_irf
+
                 # Otherwise do nothing
                 else:
+
                     def wrapper(fit_coeff):
                         return fit_func(fit_coeff)
+
                 return wrapper
+
             return decorator
 
         def fit_qshift(qshift):
             def decorator(fit_func):
                 if isinstance(qshift, bool) and qshift:
+
                     def wrapper(fit_coeff):
-                        self.shifted_irf = shift(
-                            self.irf, fit_coeff[qshift_loc])
+                        self.shifted_irf = shift(self.irf, fit_coeff[qshift_loc])
                         # self.shifted_irf = self.shifted_irf/self.shifted_irf.max()
                         return fit_func(fit_coeff)
+
                 else:
                     # Otherwise do nothing, q-shift already applied in head of self.fit()
                     def wrapper(fit_coeff):
                         return fit_func(fit_coeff)
+
                 return wrapper
+
             return decorator
 
         def convolution(fit_coeff):
-            lifetime_coeff = fit_coeff[:ncomponents*2]
+            lifetime_coeff = fit_coeff[: ncomponents * 2]
             return self.convolve(lifetime_coeff)
 
         def fit_donly(donly):
             def decorator(fit_func):
                 if isinstance(donly, bool) and donly:
+
                     def wrapper(fit_coeff):
-                        return fit_func(fit_coeff) + fit_coeff[donly_loc]*self.donly_sim
+                        return (
+                            fit_func(fit_coeff) + fit_coeff[donly_loc] * self.donly_sim
+                        )
+
                 elif isinstance(donly, (float, int, np.float64, np.int64)):
+
                     def wrapper(fit_coeff):
-                        return fit_func(fit_coeff)+donly*self.donly_sim
+                        return fit_func(fit_coeff) + donly * self.donly_sim
+
                 # Otherwise do nothing
                 else:
+
                     def wrapper(fit_coeff):
                         return fit_func(fit_coeff)
+
                 return wrapper
+
             return decorator
 
         def kernel_projection(fit_coeff):
             # # NOTE normalize gaussians?
-            centers, sigmas, amps = np.abs(fit_coeff[:ncomponents*3]).reshape(3, -1)
+            centers, sigmas, amps = np.abs(fit_coeff[: ncomponents * 3]).reshape(3, -1)
             peaks = (amps / (sigmas * np.sqrt(2 * np.pi))) * np.exp(
                 -((self.r[:, None] - centers) ** 2 / (2 * sigmas**2))
             )
@@ -467,23 +530,23 @@ class lifetime:
 
         if fit_type == 'flt':
             # Amps, Taus
-            flt_bounds = [[0, 2]] * ncomponents + [[.5, 6]] * ncomponents
+            flt_bounds = [[0, 2]] * ncomponents + [[0.5, 6]] * ncomponents
             # NOTE: initial conditions cruicial for LM algorithm
-            flt_guess = [1/ncomponents] * ncomponents + [2.] * ncomponents
+            flt_guess = [1 / ncomponents] * ncomponents + [2.0] * ncomponents
             qshift_loc = None
 
             if isinstance(qshift, bool) and qshift:
                 if isinstance(scatter, bool) and scatter:
                     qshift_loc = -2
-                    flt_bounds = flt_bounds+[[0, 4]]+[[0, 2]]
-                    flt_guess = flt_guess+[0.87]+[.01]
+                    flt_bounds = flt_bounds + [[0, 4]] + [[0, 2]]
+                    flt_guess = flt_guess + [0.87] + [0.01]
                 else:
                     qshift_loc = -1
-                    flt_bounds = flt_bounds+[[0, 4]]
-                    flt_guess = flt_guess+[0.87]
+                    flt_bounds = flt_bounds + [[0, 4]]
+                    flt_guess = flt_guess + [0.87]
             elif isinstance(scatter, bool) and scatter:
-                flt_bounds = flt_bounds+[[0, 2]]
-                flt_guess = flt_guess+[.01]
+                flt_bounds = flt_bounds + [[0, 2]]
+                flt_guess = flt_guess + [0.01]
 
             @compute_error_func(method)
             @fit_scatter(scatter)
@@ -497,24 +560,26 @@ class lifetime:
             # TODO: eventually reverse order of bounds to be consistent with flt
             # make amps, distance, sigma
             # distance, sigma, amplitude, donly, scatter
-            fret_bounds = [[self.rmin, self.rmax]] * ncomponents + \
-                          [[np.diff(self.r)[0], 5/2.355]] * ncomponents + \
-                          [[0.00000001, 1]] * ncomponents
+            fret_bounds = (
+                [[self.rmin, self.rmax]] * ncomponents
+                + [[np.diff(self.r)[0], 5 / 2.355]] * ncomponents
+                + [[0.00000001, 1]] * ncomponents
+            )
             fret_guess = list(np.mean(fret_bounds, axis=1))
             donly_loc = None
 
             if isinstance(donly, bool) and donly:
                 if isinstance(scatter, bool) and scatter:
                     donly_loc = -2
-                    fret_bounds = fret_bounds+[[0.000001, 1]]+[[0.0000001, 1]]
-                    fret_guess = fret_guess+[0.01]+[.01]
+                    fret_bounds = fret_bounds + [[0.000001, 1]] + [[0.0000001, 1]]
+                    fret_guess = fret_guess + [0.01] + [0.01]
                 else:
                     donly_loc = -1
-                    fret_bounds = fret_bounds+[[0.000001, 1]]
-                    fret_guess = fret_guess+[0.01]
+                    fret_bounds = fret_bounds + [[0.000001, 1]]
+                    fret_guess = fret_guess + [0.01]
             elif isinstance(scatter, bool) and scatter:
-                fret_bounds = fret_bounds+[[0.0000001, 1]]
-                fret_guess = fret_guess+[.01]
+                fret_bounds = fret_bounds + [[0.0000001, 1]]
+                fret_guess = fret_guess + [0.01]
 
             @compute_error_func(method)
             @fit_scatter(scatter)
@@ -549,18 +614,19 @@ class lifetime:
 
         if fit_type == 'flt':
             convolution = self.convolve(self.flt_components[:, fitresult_loc])
-            convolution = convolution + \
-                self.scatters[fitresult_loc]*self.shifted_irf
+            convolution = convolution + self.scatters[fitresult_loc] * self.shifted_irf
 
             if type(well_idx) is np.ndarray:
 
-                return convolution[:, None]*self.peak[well_idx]
+                return convolution[:, None] * self.peak[well_idx]
             else:
-                return convolution*self.peak[fitresult_loc]
+                return convolution * self.peak[fitresult_loc]
 
         elif fit_type == 'fret-distance':
-        
-            centers, sigmas, amps = np.abs(self.fret_components[:, fitresult_loc]).reshape(3, -1)
+
+            centers, sigmas, amps = np.abs(
+                self.fret_components[:, fitresult_loc]
+            ).reshape(3, -1)
             peaks = (amps / (sigmas * np.sqrt(2 * np.pi))) * np.exp(
                 -((self.r[:, None] - centers) ** 2 / (2 * sigmas**2))
             )
@@ -574,17 +640,15 @@ class lifetime:
             # so: need to also save those parameters when building the kernel, and
             # therefore need to have the kernel pass this info to the appropriate well.
             # ie. kernel also needs to have mask passed to it!
-            projection = projection + \
-                self.donly_fracs[fitresult_loc]*self.donly_sim
-            projection = projection + \
-                self.scatters[fitresult_loc]*self.shifted_irf
-            projection = projection/projection.max()
+            projection = projection + self.donly_fracs[fitresult_loc] * self.donly_sim
+            projection = projection + self.scatters[fitresult_loc] * self.shifted_irf
+            projection = projection / projection.max()
 
             # see if there are multiple wells
             if type(well_idx) is np.ndarray:
-                return projection[:, None]*self.peak[well_idx]
+                return projection[:, None] * self.peak[well_idx]
             else:
-                return projection*self.peak[fitresult_loc]
+                return projection * self.peak[fitresult_loc]
 
     def init_kernel(self, r0=4.9, dimensions=512, constrained=True):
         self.r0 = r0
@@ -601,38 +665,39 @@ class lifetime:
         self.r = np.linspace(self.rmin, self.rmax, self.dimensions)
         self.donly_fracs = np.zeros(self.metadata['Nwells'])
 
-    def build_kernel(self, flt_components, qshift=0, tau_rad=None, weighting='amplitude'):
+    def build_kernel(
+        self, flt_components, qshift=0, tau_rad=None, weighting='amplitude'
+    ):
 
         try:
             # NOTE: Need to add some sort of catch for if init_kernel
             # hasnt been run yet (i.e. run it here)
 
             try:
-                ncomponents = flt_components.size//2
+                ncomponents = flt_components.size // 2
             except AttributeError:
                 flt_components = np.array(flt_components)
-                ncomponents = flt_components.size//2
+                ncomponents = flt_components.size // 2
 
             self.convolution_components = np.zeros((ncomponents, self.npts))
 
             self.shifted_irf = shift(self.irf, qshift)
             # self.shifted_irf = self.shifted_irf/self.shifted_irf.max()
             self.donly_sim = self.convolve(flt_components)
-            self.donly_sim = self.donly_sim/self.donly_sim.max()
+            self.donly_sim = self.donly_sim / self.donly_sim.max()
 
-            self.kernel = np.zeros(
-                (self.npts, self.dimensions))  # time vs distance
+            self.kernel = np.zeros((self.npts, self.dimensions))  # time vs distance
 
             amps, taus = np.abs(flt_components.reshape(2, -1))
             if weighting == 'amplitude':
                 # amplitude weighted average for computing scaled R0
                 # See Agafonov et al 2009 supplementary info for partial derivation
-                tau_avg = np.sum(amps*taus)/np.sum(amps)
+                tau_avg = np.sum(amps * taus) / np.sum(amps)
             elif weighting == 'intensity':
                 # intensity weighted average for computing scaled R0
                 # Not able to find this in use anywhere, but provides results similar
                 # to radiative weighted average
-                tau_avg = np.sum(amps*taus**2)/np.sum(amps*taus)
+                tau_avg = np.sum(amps * taus**2) / np.sum(amps * taus)
             elif weighting == 'radiative':
                 # radiative lifetime weighted average for computing scaled R0
                 # radiative lifetime for donor can be determined from quantum yeild and lifetime
@@ -640,32 +705,35 @@ class lifetime:
                 # therefore tau_rad = 4.1 ns / 0.92 = 4.456 ns
                 if tau_rad is None:
                     raise ValueError(
-                        'Must provide radiative lifetime (tau_rad keyword) for weighting')
+                        'Must provide radiative lifetime (tau_rad keyword) for weighting'
+                    )
                 tau_avg = tau_rad
             else:
                 tau_avg = taus
 
             # R0i = R0*(τi/τavg)^(1/6)
-            self.r0s = self.r0*(taus/tau_avg)**(1/6)
+            self.r0s = self.r0 * (taus / tau_avg) ** (1 / 6)
 
             nd_coeff = np.repeat(flt_components[None, :], self.dimensions, 0)
 
-            frets = ((1/(1+(self.r0s/self.r[:, None])**6)))
+            frets = 1 / (1 + (self.r0s / self.r[:, None]) ** 6)
             # modify lifetimes with fret components, i.e. calculate tau -> tau fret
-            nd_coeff[:, ncomponents:ncomponents*2] = nd_coeff[:,
-                                                              ncomponents:ncomponents*2] * frets
+            nd_coeff[:, ncomponents : ncomponents * 2] = (
+                nd_coeff[:, ncomponents : ncomponents * 2] * frets
+            )
             ## NOTE: Should the kernel components be normalized? Quite possibly (likely) not, since the amplitude
             # in the absence of fret should be greater than the presence of fret due to the fact that
             # some of the absorption is being transferred to the acceptor non-radiatively.
             # Normalizing produced similar looking results to fargofit but not normalizing produces spot on results
             # for the narrower distributions.
-            # Update: The above interpretation isnt quite correct. Normalization seems to produce superior results and handles the issue of very short lifetimes producing significant amplitudes.
-            # Simulation using 1 component fits produces excellent fits and best reproduces width of distribution. Differences in amplitude due to high amounts of FRET are maintained by rescaling using the peak amplitude
-            # and seem to be properly accounted for when representing (narrower) distributions.  
+            # Update: The above interpretation isnt quite correct. Normalization seems to produce superior results
+            # and handles the issue of very short lifetimes producing significant amplitudes.
+            # Simulation using 1 component fits produces excellent fits and best reproduces width of distribution.
+            # Differences in amplitude due to high amounts of FRET are maintained by rescaling using the peak amplitude
+            # and seem to be properly accounted for when representing (narrower) distributions.
             for idx, coeff in enumerate(nd_coeff):
                 self.kernel[:, idx] = self.convolve(coeff)
-                self.kernel[:, idx] = self.kernel[:, idx] / \
-                    (self.kernel[:, idx].max())
+                self.kernel[:, idx] = self.kernel[:, idx] / (self.kernel[:, idx].max())
 
         except Exception as e:
 
