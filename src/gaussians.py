@@ -1,6 +1,6 @@
 import numpy as np
 
-
+# TODO: Add normalization flag to both flavors of gaussians
 def gaussians(r, amps, centers, sigs):
     """Sum of gaussians for single instance of ncomponent distribution
 
@@ -20,6 +20,7 @@ def gaussians(r, amps, centers, sigs):
     np.ndarray (self.dimensions)
         sum of gaussians
     """
+    
     # return np.sum((amps[:, None] *
     #                np.exp(-((r-centers[:, None])**2/(2*sigs[:, None]**2)))),
     #               axis=0)

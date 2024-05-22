@@ -1,28 +1,13 @@
 import os
 
 import numpy as np
-import pandas as pd
 from scipy.ndimage import shift
 from scipy.optimize import differential_evolution, least_squares, minimize
 
 from src.fargofile import fargofile
-from src.gaussians import gaussians, nd_gaussians
 from src.mvmfile import mvmfile
-
-
-def ffill(arr, mask):
-    """
-    ffill array based on bool mask w/ True values to be fit, False to be propagated
-    with above assumes filling happens top down row-wise (there is probably a better
-    way to do this than is done below)
-    from #https://stackoverflow.com/questions/41190852/most-efficient-way-to-forward-fill-nan-values-in-numpy-array?noredirect=1&lq=1
-    """
-    arr = arr.T
-    mask = mask.T
-    idx = np.where(mask, np.arange(mask.shape[1]), 0)
-    np.maximum.accumulate(idx, axis=1, out=idx)
-    out = arr[np.arange(idx.shape[0])[:, None], idx]
-    return out.T
+from src.gaussians import gaussians, nd_gaussians
+from src.global_tools import variable_linker, propagate_linked
 
 
 class lifetime:
@@ -326,38 +311,22 @@ class lifetime:
 
             if len(self.variable_link) > 0:
 
-                # NOTE: this is hard coded below for distances!
-                # True represents a variable that will be fit
-                # False represents a variable that will be propagated from the singluar
-                # instance of the variable that is being minimized
-
-                # creates a mask that is nwaveforms x ncomponents*3, with the components
-                # in the order of amps, centers, sigs, and a waveform per row
-                # bounds need to be constructed in a similar fasion
-                self.variable_link_mask = pd.DataFrame(
-                    np.zeros((self.nwaveforms, ncomponents * 3)), dtype=bool
+                self.variable_link_mask = variable_linker(
+                    self.nwaveforms, ncomponents, variable_link, fit_type=fit_type
                 )
-                self.variable_link_mask.columns = [
-                    var + str(i)
-                    for var in 'ars'
-                    for i in range(1, self.variable_link_mask.shape[1] // 3 + 1)
-                ]
-                self.variable_link_mask.loc[:, variable_link] = True
-                self.variable_link_mask.loc[0, :] = True
-                self.variable_link_mask.loc[1:, :] = ~self.variable_link_mask.loc[1:, :]
-                self.variable_link_mask = self.variable_link_mask.values
 
             fit_elements = self.build_fit_func(
                 fit_type, ncomponents, method, qshift, scatter, donly, waveform
             )
             fit_func, bounds, guess, param_loc = fit_elements
-
+            # BUG: Need to fix the self.guess bit in DE below as diminsonality might be wrong
+            # since other methods have auto generated guesses (auto generated guesses should also
+            # be fixed to have user defined guesses and bounds!)
             if method == 'differential-evolution':
                 # warnings.simplefilter("error", OptimizeWarning)
-                if self.guess is None:
-                    fitresult = differential_evolution(fit_func, bounds=bounds, polish=True)['x']
-                else:
-                    fitresult = differential_evolution(fit_func, bounds=bounds, x0=guess, polish=True)['x']
+                fitresult = differential_evolution(
+                    fit_func, bounds=bounds, x0=self.guess, polish=True
+                )['x']
             elif method == 'lm':
                 fitresult = np.abs(least_squares(fit_func, x0=guess, method='lm').x)
             elif method == 'minimize':
@@ -391,27 +360,13 @@ class lifetime:
             except (ValueError, RuntimeError):
                 if len(self.variable_link) > 0:
 
-                    holding_matrix = self.variable_link_mask * 0.0
-
-                    iteration = fitresult[
-                        : ncomponents * 3 * self.nwaveforms
-                        - (len(self.variable_link) * (self.nwaveforms - 1))
-                    ]
-                    holding_matrix[self.variable_link_mask] = iteration
-                    coeff_matrix = ffill(holding_matrix, self.variable_link_mask)
+                    coeff_matrix = propagate_linked(fitresult, self.variable_link_mask)
                     fit_components[:, well_idx] = np.abs(coeff_matrix).T
 
                 else:
                     fit_components[:, well_idx] = np.abs(
                         fitresult[: ncomponents * fit_dims]
                     )[:, None]
-
-            # # correct distance params for feature scaling
-            # self.pre_scale = self.fret_components.copy()
-            # if fit_type == 'fret-distance':
-            #     self.fret_components[0,:] = self.fret_components[0,:]*(1-0)+0
-            #     self.fret_components[1,:] = self.fret_components[1,:]*(10-3)+3
-            #     self.fret_components[2,:] = self.fret_components[2,:]*(5/2.355-self.dr)+self.dr
 
             if isinstance(param, bool) and param:
 
@@ -427,8 +382,6 @@ class lifetime:
             else:
                 self.scatters[well_idx] = 0
 
-            # if (len(self.variable_link) > 0) & (len(well_idx) > 0):
-            # if (len(self.variable_link) > 0) & isinstance(well_idx,list):
             if isinstance(well_idx, (list, np.ndarray)):
                 for well in well_idx:
                     self.waveform_fits[:, well] = self.well_sim(well, fit_type)
@@ -533,98 +486,6 @@ class lifetime:
         convolution = np.dot(amps, self.convolution_components)
         return convolution
 
-    def convolve_new(self, lifetime_coeff):
-        """Application of the Trapezoid approximation for convolution of directly
-        measured IRF
-        Adapted from Talbot et al. J. Fluoresc (2015) 25:1169-1182 Equation 10a
-        https://link.springer.com/article/10.1007/s10895-015-1583-4
-
-        Attempts to compute equation 10(a) from above article by first
-        separating out exponential term and computing cumsum (very fast). This may fail
-        though due to overflow, usually at np.exp(1.e03). When it fails, must keep
-        exponential term together and more exaustively compute the summation using
-        self.tri for collecting appropriate components.
-
-        Extrememly short lifetimes may also cause overflow in c1IRF and c2IRF,
-        usually due to distance kernel having unrealizitically short distances.
-        Adjust kernel boundaries and try again.
-        NOTE: add proper exception handling to screen for this!
-
-        Parameters
-        ----------
-        lifetime_coeff : 1d np.array
-            array must be in form of amps, taus
-
-        Returns
-        -------
-        np.array
-            convolution of IRF and n-exponential decays
-        """
-        try:
-            ncomponents = lifetime_coeff.size // 2
-        except AttributeError:
-            lifetime_coeff = np.array(lifetime_coeff)
-            ncomponents = lifetime_coeff.size // 2
-        # TODO: This is a temporary fix to handle when jumping between multiple
-        # component fits might be able to eliminate by getting rid of need to split
-        # up components by shrinking window where convolution occurs
-        if self.convolution_components.shape[0] != ncomponents:
-            self.convolution_components = np.zeros((ncomponents, self.npts))
-        # take abs to ensure no negative components in fit routines without bounds (lm)
-        amps, taus = np.abs(lifetime_coeff.reshape(2, -1))
-
-        self.future_irf = np.concatenate((self.shifted_irf[1:], self.shifted_irf[:1]))
-
-        # c1IRF = (taus * (taus / self.dt * (np.exp(self.dt / taus) - 1) - 1))[
-        #     :, None
-        # ] * self.shifted_irf
-        # c2IRF = (
-        #     taus
-        #     * (np.exp(self.dt / taus) - taus / self.dt * (np.exp(self.dt / taus) - 1))
-        # )[:, None] * np.concatenate((self.shifted_irf[1:], self.shifted_irf[:1]))
-        # IRF = (c1IRF + c2IRF) / 2
-
-        exponent = self.time / taus[:, None]
-        # breaking it into a for loop costs a few microseconds (~4) when operiating
-        # with the fast method on 2 components but allows the fast method to be used
-        # when mixing very short lifetimes with long ones (the very short ones
-        # use the triangle method)
-        for idx, tau in enumerate(taus):
-            c11 = tau**2 / self.dt
-            c12 = -(tau**2) / self.dt - tau
-
-            c21 = tau - tau**2 / self.dt
-            c22 = tau**2 / self.dt
-            # both c11 and c21 need to be multiplied by np.exp(self.dt/taus)
-
-            with np.errstate(over='raise'):
-                try:
-                    self.convolution_components[idx] = np.exp(
-                        -exponent[idx]
-                    ) * np.cumsum(
-                        np.exp(exponent[idx])
-                        * (
-                            (c11 * np.exp(self.dt / tau) + c12) * self.shifted_irf
-                            + (c21 * np.exp(self.dt / tau) + c22) * self.future_irf
-                        )
-                        / 2
-                    )
-
-                except FloatingPointError:
-                    self.convolution_components[idx] = (
-                        np.sum(
-                            ((c12 * self.shifted_irf + c22 * self.future_irf)
-                            * (np.exp(-self.tri * self.dt / tau) * self.ones_tri))
-                            + ((c11 * self.shifted_irf + c21 * self.future_irf)
-                            * (np.exp(-(self.tri-1) * self.dt / tau) * self.ones_tri)),
-                            axis=1,
-                        )
-                        / 2
-                    )
-
-        convolution = np.dot(amps, self.convolution_components)
-        return convolution
-
     def build_fit_func(
         self, fit_type, ncomponents, method, qshift, scatter, donly, waveform
     ):
@@ -704,10 +565,9 @@ class lifetime:
                 if isinstance(donly, bool) and donly:
 
                     def wrapper(fit_coeff):
-                        return (1 - fit_coeff[donly_loc][:, None]) * (
-                            fit_func(fit_coeff)
-                            + fit_coeff[donly_loc][:, None] * self.donly_sim
-                        )
+                        return (1 - fit_coeff[donly_loc][:, None]) * fit_func(
+                            fit_coeff
+                        ) + fit_coeff[donly_loc][:, None] * self.donly_sim
 
                 elif isinstance(donly, (float, int, np.float64, np.int64)):
 
@@ -729,25 +589,13 @@ class lifetime:
         def kernel_projection(fit_coeff):
 
             if len(self.variable_link) > 0:
-                holding_matrix = self.variable_link_mask * 0.0
-                n_floating_params = (
-                    self.variable_link_mask.sum()
-                )  # NOTE: donly not currently a part of this  # noqa: E501
-                fit_iteration = fit_coeff[:n_floating_params]
-                holding_matrix[self.variable_link_mask] = fit_iteration
-                coeff_matrix = ffill(holding_matrix, self.variable_link_mask)
+                coeff_matrix = propagate_linked(fit_coeff, self.variable_link_mask)
                 amps = coeff_matrix[:, :ncomponents]
                 centers = coeff_matrix[:, ncomponents : 2 * ncomponents]
                 sigs = coeff_matrix[:, 2 * ncomponents :]
 
             else:
                 amps, centers, sigs = fit_coeff[: ncomponents * 3].reshape(3, -1)
-            # #undo parameter scaling
-            # print('pre:',amps,centers,sigs)
-            # amps = amps*(1-0)+0
-            # centers = centers*(10-3)+3
-            # sigs = sigs*(5/2.355-self.dr)+self.dr
-            # print('post:',amps,centers,sigs)
 
             distribution = self.gaussian_func(self.r, amps, centers, sigs)
             projection = np.dot(self.kernel, distribution)
@@ -813,7 +661,7 @@ class lifetime:
 
             if self.guess is None:
                 fret_guess = np.mean(fret_bounds, axis=1).tolist()
-                
+
             else:
                 fret_guess = self.guess
             donly_loc = None
@@ -883,7 +731,7 @@ class lifetime:
             amps, centers, sigs = np.abs(
                 self.fret_components[:, fitresult_loc].reshape(3, -1)
             )
-            # print('amps', amps, 'centers', centers, 'sigs', sigs)
+
             distribution = gaussians(self.r, amps, centers, sigs)
             projection = np.dot(self.kernel, distribution)
             # TODO: donly_sim gets created at build_kernel time, but this may not be
@@ -959,7 +807,7 @@ class lifetime:
                 if tau_rad is None:
                     raise ValueError(
                         'Must provide radiative lifetime (tau_rad keyword) for weighting'
-                    )  # noqa: E501
+                    )
                 tau_avg = tau_rad
             else:
                 tau_avg = taus
@@ -981,135 +829,3 @@ class lifetime:
         except Exception as e:
 
             raise e
-
-    def build_kernel2(
-        self, flt_components, qshift=0, tau_rad=None, weighting='amplitude'
-    ):
-
-        try:
-            # NOTE: Need to add some sort of catch for if init_kernel
-            # hasnt been run yet (i.e. run it here)
-
-            try:
-                ncomponents = flt_components.size // 2
-            except AttributeError:
-                flt_components = np.array(flt_components)
-                ncomponents = flt_components.size // 2
-
-            self.convolution_components = np.zeros((ncomponents, self.npts))
-
-            self.shifted_irf = shift(self.irf, qshift)
-            # self.shifted_irf = self.shifted_irf/self.shifted_irf.max()
-            self.donly_sim = self.convolve(flt_components)
-            self.donly_sim = self.donly_sim / self.donly_sim.max()
-
-            self.kernel = np.zeros((self.npts, self.dimensions))  # time vs distance
-
-            amps, taus = np.abs(flt_components.reshape(2, -1))
-            if weighting == 'amplitude':
-                # amplitude weighted average for computing scaled R0
-                # See Agafonov et al 2009 supplementary info for partial derivation
-                tau_avg = np.sum(amps * taus) / np.sum(amps)
-            elif weighting == 'intensity':
-                # intensity weighted average for computing scaled R0
-                # Not able to find this in use anywhere, but provides results similar
-                # to radiative weighted average
-                tau_avg = np.sum(amps * taus**2) / np.sum(amps * taus)
-            elif weighting == 'radiative':
-                # radiative lifetime weighted average for computing scaled R0
-                # radiative lifetime for donor can be determined from
-                # quantum yeild and lifetime
-                # so for Alexa 488 QY = 0.92 and lifetime is 4.1 ns
-                # therefore tau_rad = 4.1 ns / 0.92 = 4.456 ns
-                if tau_rad is None:
-                    raise ValueError(
-                        'Must provide radiative lifetime (tau_rad keyword) for weighting'
-                    )  # noqa: E501
-                tau_avg = tau_rad
-            else:
-                tau_avg = taus
-
-            # R0i = R0*(τi/τavg)^(1/6)
-            self.r0s = self.r0 * (taus / tau_avg) ** (1 / 6)
-
-            self.nd_coeff = np.repeat(flt_components[None, :], self.dimensions, 0)
-
-            frets = 1 / (1 + (self.r0s / self.r[:, None]) ** 6)
-            # modify lifetimes with fret components, i.e. calculate tau -> tau fret
-            tau_fret = self.nd_coeff[:, ncomponents : ncomponents * 2] * frets
-            self.nd_coeff[:, ncomponents : ncomponents * 2] = tau_fret
-
-            # for idx, coeff in enumerate(nd_coeff):
-            #     self.kernel[:, idx] = self.convolve(coeff)
-            #     # self.kernel[:, idx] = self.kernel[:, idx] / \
-            #     #     (self.kernel[:, idx].max())
-
-        except Exception as e:
-
-            raise e
-        
-    def build_kernel_new(
-        self, flt_components, qshift=0, tau_rad=None, weighting='amplitude'
-    ):
-
-        try:
-            # NOTE: Need to add some sort of catch for if init_kernel
-            # hasnt been run yet (i.e. run it here)
-
-            try:
-                ncomponents = flt_components.size // 2
-            except AttributeError:
-                flt_components = np.array(flt_components)
-                ncomponents = flt_components.size // 2
-
-            self.convolution_components = np.zeros((ncomponents, self.npts))
-
-            self.shifted_irf = shift(self.irf, qshift)
-            # self.shifted_irf = self.shifted_irf/self.shifted_irf.max()
-            self.donly_sim = self.convolve(flt_components)
-            self.donly_sim = self.donly_sim / self.donly_sim.max()
-
-            self.kernel_new = np.zeros((self.npts, self.dimensions))  # time vs distance
-
-            amps, taus = np.abs(flt_components.reshape(2, -1))
-            if weighting == 'amplitude':
-                # amplitude weighted average for computing scaled R0
-                # See Agafonov et al 2009 supplementary info for partial derivation
-                tau_avg = np.sum(amps * taus) / np.sum(amps)
-            elif weighting == 'intensity':
-                # intensity weighted average for computing scaled R0
-                # Not able to find this in use anywhere, but provides results similar
-                # to radiative weighted average
-                tau_avg = np.sum(amps * taus**2) / np.sum(amps * taus)
-            elif weighting == 'radiative':
-                # radiative lifetime weighted average for computing scaled R0
-                # radiative lifetime for donor can be determined from
-                # quantum yeild and lifetime
-                # so for Alexa 488 QY = 0.92 and lifetime is 4.1 ns
-                # therefore tau_rad = 4.1 ns / 0.92 = 4.456 ns
-                if tau_rad is None:
-                    raise ValueError(
-                        'Must provide radiative lifetime (tau_rad keyword) for weighting'
-                    )  # noqa: E501
-                tau_avg = tau_rad
-            else:
-                tau_avg = taus
-
-            # R0i = R0*(τi/τavg)^(1/6)
-            self.r0s = self.r0 * (taus / tau_avg) ** (1 / 6)
-
-            nd_coeff = np.repeat(flt_components[None, :], self.dimensions, 0)
-
-            frets = 1 / (1 + (self.r0s / self.r[:, None]) ** 6)
-            # modify lifetimes with fret components, i.e. calculate tau -> tau fret
-            tau_fret = nd_coeff[:, ncomponents : ncomponents * 2] * frets
-            nd_coeff[:, ncomponents : ncomponents * 2] = tau_fret
-
-            for idx, coeff in enumerate(nd_coeff):
-                self.kernel_new[:, idx] = self.convolve_new(coeff)
-                self.kernel_new[:, idx] = self.kernel_new[:, idx] / (self.kernel_new[:, idx].max())
-
-        except Exception as e:
-
-            raise e
-
