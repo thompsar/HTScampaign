@@ -4,7 +4,6 @@ from scipy.optimize import minimize, differential_evolution, least_squares
 from scipy.ndimage import shift
 from src.mvmfile import mvmfile
 from src.fargofile import fargofile
-import scipy.integrate as integrate
 
 
 class lifetime:
@@ -456,15 +455,12 @@ class lifetime:
             return decorator
 
         def kernel_projection(fit_coeff):
-            gauss_coeffs = np.abs(fit_coeff[:ncomponents*3].reshape(-1, 3))
-
-            # NOTE normalize gaussians?
-            peaks = ((gauss_coeffs[:, 2]/(gauss_coeffs[:, 1]*np.sqrt(2*np.pi))) *
-                     np.exp(-((self.r[:, None] -
-                               gauss_coeffs[:, 0])**2/(2*gauss_coeffs[:, 1]**2)))).T
-            distribution = np.sum(peaks, axis=0)
-            # if performing a trapz be sure to set dx!!
-            # distribution = distribution/integrate.trapz(distribution)
+            # # NOTE normalize gaussians?
+            centers, sigmas, amps = np.abs(fit_coeff[:ncomponents*3]).reshape(3, -1)
+            peaks = (amps / (sigmas * np.sqrt(2 * np.pi))) * np.exp(
+                -((self.r[:, None] - centers) ** 2 / (2 * sigmas**2))
+            )
+            distribution = np.sum(peaks, axis=1)
             projection = np.dot(self.kernel, distribution)
 
             return projection
@@ -492,35 +488,39 @@ class lifetime:
             @compute_error_func(method)
             @fit_scatter(scatter)
             @fit_qshift(qshift)
-            def fit_func(fit_coeff): return convolution(fit_coeff)
+            def fit_func(fit_coeff):
+                return convolution(fit_coeff)
 
             return fit_func, flt_bounds, flt_guess, qshift_loc
 
         elif fit_type == 'fret-distance':
+            # TODO: eventually reverse order of bounds to be consistent with flt
+            # make amps, distance, sigma
             # distance, sigma, amplitude, donly, scatter
             fret_bounds = [[self.rmin, self.rmax]] * ncomponents + \
                           [[np.diff(self.r)[0], 5/2.355]] * ncomponents + \
-                          [[0.999, 1]] * ncomponents
+                          [[0.00000001, 1]] * ncomponents
             fret_guess = list(np.mean(fret_bounds, axis=1))
             donly_loc = None
 
             if isinstance(donly, bool) and donly:
                 if isinstance(scatter, bool) and scatter:
                     donly_loc = -2
-                    fret_bounds = fret_bounds+[[0, 1]]+[[0, 1]]
+                    fret_bounds = fret_bounds+[[0.000001, 1]]+[[0.0000001, 1]]
                     fret_guess = fret_guess+[0.01]+[.01]
                 else:
                     donly_loc = -1
-                    fret_bounds = fret_bounds+[[0, 1]]
+                    fret_bounds = fret_bounds+[[0.000001, 1]]
                     fret_guess = fret_guess+[0.01]
             elif isinstance(scatter, bool) and scatter:
-                fret_bounds = fret_bounds+[[0, 1]]
+                fret_bounds = fret_bounds+[[0.0000001, 1]]
                 fret_guess = fret_guess+[.01]
 
             @compute_error_func(method)
             @fit_scatter(scatter)
             @fit_donly(donly)
-            def fit_func(fit_coeff): return kernel_projection(fit_coeff)
+            def fit_func(fit_coeff):
+                return kernel_projection(fit_coeff)
 
             return fit_func, fret_bounds, fret_guess, donly_loc
 
@@ -559,12 +559,13 @@ class lifetime:
                 return convolution*self.peak[fitresult_loc]
 
         elif fit_type == 'fret-distance':
-            gaussian_coeffs = np.abs(
-                self.fret_components[:, fitresult_loc].reshape(-1, 3))
-            peaks = ((gaussian_coeffs[:, 2]/(gaussian_coeffs[:, 1]*np.sqrt(2*np.pi))) *
-                     np.exp(-((self.r[:, None] -
-                               gaussian_coeffs[:, 0])**2/(2*gaussian_coeffs[:, 1]**2)))).T
-            distribution = np.sum(peaks, axis=0)
+        
+            centers, sigmas, amps = np.abs(self.fret_components[:, fitresult_loc]).reshape(3, -1)
+            peaks = (amps / (sigmas * np.sqrt(2 * np.pi))) * np.exp(
+                -((self.r[:, None] - centers) ** 2 / (2 * sigmas**2))
+            )
+            distribution = np.sum(peaks, axis=1)
+
             ## NOTE: Should the distance disitrib be normalized here?
             # distribution = distribution/integrate.trapz(distribution)
             projection = np.dot(self.kernel, distribution)
@@ -655,13 +656,16 @@ class lifetime:
                                                               ncomponents:ncomponents*2] * frets
             ## NOTE: Should the kernel components be normalized? Quite possibly (likely) not, since the amplitude
             # in the absence of fret should be greater than the presence of fret due to the fact that
-            # some of the absorption is being transferred to the acceptor non-radiatively. 
-            # Normalizing produced similar looking results to fargofit but not normalizing produces spot on results 
-            # for the narrower distributions. 
+            # some of the absorption is being transferred to the acceptor non-radiatively.
+            # Normalizing produced similar looking results to fargofit but not normalizing produces spot on results
+            # for the narrower distributions.
+            # Update: The above interpretation isnt quite correct. Normalization seems to produce superior results and handles the issue of very short lifetimes producing significant amplitudes.
+            # Simulation using 1 component fits produces excellent fits and best reproduces width of distribution. Differences in amplitude due to high amounts of FRET are maintained by rescaling using the peak amplitude
+            # and seem to be properly accounted for when representing (narrower) distributions.  
             for idx, coeff in enumerate(nd_coeff):
                 self.kernel[:, idx] = self.convolve(coeff)
-                # self.kernel[:, idx] = self.kernel[:, idx] / \
-                #     (self.kernel[:, idx].max())
+                self.kernel[:, idx] = self.kernel[:, idx] / \
+                    (self.kernel[:, idx].max())
 
         except Exception as e:
 
