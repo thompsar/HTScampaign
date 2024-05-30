@@ -298,12 +298,11 @@ class lifetime:
             self.well_idxs = self.well_idxs[self.mask]
 
         for well_idx, waveform in zip(self.well_idxs, self.waveform_sets):
-
             # TODO: Below should be a temporary fix
             # cleans up the param_loc assignment for single and multiple waveforms
             # but there are way too many conditionals to check for global fitting
             # BUG: Maybe(?), single waveform when using global mask (to mask out a single waveform)
-            # still has ndmi>1. Does this mess things up?
+            # still has ndim>1. Does this mess things up?
             if waveform.ndim > 1:
                 self.nwaveforms = waveform.shape[0]
             else:
@@ -319,13 +318,29 @@ class lifetime:
                 fit_type, ncomponents, method, qshift, scatter, donly, waveform
             )
             fit_func, bounds, guess, param_loc = fit_elements
-            # BUG: Need to fix the self.guess bit in DE below as diminsonality might be wrong
-            # since other methods have auto generated guesses (auto generated guesses should also
-            # be fixed to have user defined guesses and bounds!)
+            if self.bounds is not None:
+                # Check dimensionality of bounds vs self.bounds
+                if np.array(bounds).shape != np.array(self.bounds).shape:
+                    raise ValueError(
+                        'Bounds are incorrect dimensionality for selected metrics, must be '
+                        + str(np.array(bounds).shape)
+                    )
+                else:
+                    bounds = self.bounds
+            if self.guess is not None:
+                # Check dimensionality of guess vs self.guess
+                if np.array(guess).shape != np.array(self.guess).shape:
+                    raise ValueError(
+                        'Guess is incorrect dimensionality for selected metrics, must be '
+                        + str(np.array(guess).shape)
+                    )
+                else:
+                    guess = self.guess
+
             if method == 'differential-evolution':
                 # warnings.simplefilter("error", OptimizeWarning)
                 fitresult = differential_evolution(
-                    fit_func, bounds=bounds, x0=self.guess, polish=True
+                    fit_func, bounds=bounds, x0=guess, polish=True
                 )['x']
             elif method == 'lm':
                 fitresult = np.abs(least_squares(fit_func, x0=guess, method='lm').x)
@@ -495,8 +510,8 @@ class lifetime:
             def decorator(fit_func):
                 def wrapper(fit_coeff):
                     fit = fit_func(fit_coeff)
-                    if fit_type == 'fret-distance':  # WHY JUST DISTANCE??
-                        fit = fit / fit.max(axis=fit.ndim - 1, keepdims=True)
+                    # if fit_type == 'fret-distance':  # WHY JUST DISTANCE??
+                    #     fit = fit / fit.max(axis=fit.ndim - 1, keepdims=True)
                     residual = fit - waveform
                     if method == 'lm':
                         if residual.ndim > 1:
@@ -565,16 +580,15 @@ class lifetime:
                 if isinstance(donly, bool) and donly:
 
                     def wrapper(fit_coeff):
-                        return (1 - fit_coeff[donly_loc][:, None]) * fit_func(
-                            fit_coeff
-                        ) + fit_coeff[donly_loc][:, None] * self.donly_sim
+                        return (
+                            fit_func(fit_coeff)
+                            + fit_coeff[donly_loc][:, None] * self.donly_sim
+                        )
 
                 elif isinstance(donly, (float, int, np.float64, np.int64)):
 
                     def wrapper(fit_coeff):
-                        return (1 - donly) * fit_func(
-                            fit_coeff
-                        ) + donly * self.donly_sim
+                        return fit_func(fit_coeff) + donly * self.donly_sim
 
                 # Otherwise do nothing
                 else:
@@ -637,33 +651,19 @@ class lifetime:
 
         elif fit_type == 'fret-distance':
             # Amps, Centers, Sigs
-            if self.bounds is None:
 
-                fret_bounds = (
-                    [[0, 2]] * ncomponents
-                    + [[3, 10]] * ncomponents
-                    + [[np.diff(self.r)[0], 5 / 2.355]] * ncomponents
-                )
-            else:
-                fret_bounds = self.bounds
+            fret_bounds = (
+                [[0, 2]] * ncomponents
+                + [[3, 10]] * ncomponents
+                + [[np.diff(self.r)[0], 5 / 2.355]] * ncomponents
+            )
 
-            # self.dr = np.diff(self.r)[0]
-            # fret_bounds = (
-            #     [[0, 1]] * ncomponents
-            #     + [[0, 1]] * ncomponents
-            #     + [[0, 1]] * ncomponents
-            # )
-            # adjust for linked variables
             if len(self.variable_link) > 0:
                 fret_bounds = np.array(fret_bounds * self.nwaveforms)[
                     self.variable_link_mask.flatten()
                 ].tolist()
 
-            if self.guess is None:
-                fret_guess = np.mean(fret_bounds, axis=1).tolist()
-
-            else:
-                fret_guess = self.guess
+            fret_guess = np.mean(fret_bounds, axis=1).tolist()
             donly_loc = None
 
             if isinstance(donly, bool) and donly:
@@ -706,7 +706,7 @@ class lifetime:
             Simulated waveform of well
         """
 
-        # BUG: Mut loop over well_idx if it is an ndarray since its not guarranteed that
+        # BUG: Must loop over well_idx if it is an ndarray since its not guarranteed that
         # the fits are all the same for each well (in the case of global fitting with
         # partially linked parameters). If variable link is empty then the
         # below probably (maybe?) works fine.
@@ -739,11 +739,8 @@ class lifetime:
             # a fit, so: need to also save those parameters when building the kernel,
             # and therefore need to have the kernel pass this info to the
             # appropriate well. ie. kernel also needs to have mask passed to it!
-            # projection = projection + \
-            #     self.donly_fracs[fitresult_loc]*self.donly_sim
             projection = projection + self.donly_fracs[fitresult_loc] * self.donly_sim
             projection = projection + self.scatters[fitresult_loc] * self.shifted_irf
-            projection = projection / projection.max()
 
             # see if there are multiple wells
             if type(well_idx) is np.ndarray:
