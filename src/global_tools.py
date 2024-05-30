@@ -57,6 +57,7 @@ def variable_linker(nwaveforms, ncomponents, variable_link, fit_type='fret-dista
     variable_link_mask = pd.DataFrame(
         np.zeros((nwaveforms, ncomponents * dims)), columns=columns, dtype=bool
     )
+
     # TODO: add error checking for variable_link to check for variables not present in columns
     # currently will simply add a column for any added variable but will later fail in fit due
     # to to lenght mismatch
@@ -83,8 +84,8 @@ def propagate_linked(fit_variables, variable_link_mask):
     """
     holding_matrix = variable_link_mask * 0.0
     # determine number of floating parameters that are included in linked variables
-    # some components of fit_variables may not be included in the global fit 
-    #(such as donor only frac) hence only some of the fit_variables need to be propagated
+    # some components of fit_variables may not be included in the global fit
+    # (such as donor only frac) hence only some of the fit_variables need to be propagated
     n_floating_params = variable_link_mask.sum()
     fit_iteration = fit_variables[:n_floating_params]
     holding_matrix[variable_link_mask] = fit_iteration
