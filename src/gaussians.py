@@ -1,6 +1,6 @@
 import numpy as np
 
-# TODO: Add normalization flag to both flavors of gaussians
+
 def gaussians(r, amps, centers, sigs):
     """Sum of gaussians for single instance of ncomponent distribution
 
@@ -20,13 +20,14 @@ def gaussians(r, amps, centers, sigs):
     np.ndarray (self.dimensions)
         sum of gaussians
     """
-    
-    # return np.sum((amps[:, None] *
-    #                np.exp(-((r-centers[:, None])**2/(2*sigs[:, None]**2)))),
-    #               axis=0)
-    return np.sum((amps[:, None]/ (sigs[:, None]*np.sqrt(2*np.pi))*
-                   np.exp(-((r-centers[:, None])**2/(2*sigs[:, None]**2)))),
-                  axis=0)
+
+    return np.sum(
+        (
+            amps[:, None]
+            * np.exp(-((r - centers[:, None]) ** 2 / (2 * sigs[:, None] ** 2)))
+        ),
+        axis=0,
+    )
 
 
 def nd_gaussians(r, amps, centers, sigs):
@@ -48,6 +49,10 @@ def nd_gaussians(r, amps, centers, sigs):
     np.ndarray (self.dimensions, n) (transposed to match shape of kernel in dot product)
         sum of gaussians
     """
-    return np.sum((amps[:, :, None] *
-                   np.exp(-((r-centers[:, :, None])**2/(2*sigs[:, :, None]**2)))),
-                  axis=1).T
+    return np.sum(
+        (
+            amps[:, :, None]
+            * np.exp(-((r - centers[:, :, None]) ** 2 / (2 * sigs[:, :, None] ** 2)))
+        ),
+        axis=1,
+    ).T
