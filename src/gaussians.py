@@ -24,6 +24,7 @@ def gaussians(r, amps, centers, sigs):
     return np.sum(
         (
             amps[:, None]
+            / (sigs[:, None] * np.sqrt(2 * np.pi))
             * np.exp(-((r - centers[:, None]) ** 2 / (2 * sigs[:, None] ** 2)))
         ),
         axis=0,
@@ -52,6 +53,7 @@ def nd_gaussians(r, amps, centers, sigs):
     return np.sum(
         (
             amps[:, :, None]
+            / (sigs[:, :, None] * np.sqrt(2 * np.pi))
             * np.exp(-((r - centers[:, :, None]) ** 2 / (2 * sigs[:, :, None] ** 2)))
         ),
         axis=1,
