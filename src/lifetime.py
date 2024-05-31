@@ -2,7 +2,8 @@ import os
 
 import numpy as np
 from scipy.ndimage import shift
-from scipy.optimize import differential_evolution, least_squares, minimize
+from scipy.optimize import differential_evolution, least_squares, minimize, nnls
+from scipy.linalg import toeplitz
 
 from src.fargofile import fargofile
 from src.mvmfile import mvmfile
@@ -580,6 +581,8 @@ class lifetime:
             return decorator
 
         def convolution(fit_coeff):
+            # TODO: This is not configured for linked-variable global analysis!!
+            # remake in style of kernel_projection below
             lifetime_coeff = fit_coeff[: ncomponents * 2]
             return self.convolve(lifetime_coeff)
 
@@ -717,30 +720,17 @@ class lifetime:
             Simulated waveform of well
         """
 
-        # BUG: Must loop over well_idx if it is an ndarray since its not guarranteed that
-        # the fits are all the same for each well (in the case of global fitting with
-        # partially linked parameters). If variable link is empty then the
-        # below probably (maybe?) works fine.
-
-        if type(well_idx) is np.ndarray:
-            fitresult_loc = well_idx[0]
-        else:
-            fitresult_loc = well_idx
-        self.shifted_irf = shift(self.irf, self.qshifts[fitresult_loc])
+        self.shifted_irf = shift(self.irf, self.qshifts[well_idx])
 
         if fit_type == 'flt':
-            convolution = self.convolve(self.flt_components[:, fitresult_loc])
-            convolution = convolution + self.scatters[fitresult_loc] * self.shifted_irf
+            convolution = self.convolve(self.flt_components[:, well_idx])
+            convolution = convolution + self.scatters[well_idx] * self.shifted_irf
 
-            if type(well_idx) is np.ndarray:
-
-                return convolution[:, None] * self.peak[well_idx]
-            else:
-                return convolution * self.peak[fitresult_loc]
+            return convolution * self.peak[well_idx]
 
         elif fit_type == 'fret-distance':
             amps, centers, sigs = np.abs(
-                self.fret_components[:, fitresult_loc].reshape(3, -1)
+                self.fret_components[:, well_idx].reshape(3, -1)
             )
 
             distribution = gaussians(self.r, amps, centers, sigs)
@@ -751,15 +741,11 @@ class lifetime:
             # and therefore need to have the kernel pass this info to the
             # appropriate well. ie. kernel also needs to have mask passed to it!
             projection = (
-                1 - self.donly_fracs[fitresult_loc]
-            ) * projection + self.donly_fracs[fitresult_loc] * self.donly_sim
-            projection = projection + self.scatters[fitresult_loc] * self.shifted_irf
+                1 - self.donly_fracs[well_idx]
+            ) * projection + self.donly_fracs[well_idx] * self.donly_sim
+            projection = projection + self.scatters[well_idx] * self.shifted_irf
 
-            # see if there are multiple wells
-            if type(well_idx) is np.ndarray:
-                return projection[:, None] * self.peak[well_idx]
-            else:
-                return projection * self.peak[fitresult_loc]
+            return projection * self.peak[well_idx]
 
     def init_kernel(self, r0=4.9, dimensions=512, constrained=True):
         self.r0 = r0
@@ -776,7 +762,7 @@ class lifetime:
         self.donly_fracs = np.zeros(self.nwells)
 
     def build_kernel(
-        self, flt_components, qshift=0, tau_rad=None, weighting='amplitude'
+        self, flt_components, qshift=0, tau_rad=None, weighting='radiative'
     ):
 
         try:
@@ -839,3 +825,72 @@ class lifetime:
         except Exception as e:
 
             raise e
+
+    def build_Lmatrix(self, type='second-derivative'):
+        """Builds the L matrix for the tikhonov regularization
+
+        Parameters
+        ----------
+        type : str, optional
+            Type of tihonov matrix to be used, by default 'second-derivative'
+            'identity' : Identity matrix, no additional penalty beyond alpha
+            'first-defivative' : Penalize steep slopes
+            'second-derivative' : Penalize rapid turns
+
+        Returns
+        -------
+        np.array
+            L matrix for Tikhonov regularization
+        """
+        first_column = np.zeros(self.dimensions)
+        first_row = np.zeros(self.dimensions)
+        if type == 'second-derivative':
+            first_column[0] = 1
+            first_row[:3] = [1, -2, 1]
+            Lmatrix = toeplitz(first_column, first_row)
+            self.Lmatrix = Lmatrix[: self.dimensions - 2, :]
+        elif type == 'first-derivative':
+            first_column[0] = -1
+            first_row[:2] = [-1, 1]
+            Lmatrix = toeplitz(first_column, first_row)
+            self.Lmatrix = Lmatrix[: self.dimensions - 1, :]
+        elif type == 'identity':
+            self.Lmatrix = np.eye(self.dimensions)
+        else:
+            raise ValueError(
+                'type must be second-derivative, first-derivative or identity'
+            )
+
+    def tikhonov(self, waveform, alpha=1, donly=False):
+        """Performs Tikhonov regularization
+        Minimizes the following cost function:
+        ||Ax - b||^2 + alpha*||L*x||^2
+        Where A is the kernel, x is the fit coefficients, b is the waveform(s)
+        Minimization via nnls is handled for each term by stacking them vertically and equating
+        alpha*L*x to a zero vector
+
+        Parameters
+        ----------
+        alpha : float, optional
+            Regularization parameter, by default 1
+        donly : bool, optional
+            Add Donly component to kernel and modify Lmatrix accordingly
+            by default False
+        global_masks : np.array, optional
+            Mask for global fitting, by default []
+
+        Returns
+        -------
+        np.array
+            Regularized kernel
+        """
+        Lmatrix = self.Lmatrix
+        kernel = self.kernel
+        if donly:
+            Lmatrix = np.hstack((Lmatrix, np.zeros((Lmatrix.shape[0], 1))))
+            Lmatrix[-1, :] = 0
+            kernel = np.hstack((kernel, self.donly_sim[:, None]))
+
+        Amats = np.concatenate([np.tile(kernel, (waveform.ndim, 1)), alpha * Lmatrix])
+        bvec = np.concatenate([waveform.flatten(), np.zeros(Lmatrix.shape[0])])
+        return nnls(Amats, bvec)[0]
