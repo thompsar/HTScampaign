@@ -344,6 +344,7 @@ class lifetime:
                     fit_func, bounds=bounds, x0=guess, polish=True
                 )['x']
             elif method == 'lm':
+                # need to ensure positive with lm, hence abs
                 fitresult = np.abs(least_squares(fit_func, x0=guess, method='lm').x)
             elif method == 'minimize':
                 min_result = minimize(fit_func, x0=guess, bounds=bounds)
@@ -352,10 +353,6 @@ class lifetime:
             else:
                 raise ValueError('Method \'' + method + '\' not recognized')
 
-            # [amps...,taus...], ensure positive
-            # NOTE: value and runtime errors are there to catch when doing
-            # global analysis and well_idx is an array of waveforms to fit globally.
-            # Better to code this explicitly as if else instead of try except?
             if fit_type == 'flt':
                 fit_components = self.flt_components
                 fit_dims = 2
@@ -368,6 +365,10 @@ class lifetime:
                 param_storage = self.donly_fracs
             else:
                 raise ValueError('fit_type must be flt or fret-distance')
+
+            # NOTE: value and runtime errors are there to catch when doing
+            # global analysis and well_idx is an array of waveforms to fit globally.
+            # Better to code this explicitly as if else instead of try except?
             try:
 
                 fit_components[:, well_idx] = np.abs(
