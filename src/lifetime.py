@@ -254,12 +254,11 @@ class lifetime:
             self.gaussian_func = gaussians
 
         if fit_type == 'flt':
-            if isinstance(qshift, (float, int, np.float64, np.int64)):
-                self.shifted_irf = shift(self.irf, qshift)
-
-            else:
+            if isinstance(qshift, bool) or qshift == 0:
                 # either no q-shift or it is later fit when qshift is bool
                 self.shifted_irf = self.irf
+            else:
+                self.shifted_irf = shift(self.irf, qshift)
 
             if self.flt_components.shape[0] != ncomponents * 2:
                 self.flt_components = np.zeros([ncomponents * 2, self.nwells])
@@ -327,6 +326,8 @@ class lifetime:
                     )
                 else:
                     bounds = self.bounds
+                    if self.guess is None:
+                        guess = np.mean(bounds, axis=1).tolist()
             if self.guess is not None:
                 # Check dimensionality of guess vs self.guess
                 if np.array(guess).shape != np.array(self.guess).shape:
@@ -383,19 +384,21 @@ class lifetime:
                         fitresult[: ncomponents * fit_dims]
                     )[:, None]
 
-            if isinstance(param, bool) and param:
-
-                param_storage[well_idx] = fitresult[param_loc]
-            elif type(param) in (float, int, np.float64, np.int64):
+            if isinstance(param, bool):
+                if param:
+                    param_storage[well_idx] = fitresult[param_loc]
+                else:
+                    param_storage[well_idx] = 0
+            else:
                 param_storage[well_idx] = param
+
+            if isinstance(scatter, bool):
+                if scatter:
+                    self.scatters[well_idx] = fitresult[-1]
+                else:
+                    self.scatters[well_idx] = 0
             else:
-                param_storage[well_idx] = 0
-            if isinstance(scatter, bool) and scatter:
-                self.scatters[well_idx] = fitresult[-1]
-            elif isinstance(scatter, (float, int, np.float64, np.int64)):
                 self.scatters[well_idx] = scatter
-            else:
-                self.scatters[well_idx] = 0
 
             if isinstance(well_idx, (list, np.ndarray)):
                 for well in well_idx:
@@ -529,24 +532,28 @@ class lifetime:
 
         def fit_scatter(scatter):
             def decorator(fit_func):
-                if isinstance(scatter, bool) and scatter:
+                if isinstance(scatter, bool):
+                    if scatter:
 
-                    def wrapper(fit_coeff):
-                        # NOTE: Transpose below was to handle dimensionality mismatch
-                        # when doing linked parameters.
-                        # Check parameter linking dimensions
-                        return fit_func(fit_coeff).T + fit_coeff[-1] * self.shifted_irf
+                        def wrapper(fit_coeff):
+                            # NOTE: Transpose below was to handle dimensionality mismatch
+                            # when doing linked parameters.
+                            # Check parameter linking dimensions
+                            return (
+                                fit_func(fit_coeff).T + fit_coeff[-1] * self.shifted_irf
+                            )
 
-                elif isinstance(scatter, (float, int, np.float64, np.int64)):
+                    # Otherwise do nothing
+                    else:
 
-                    def wrapper(fit_coeff):
-                        return fit_func(fit_coeff) + scatter * self.shifted_irf
+                        def wrapper(fit_coeff):
+                            return fit_func(fit_coeff)
 
-                # Otherwise do nothing
+                # Otherwise add fixed (numeric) scatter
                 else:
 
                     def wrapper(fit_coeff):
-                        return fit_func(fit_coeff)
+                        return fit_func(fit_coeff) + scatter * self.shifted_irf
 
                 return wrapper
 
@@ -577,24 +584,27 @@ class lifetime:
 
         def fit_donly(donly):
             def decorator(fit_func):
-                if isinstance(donly, bool) and donly:
+                if isinstance(donly, bool):
+                    if donly:
 
-                    def wrapper(fit_coeff):
-                        return (
-                            fit_func(fit_coeff)
-                            + fit_coeff[donly_loc][:, None] * self.donly_sim
-                        )
+                        def wrapper(fit_coeff):
+                            return (1 - fit_coeff[donly_loc][:, None]) * fit_func(
+                                fit_coeff
+                            ) + fit_coeff[donly_loc][:, None] * self.donly_sim
 
-                elif isinstance(donly, (float, int, np.float64, np.int64)):
+                    # Otherwise do nothing
+                    else:
 
-                    def wrapper(fit_coeff):
-                        return fit_func(fit_coeff) + donly * self.donly_sim
+                        def wrapper(fit_coeff):
+                            return fit_func(fit_coeff)
 
-                # Otherwise do nothing
+                # Otherwise add fixed (numeric) donly
                 else:
 
                     def wrapper(fit_coeff):
-                        return fit_func(fit_coeff)
+                        return (1 - donly) * fit_func(
+                            fit_coeff
+                        ) + donly * self.donly_sim
 
                 return wrapper
 
@@ -654,7 +664,7 @@ class lifetime:
 
             fret_bounds = (
                 [[0, 2]] * ncomponents
-                + [[3, 10]] * ncomponents
+                + [[2, 10]] * ncomponents
                 + [[np.diff(self.r)[0], 5 / 2.355]] * ncomponents
             )
 
@@ -739,7 +749,9 @@ class lifetime:
             # a fit, so: need to also save those parameters when building the kernel,
             # and therefore need to have the kernel pass this info to the
             # appropriate well. ie. kernel also needs to have mask passed to it!
-            projection = projection + self.donly_fracs[fitresult_loc] * self.donly_sim
+            projection = (
+                1 - self.donly_fracs[fitresult_loc]
+            ) * projection + self.donly_fracs[fitresult_loc] * self.donly_sim
             projection = projection + self.scatters[fitresult_loc] * self.shifted_irf
 
             # see if there are multiple wells
