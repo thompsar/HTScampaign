@@ -32,7 +32,7 @@ class spectral(mvmfile):
             params = np.zeros(8)
 
             # Determine if red-shifted pairs are being used
-            if self.abcissa[np.argmax(self.ordinate[:, 0])] > 540:
+            if self.abscissa[np.argmax(self.ordinate[:, 0])] > 540:
                 #                 print('Using red-shifted parameters')
                 #                 params[0] = 550 # Sum Low:  Wavelength (nm)
                 #                 params[1] = 800 # Sum High: Wavelength (nm)
@@ -70,7 +70,7 @@ class spectral(mvmfile):
         self.params = params
 
         # Find the index position of the nearest points on x-axis to the selected params
-        xindex = np.abs(np.floor(self.abcissa) -
+        xindex = np.abs(np.floor(self.abscissa) -
                         params[:, np.newaxis]).argmin(axis=1)
 
         self.fit_range = np.arange(xindex[0], xindex[1]+1)
@@ -128,7 +128,7 @@ class spectral(mvmfile):
         # Moment Calculation
         with np.errstate(divide='ignore', invalid='ignore'):
             self.moment = np.sum(self.ordinate[self.fit_range, :] *
-                                 self.abcissa[self.fit_range, np.newaxis],
+                                 self.abscissa[self.fit_range, np.newaxis],
                                  axis=0)/np.sum(self.ordinate[self.fit_range, :], axis=0)
 
     def si_solver(self):
@@ -237,7 +237,7 @@ class spectral(mvmfile):
         if self.kwargs.get('save', False):
             np.savez(os.path.join('data', 'processed',
                      os.path.basename(self.path).split('.')[0]+'.npz'),
-                     x=self.abcissa[self.fit_range],
+                     x=self.abscissa[self.fit_range],
                      y=self.ordinate[self.fit_range, :],
                      fit=self.fit[self.fit_range])
 
