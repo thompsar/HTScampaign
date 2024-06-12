@@ -1,9 +1,11 @@
 import os
 
 import numpy as np
+import multiprocessing as mp
 from scipy.ndimage import shift
 from scipy.optimize import differential_evolution, least_squares, minimize, nnls
 from scipy.linalg import toeplitz
+from fnnls import fnnls
 
 from src.fargofile import fargofile
 from src.mvmfile import mvmfile
@@ -11,9 +13,15 @@ from src.gaussians import gaussians, nd_gaussians
 from src.global_tools import variable_linker, propagate_linked
 
 
-class lifetime:
+class lifetime():
     """Class for loading and processing lifetime .mvm files"""
 
+    #removed below and returned lifetime to being a special case of an mvmfile
+    # because __getattr__ was breaking mp.pool() due to pickling issues causing RecursionError
+    # also commented out self.instance = mvmfile(path) below
+    # NOTE: This means fargofile class will no longer work. Need to figure out a way to do multiple inheritance
+    # or have a way to convert a fargo file to an mvm file
+    # Better yet! Change mvmfile to be more file agnostic and have a way to load fargo files
     def __getattr__(self, name):
         # assume it is implemented by self.instance
         return self.instance.__getattribute__(name)
@@ -32,7 +40,7 @@ class lifetime:
         kwargs: {save: False}
             For saving results of fit to .npz (to be deprecated?)
         """
-
+        # super().__init__(path)
         file_extension = os.path.splitext(path)[1]
 
         if file_extension == '.mvm':
@@ -298,11 +306,6 @@ class lifetime:
             self.well_idxs = self.well_idxs[self.mask]
 
         for well_idx, waveform in zip(self.well_idxs, self.waveform_sets):
-            # TODO: Below should be a temporary fix
-            # cleans up the param_loc assignment for single and multiple waveforms
-            # but there are way too many conditionals to check for global fitting
-            # BUG: Maybe(?), single waveform when using global mask (to mask out a single waveform)
-            # still has ndim>1. Does this mess things up?
             if waveform.ndim > 1:
                 self.nwaveforms = waveform.shape[0]
             else:
@@ -368,7 +371,8 @@ class lifetime:
                 raise ValueError('fit_type must be flt or fret-distance')
 
             # NOTE: value and runtime errors are there to catch when doing
-            # global analysis and well_idx is an array of waveforms to fit globally.
+            # global analysis (or single waveform) and well_idx is an array
+            # of waveforms to fit globally.
             # Better to code this explicitly as if else instead of try except?
             try:
 
@@ -434,6 +438,67 @@ class lifetime:
                 y=self.waveforms.T,
                 fit=self.waveform_fits,
             )
+
+        return self
+
+    def fit_tikhonov(
+        self,
+        alpha=1,
+        method='fnnls',
+        global_masks=[],
+    ):
+        """ """
+        if len(global_masks) > 0:
+            # enforce dims of n,Nwells
+            if global_masks.ndim == 1:
+                global_masks = global_masks[None, :]
+
+            unified_masks = [np.logical_and(mask, self.mask) for mask in global_masks]
+            # list of ndarrays of normalized waveforms to be globally fit
+            self.waveform_sets = [
+                self.waveforms[mask, :] / self.peak[mask][:, None]
+                for mask in unified_masks
+            ]
+
+            self.well_idxs = [
+                (mask * np.arange(self.nwells))[mask] for mask in unified_masks
+            ]
+
+        else:
+            self.waveform_sets = self.waveforms[self.mask, :]
+            # Normalize waveform peak intensity to 1
+            self.waveform_sets = self.waveform_sets / self.peak[self.mask][:, None]
+
+            self.well_idxs = self.mask * np.arange(self.nwells)
+            self.well_idxs = self.well_idxs[self.mask]
+
+        for well_idx, waveform in zip(self.well_idxs, self.waveform_sets):
+            if waveform.ndim > 1:
+                self.nwaveforms = waveform.shape[0]
+            else:
+                self.nwaveforms = 1
+
+            fitresult = self.tikhonov(waveform, alpha=alpha, method=method)
+            # NOTE: value and runtime errors are there to catch when doing
+            # global analysis (or single waveform) and well_idx is an array
+            # of waveforms to fit globally.
+            # Better to code this explicitly as if else instead of try except?
+            try:
+                self.tik_distribs[:, well_idx] = fitresult
+
+            except (ValueError, RuntimeError):
+
+                self.tik_distribs[:, well_idx] = fitresult[:, None]
+
+            if isinstance(well_idx, (list, np.ndarray)):
+                for well in well_idx:
+                    self.waveform_fits[:, well] = self.well_sim(
+                        well, fit_type='tikhonov'
+                    )
+            else:
+                self.waveform_fits[:, well_idx] = self.well_sim(
+                    well_idx, fit_type='tikhonov'
+                )
 
         return self
 
@@ -515,8 +580,6 @@ class lifetime:
             def decorator(fit_func):
                 def wrapper(fit_coeff):
                     fit = fit_func(fit_coeff)
-                    # if fit_type == 'fret-distance':  # WHY JUST DISTANCE??
-                    #     fit = fit / fit.max(axis=fit.ndim - 1, keepdims=True)
                     residual = fit - waveform
                     if method == 'lm':
                         if residual.ndim > 1:
@@ -747,6 +810,13 @@ class lifetime:
 
             return projection * self.peak[well_idx]
 
+        elif fit_type == 'tikhonov':
+            # if self.tik_distribs.shape[0] > self.dimensions:
+            #     kernel = np.hstack((self.kernel, self.donly_sim[:, None]))
+            # else:
+            #     kernel = self.kernel
+            return np.dot(self.kernel, self.tik_distribs[:, well_idx]) * self.peak[well_idx]
+
     def init_kernel(self, r0=4.9, dimensions=512, constrained=True):
         self.r0 = r0
         self.dimensions = dimensions
@@ -760,6 +830,8 @@ class lifetime:
         # distance axis in nm
         self.r = np.linspace(self.rmin, self.rmax, self.dimensions)
         self.donly_fracs = np.zeros(self.nwells)
+        self.tik_distribs = np.zeros((self.dimensions, self.nwells))
+        self.alphas = np.logspace(-4, 4, 80)
 
     def build_kernel(
         self, flt_components, qshift=0, tau_rad=None, weighting='radiative'
@@ -826,7 +898,7 @@ class lifetime:
 
             raise e
 
-    def build_Lmatrix(self, type='second-derivative'):
+    def build_Lmatrix(self, type='second-derivative', donly=False):
         """Builds the L matrix for the tikhonov regularization
 
         Parameters
@@ -842,6 +914,9 @@ class lifetime:
         np.array
             L matrix for Tikhonov regularization
         """
+        #NOTE: modifying the kernel here for donly is not ideal, as it messes up other fits 
+        # that may be done with the kernel. Need to find a way to do this without modifying the kernel such as creating a second?
+    
         first_column = np.zeros(self.dimensions)
         first_row = np.zeros(self.dimensions)
         if type == 'second-derivative':
@@ -860,8 +935,14 @@ class lifetime:
             raise ValueError(
                 'type must be second-derivative, first-derivative or identity'
             )
+        if donly:
+            zeros = np.zeros(self.Lmatrix.shape[0])
+            self.Lmatrix = np.hstack((self.Lmatrix, zeros[:, None]))
+            Lmatrix[-1, :] = 0
+            self.kernel = np.hstack((self.kernel, self.donly_sim[:, None]))
+            self.tik_distribs = np.zeros((self.dimensions + 1, self.nwells))
 
-    def tikhonov(self, waveform, alpha=1, donly=False):
+    def tikhonov(self, waveform, alpha=1, method='fnnls'):
         """Performs Tikhonov regularization
         Minimizes the following cost function:
         ||Ax - b||^2 + alpha*||L*x||^2
@@ -873,9 +954,6 @@ class lifetime:
         ----------
         alpha : float, optional
             Regularization parameter, by default 1
-        donly : bool, optional
-            Add Donly component to kernel and modify Lmatrix accordingly
-            by default False
         global_masks : np.array, optional
             Mask for global fitting, by default []
 
@@ -884,13 +962,56 @@ class lifetime:
         np.array
             Regularized kernel
         """
-        Lmatrix = self.Lmatrix
-        kernel = self.kernel
-        if donly:
-            Lmatrix = np.hstack((Lmatrix, np.zeros((Lmatrix.shape[0], 1))))
-            Lmatrix[-1, :] = 0
-            kernel = np.hstack((kernel, self.donly_sim[:, None]))
 
-        Amats = np.concatenate([np.tile(kernel, (waveform.ndim, 1)), alpha * Lmatrix])
-        bvec = np.concatenate([waveform.flatten(), np.zeros(Lmatrix.shape[0])])
-        return nnls(Amats, bvec)[0]
+        if method == 'nnls':
+            solver = nnls
+        elif method == 'fnnls':
+            solver = fnnls
+        else:
+            raise ValueError('method must be nnls or fnnls')
+
+        if self.nwaveforms == 1:
+            Amat = np.concatenate([self.kernel, alpha * self.Lmatrix])
+            # Note: flatten is needed below because passing a single waveform in with global_mask wraps it in an extra dimension
+            # see you other bug notes on checking ndim of waveform
+            bvec = np.concatenate([waveform.flatten(), np.zeros(self.Lmatrix.shape[0])])
+            return solver(Amat, bvec)[0]
+        else:
+            Amats = np.concatenate(
+                [np.tile(self.kernel, (self.nwaveforms, 1)), alpha * self.Lmatrix]
+            )
+            bvec = np.concatenate([waveform.flatten(), np.zeros(self.Lmatrix.shape[0])])
+            return solver(Amats, bvec)[0]
+
+    def build_lcurve(self, waveform, method='fnnls'):
+        """Builds the L-curve for the Tikhonov regularization
+
+        Parameters
+        ----------
+        well_idx : int
+            ID of well used (zero index)
+            i.e. 1536 well plate has wells from 0-1535
+        method : str, optional
+            Solver for Tikhonov regularization, by default 'fnnls'
+
+        Returns
+        -------
+        np.array
+            x, y coordinates of the L-curve
+        """
+
+        pool = mp.Pool()
+        results = [
+            pool.apply_async(
+                self.tikhonov,
+                args=(waveform,),
+                kwds={'alpha': alpha, 'method': method},
+            )
+            for alpha in self.alphas
+        ]
+        self.lcurve_distances = np.array([p.get() for p in results])
+        pool.close()
+        self.lcurve_fits = np.dot(self.kernel,self.lcurve_distances.T).T
+
+        self.residualnorm = np.linalg.norm((self.lcurve_fits - waveform), axis=1)**2
+        self.solutionnorm = np.linalg.norm(np.dot(self.Lmatrix,self.lcurve_distances.T).T,axis=1)**2
