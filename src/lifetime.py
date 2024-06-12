@@ -80,6 +80,7 @@ class lifetime:
             self.type == 'IRF'
         ), 'mvm is not a lifetime/IRF file'
 
+        self.path = path
         self.nwells = datafile.nwells
         self.nchannels = datafile.nchannels
         self.raw_data = datafile.raw_data
