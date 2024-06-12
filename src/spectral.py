@@ -94,9 +94,9 @@ class spectral(mvmfile):
                                                     range(46, 1536, 48), range(47, 1536, 48)]))
                          }
 
-        if type(plate_format) is int:
+        if isinstance(plate_format, int):
             self.ctrl_wells = plate_layouts[plate_format]
-        elif type(plate_format) is list:
+        elif isinstance(plate_format, list):
             self.ctrl_wells = plate_format
         else:
             raise TypeError('plate_format not of correct type (int or list)')
