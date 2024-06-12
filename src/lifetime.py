@@ -13,23 +13,8 @@ from src.gaussians import gaussians, nd_gaussians
 from src.global_tools import variable_linker, propagate_linked
 
 
-class lifetime():
+class lifetime:
     """Class for loading and processing lifetime .mvm files"""
-
-    #removed below and returned lifetime to being a special case of an mvmfile
-    # because __getattr__ was breaking mp.pool() due to pickling issues causing RecursionError
-    # also commented out self.instance = mvmfile(path) below
-    # NOTE: This means fargofile class will no longer work. Need to figure out a way to do multiple inheritance
-    # or have a way to convert a fargo file to an mvm file
-    # Better yet! Change mvmfile to be more file agnostic and have a way to load fargo files
-    def __getattr__(self, name):
-        # assume it is implemented by self.instance
-        return self.instance.__getattribute__(name)
-
-    def get_range(self, endpoints):
-        return np.where(
-            (self.abcissa >= endpoints[0]) & (self.abcissa <= endpoints[1])
-        )[0]
 
     def __init__(self, path, **kwargs):
         """
@@ -40,65 +25,25 @@ class lifetime():
         kwargs: {save: False}
             For saving results of fit to .npz (to be deprecated?)
         """
-        # super().__init__(path)
-        file_extension = os.path.splitext(path)[1]
 
-        if file_extension == '.mvm':
-            self.instance = mvmfile(path)
-            # Units in ns
-            self.data_ranges = {
-                'ch1': {
-                    'Data Range': [5, 30],
-                    'Fit Range': [0, 50],
-                    'Moment Offset': 12,
-                },
-                'ch2': {
-                    'Data Range': [50, 80],
-                    'Fit Range': [50, 100],
-                    'Moment Offset': 61,
-                },
-            }
-
-        elif file_extension == '.csv':
-            self.instance = fargofile(path)
-            self.data_ranges = {
-                'ch1': {
-                    'Data Range': [10, 50],
-                    'Fit Range': [5, 55],
-                    'Moment Offset': 12,
-                },
-                'ch2': {
-                    'Data Range': [50, 80],
-                    'Fit Range': [50, 100],
-                    'Moment Offset': 61,
-                },
-            }
-        else:
-            raise ValueError('File type not supported')
-
-        assert (self.type == 'Lifetime') | (
-            self.type == 'IRF'
-        ), 'mvm is not a lifetime/IRF file'
         self.__dict__.update(**kwargs)
         self.kwargs = kwargs
-
+        self.load_datafile(path)
         # NOTE: fargoland files dont have a 2 channels but below holds true
         if self.type == 'IRF':
-            self.primary_channel = (self.abcissa[self.ordinate[:, 0].argmax()] > 40) * 1
+            self.primary_channel = (self.abscissa[self.ordinate[:, 0].argmax()] > 40) * 1
         else:
             self.primary_channel = 0
 
         # initialize primary metrics
-
-        nwells = self.metadata['Nwells']
-        self.nwells = nwells
+        nwells = self.nwells
         self.peak = np.zeros(nwells)
         self.intensity = np.zeros(nwells)
         self.moment = np.zeros(nwells)
         self.ratio = np.zeros(nwells)
         self.compute_metrics()
 
-        self.time = self.abcissa[self.fit_range]
+        self.time = self.abscissa[self.fit_range]
         npts = self.time.size
         self.npts = npts
         self.dt = np.median(np.diff(self.time))
@@ -121,13 +66,39 @@ class lifetime():
         self.bounds = None
         self.guess = None
 
+    def load_datafile(self, path):
+        file_extension = os.path.splitext(path)[1]
+        if file_extension == '.mvm':
+            datafile = mvmfile(path)
+        elif file_extension == '.csv':
+            datafile = fargofile(path)
+        else:
+            raise ValueError('File type not supported')
+
+        self.type = datafile.type
+        assert (self.type == 'Lifetime') | (
+            self.type == 'IRF'
+        ), 'mvm is not a lifetime/IRF file'
+
+        self.nwells = datafile.nwells
+        self.nchannels = datafile.nchannels
+        self.raw_data = datafile.raw_data
+        self.abscissa = datafile.abscissa
+        self.ordinate = datafile.ordinate
+        self.data_ranges = datafile.data_ranges
+
+    def get_range(self, endpoints):
+        return np.where(
+            (self.abscissa >= endpoints[0]) & (self.abscissa <= endpoints[1])
+        )[0]
+
     def compute_metrics(self):
 
         # If maximal value of first two columns is > 40ns and 2 channels,
         # primary channel is ch2 (idx 1).
         # Only care about the data in the primary channel.
 
-        nchannels = self.metadata['nchannels']
+        nchannels = self.nchannels
 
         # Find the index position of the nearest points on x-axis to the
         # selected data ranges
@@ -158,7 +129,7 @@ class lifetime():
         self.peak = np.max(data_window, axis=0)
         self.intensity = np.sum(data_window, axis=0)
         self.moment = (
-            np.dot(self.abcissa[channel_ranges[self.primary_channel]], data_window)
+            np.dot(self.abscissa[channel_ranges[self.primary_channel]], data_window)
             / self.intensity
         )
 
@@ -238,8 +209,8 @@ class lifetime():
         # Check to see if irf is path or mvm, load mvm if path
         if not isinstance(irf, lifetime):
             irf = lifetime(irf)
-        if np.all(irf.abcissa != self.abcissa):
-            raise ValueError('IRF and Data abcissa do not match')
+        if np.all(irf.abscissa != self.abscissa):
+            raise ValueError('IRF and Data abscissa do not match')
 
         # recompute metrics if irf shows need for channel flip
         if self.primary_channel != irf.primary_channel:
@@ -815,7 +786,10 @@ class lifetime():
             #     kernel = np.hstack((self.kernel, self.donly_sim[:, None]))
             # else:
             #     kernel = self.kernel
-            return np.dot(self.kernel, self.tik_distribs[:, well_idx]) * self.peak[well_idx]
+            return (
+                np.dot(self.kernel, self.tik_distribs[:, well_idx])
+                * self.peak[well_idx]
+            )
 
     def init_kernel(self, r0=4.9, dimensions=512, constrained=True):
         self.r0 = r0
@@ -914,9 +888,9 @@ class lifetime():
         np.array
             L matrix for Tikhonov regularization
         """
-        #NOTE: modifying the kernel here for donly is not ideal, as it messes up other fits 
+        # NOTE: modifying the kernel here for donly is not ideal, as it messes up other fits
         # that may be done with the kernel. Need to find a way to do this without modifying the kernel such as creating a second?
-    
+
         first_column = np.zeros(self.dimensions)
         first_row = np.zeros(self.dimensions)
         if type == 'second-derivative':
@@ -1011,7 +985,9 @@ class lifetime():
         ]
         self.lcurve_distances = np.array([p.get() for p in results])
         pool.close()
-        self.lcurve_fits = np.dot(self.kernel,self.lcurve_distances.T).T
+        self.lcurve_fits = np.dot(self.kernel, self.lcurve_distances.T).T
 
-        self.residualnorm = np.linalg.norm((self.lcurve_fits - waveform), axis=1)**2
-        self.solutionnorm = np.linalg.norm(np.dot(self.Lmatrix,self.lcurve_distances.T).T,axis=1)**2
+        self.residualnorm = np.linalg.norm((self.lcurve_fits - waveform), axis=1) ** 2
+        self.solutionnorm = (
+            np.linalg.norm(np.dot(self.Lmatrix, self.lcurve_distances.T).T, axis=1) ** 2
+        )

@@ -33,7 +33,7 @@ current = lifetime(lt_path).fit(irf_path, qshift=False)
 
 
 def test_arrays():
-    attr_list = ['raw_data', 'abcissa', 'ordinate', 'peak', 'intensity',
+    attr_list = ['raw_data', 'abscissa', 'ordinate', 'peak', 'intensity',
                  'moment', 'ratio', 'fit_range', 'raw_moment']
 
     for attr in attr_list:
