@@ -424,9 +424,7 @@ class lifetime:
         """ """
         if len(global_masks) > 0:
             # enforce type np.ndarray
-            print(type(global_masks))
             global_masks = np.array(global_masks)
-            print(type(global_masks))
             # enforce dims of n,Nwells
             if global_masks.ndim == 1:
                 global_masks = global_masks[None, :]
@@ -451,11 +449,7 @@ class lifetime:
             self.well_idxs = self.well_idxs[self.mask]
 
         for well_idx, waveform in zip(self.well_idxs, self.waveform_sets):
-            if waveform.ndim > 1:
-                self.nwaveforms = waveform.shape[0]
-            else:
-                self.nwaveforms = 1
-
+            
             fitresult = self.tikhonov(waveform, alpha=alpha, method=method)
             # NOTE: value and runtime errors are there to catch when doing
             # global analysis (or single waveform) and well_idx is an array
@@ -950,20 +944,21 @@ class lifetime:
             solver = fnnls
         else:
             raise ValueError('method must be nnls or fnnls')
-
-        if self.nwaveforms == 1:
+        
+        if waveform.ndim > 1:
+            nwaveforms = waveform.shape[0]
+            Amats = np.concatenate(
+                [np.tile(self.kernel, (nwaveforms, 1)), alpha * self.Lmatrix]
+            )
+            bvec = np.concatenate([waveform.flatten(), np.zeros(self.Lmatrix.shape[0])])
+            return solver(Amats, bvec)[0]
+        else:
             Amat = np.concatenate([self.kernel, alpha * self.Lmatrix])
             # Note: flatten is needed below because passing a single waveform in with global_mask wraps it in an extra dimension
             # see you other bug notes on checking ndim of waveform
             bvec = np.concatenate([waveform.flatten(), np.zeros(self.Lmatrix.shape[0])])
             return solver(Amat, bvec)[0]
-        else:
-            Amats = np.concatenate(
-                [np.tile(self.kernel, (self.nwaveforms, 1)), alpha * self.Lmatrix]
-            )
-            bvec = np.concatenate([waveform.flatten(), np.zeros(self.Lmatrix.shape[0])])
-            return solver(Amats, bvec)[0]
-
+            
     def build_lcurve(self, waveform, method='fnnls'):
         """Builds the L-curve for the Tikhonov regularization
 
@@ -992,6 +987,7 @@ class lifetime:
         ]
         self.lcurve_distances = np.array([p.get() for p in results])
         pool.close()
+        pool.join()
         self.lcurve_fits = np.dot(self.kernel, self.lcurve_distances.T).T
 
         self.residualnorm = np.linalg.norm((self.lcurve_fits - waveform), axis=1) ** 2
