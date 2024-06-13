@@ -254,6 +254,8 @@ class lifetime:
             raise ValueError('fit_type must be flt or fret-distance')
 
         if len(global_masks) > 0:
+            # enforce type np.ndarray
+            global_masks = np.array(global_masks)
             # enforce dims of n,Nwells
             if global_masks.ndim == 1:
                 global_masks = global_masks[None, :]
@@ -421,6 +423,10 @@ class lifetime:
     ):
         """ """
         if len(global_masks) > 0:
+            # enforce type np.ndarray
+            print(type(global_masks))
+            global_masks = np.array(global_masks)
+            print(type(global_masks))
             # enforce dims of n,Nwells
             if global_masks.ndim == 1:
                 global_masks = global_masks[None, :]
