@@ -1,7 +1,7 @@
 import numpy as np
 from scipy.optimize import nnls
 from fnnls import fnnls
-from src.fnnls import FNNLSa
+from src.fnnlsa import FNNLSa
 
 
 def tikhonov(waveform, kernel, Lmatrix, alpha=1, method='fnnls'):
