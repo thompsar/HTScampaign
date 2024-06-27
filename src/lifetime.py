@@ -3,14 +3,15 @@ import os
 import numpy as np
 import multiprocessing as mp
 from scipy.ndimage import shift
-from scipy.optimize import differential_evolution, least_squares, minimize, nnls
+from scipy.optimize import differential_evolution, least_squares, minimize
 from scipy.linalg import toeplitz
-from fnnls import fnnls
+
 
 from src.fargofile import fargofile
 from src.mvmfile import mvmfile
 from src.gaussians import gaussians, nd_gaussians
 from src.global_tools import variable_linker, propagate_linked
+from src.regularize import tikhonov
 
 
 class lifetime:
@@ -447,10 +448,33 @@ class lifetime:
 
             self.well_idxs = self.mask * np.arange(self.nwells)
             self.well_idxs = self.well_idxs[self.mask]
-
-        for well_idx, waveform in zip(self.well_idxs, self.waveform_sets):
+        # fit waveform(s)
+        if len(self.waveform_sets) > 1:
+            # parallelize
+            print('Parallelizing')
+            pool = mp.Pool()
+            workers = [
+                pool.apply_async(
+                    tikhonov,
+                    args=(waveform,self.kernel,self.Lmatrix),
+                    kwds={'alpha': alpha, 'method': method},
+                )
+                for waveform in self.waveform_sets
+            ]
+            fitresults = [worker.get() for worker in workers]
+            pool.close()
+            pool.join()
             
-            fitresult = self.tikhonov(waveform, alpha=alpha, method=method)
+        else:
+            # perform waveform by waveform (so process plate can be parallelized)
+            fitresults = [
+                tikhonov(waveform,self.kernel,self.Lmatrix, alpha=alpha, method=method)
+                for waveform in self.waveform_sets
+            ]
+
+        # store fit results
+        for well_idx, fitresult in zip(self.well_idxs, fitresults):
+
             # NOTE: value and runtime errors are there to catch when doing
             # global analysis (or single waveform) and well_idx is an array
             # of waveforms to fit globally.
@@ -471,7 +495,7 @@ class lifetime:
                 self.waveform_fits[:, well_idx] = self.well_sim(
                     well_idx, fit_type='tikhonov'
                 )
-
+        
         return self
 
     def convolve(self, lifetime_coeff):
@@ -917,47 +941,7 @@ class lifetime:
             self.kernel = np.hstack((self.kernel, self.donly_sim[:, None]))
             self.tik_distribs = np.zeros((self.dimensions + 1, self.nwells))
 
-    def tikhonov(self, waveform, alpha=1, method='fnnls'):
-        """Performs Tikhonov regularization
-        Minimizes the following cost function:
-        ||Ax - b||^2 + alpha*||L*x||^2
-        Where A is the kernel, x is the fit coefficients, b is the waveform(s)
-        Minimization via nnls is handled for each term by stacking them vertically and equating
-        alpha*L*x to a zero vector
-
-        Parameters
-        ----------
-        alpha : float, optional
-            Regularization parameter, by default 1
-        global_masks : np.array, optional
-            Mask for global fitting, by default []
-
-        Returns
-        -------
-        np.array
-            Regularized kernel
-        """
-
-        if method == 'nnls':
-            solver = nnls
-        elif method == 'fnnls':
-            solver = fnnls
-        else:
-            raise ValueError('method must be nnls or fnnls')
-        
-        if waveform.ndim > 1:
-            nwaveforms = waveform.shape[0]
-            Amats = np.concatenate(
-                [np.tile(self.kernel, (nwaveforms, 1)), alpha * self.Lmatrix]
-            )
-            bvec = np.concatenate([waveform.flatten(), np.zeros(self.Lmatrix.shape[0])])
-            return solver(Amats, bvec)[0]
-        else:
-            Amat = np.concatenate([self.kernel, alpha * self.Lmatrix])
-            # Note: flatten is needed below because passing a single waveform in with global_mask wraps it in an extra dimension
-            # see you other bug notes on checking ndim of waveform
-            bvec = np.concatenate([waveform.flatten(), np.zeros(self.Lmatrix.shape[0])])
-            return solver(Amat, bvec)[0]
+    
             
     def build_lcurve(self, waveform, method='fnnls'):
         """Builds the L-curve for the Tikhonov regularization
@@ -979,8 +963,8 @@ class lifetime:
         pool = mp.Pool()
         results = [
             pool.apply_async(
-                self.tikhonov,
-                args=(waveform,),
+                tikhonov,
+                args=(waveform,self.kernel,self.Lmatrix),
                 kwds={'alpha': alpha, 'method': method},
             )
             for alpha in self.alphas
@@ -988,6 +972,8 @@ class lifetime:
         self.lcurve_distances = np.array([p.get() for p in results])
         pool.close()
         pool.join()
+        # self.lcurve_distances = np.array([tikhonov(waveform,self.kernel,self.Lmatrix, alpha=alpha, method=method) for alpha in self.alphas])
+        
         self.lcurve_fits = np.dot(self.kernel, self.lcurve_distances.T).T
 
         self.residualnorm = np.linalg.norm((self.lcurve_fits - waveform), axis=1) ** 2
