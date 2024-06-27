@@ -6,7 +6,7 @@
 #https://github.com/delnatan/FNNLSa/
 
 
-from numpy import zeros, arange, int64, float64, sum, argmax, nonzero, diag,\
+from numpy import zeros, arange, int64, float64, sum, argmax, nonzero,\
     min, abs, newaxis, finfo
 from scipy.linalg import solve
 nu = newaxis
@@ -54,7 +54,6 @@ def FNNLSa(XtX, Xty, tol=eps):
         Z[t] = 0 # remove from active set
         PP   = find_nonzero(P)
         ZZ   = find_nonzero(Z)
-        NZZ  = ZZ.size
         # compute trial solution, s
         s     = zeros(N, dtype=float64)
         if len(PP) == 1:
@@ -73,7 +72,6 @@ def FNNLSa(XtX, Xty, tol=eps):
             P[ij] = 0
             PP    = find_nonzero(P)
             ZZ    = find_nonzero(Z)
-            NZZ   = ZZ.size
             if len(PP) == 1:
                 s[PP] = Xty[PP]/XtX[PP,PP]
             else:
