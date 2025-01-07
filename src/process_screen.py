@@ -44,8 +44,8 @@ def process_screen(files, platemap, control_wells, tool_wells, **kwargs):
     screen = []
     for solution in solutions:
         platenumber = solution.Plate.drop_duplicates().values[0]
-        screen.append(platemap[platemap.Plate == platenumber].merge(
-            solution, how='outer', on=['Row', 'Col', 'Plate']))
+        plate_df = platemap[platemap.Plate == platenumber].merge(solution)
+        screen.append(plate_df)
     screen = pd.concat(screen)
     screen.reset_index(inplace=True)
 
