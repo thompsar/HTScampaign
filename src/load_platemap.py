@@ -27,17 +27,17 @@ def load_platemap(file, tools=[]):
 
     # Bring in plate map
     if filetype == '.csv':
-        mastermap = pd.read_csv(mapfile, header=0)
+        platemap = pd.read_csv(mapfile, header=0)
     elif (filetype == '.xlsx') | (filetype == '.xls'):
-        mastermap = pd.read_excel(mapfile, header=0)
+        platemap = pd.read_excel(mapfile, header=0)
     else:
         raise ValueError('Unknonw platemap filetype, use either .csv or .xlsx')
 
-    mastermap.fillna('DMSO', inplace=True)
-    mastermap.columns = ['Plate', 'Col', 'Row', 'Compound']
+    platemap.fillna('DMSO', inplace=True)
+    platemap.columns = ['Plate', 'Col', 'Row', 'Compound']
 
-    control_wells = mastermap[mastermap.Compound.isin(['DMSO', 'H2O'])][[
+    control_wells = platemap[platemap.Compound.isin(['DMSO', 'H2O'])][[
         'Plate']]
-    tool_wells = mastermap[mastermap.Compound.isin(tools)][['Plate']]
+    tool_wells = platemap[platemap.Compound.isin(tools)][['Plate']]
 
-    return mastermap, control_wells, tool_wells
+    return platemap, control_wells, tool_wells
